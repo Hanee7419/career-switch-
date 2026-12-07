@@ -96,3 +96,9 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
   .block { flex-direction: column; gap: 6px; }
   .time { flex: none; }
 }
+.sync { display: flex; flex-direction: column; gap: 4px; }
+.syncrow { display: flex; gap: 6px; }
+.btn { background: var(--accent); color: #0e1116; border: 0; border-radius: 8px; padding: 0 14px; min-height: 40px; font-weight: 600; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.syncstatus { font-size: 12px; color: var(--muted); }
+.s-saved { color: var(--green); } .s-offline, .s-not_configured { color: var(--accent); }

@@ -10,7 +10,7 @@ An hour-by-hour, 16-week plan to move from a Java/Spring backend role into a bac
 - **16 weeks** — the whole plan by month and week; click any day to open its hourly plan.
 - **Jobs & skills** — what current postings at the target companies ask for (researched December 2026, with sources) and where the plan covers each skill.
 - **Resources** — every resource used, all free.
-- **Progress** — per-week completion and the monthly checkpoint tests. Saved in your browser (localStorage).
+- **Progress** — per-week completion and the monthly checkpoint tests. Saves on the device, and syncs across devices with a sync code (see below).
 
 ## Run locally
 
@@ -24,6 +24,16 @@ npm run dev
 1. Go to [vercel.com/new](https://vercel.com/new) and import this GitHub repository.
 2. Vercel detects **Vite** automatically (build: `npm run build`, output: `dist`). Click **Deploy**.
 3. Every push to `main` redeploys the site.
+
+### Turn on cloud save (free)
+
+Progress always saves on the device. To sync it across phone and laptop:
+
+1. In the Vercel project, open **Storage** → **Create** → **Upstash for Redis** (free plan) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Redeploy** (Deployments → ⋯ → Redeploy) so the function picks up the variables.
+3. On the site, type the same private **sync code** on every device and press **Connect**. The newest change wins.
+
+The sync code is never sent as-is; the site stores progress under a SHA-256 hash of it. Anyone who knows your code can see your progress, so pick something private.
 
 ## Edit the plan
 

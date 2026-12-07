@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { weeks, months, dayNames, problemUrl, videoUrl } from './data/plan';
 import { resources } from './data/resources';
 import { jobs, skills, market, researchedOn } from './data/jobs';
 import { blocksFor, dayIndexFromDate, dateFor, DEFAULT_START, TOTAL_DAYS, type Mode, type Block } from './data/schedule';
 import { useStored } from './store';
+import { useCloudSync, type Synced, type SyncStatus } from './sync';
 
 type Tab = 'today' | 'plan' | 'jobs' | 'resources' | 'progress';
 type Done = Record<string, boolean>;
@@ -12,13 +13,24 @@ const fmt = (d: Date) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('today');
-  const [start, setStart] = useStored('cs.start', DEFAULT_START);
-  const [mode, setMode] = useStored<Mode>('cs.mode', 'notice');
+  const [start, setStartRaw] = useStored('cs.start', DEFAULT_START);
+  const [mode, setModeRaw] = useStored<Mode>('cs.mode', 'notice');
   const [done, setDone] = useStored<Done>('cs.done', {});
+  const [updatedAt, setUpdatedAt] = useStored<number>('cs.updatedAt', 0);
+  const [syncCode, setSyncCode] = useStored<string>('cs.syncCode', '');
+  const touch = () => setUpdatedAt(Date.now());
+  const setStart = (v: string) => { setStartRaw(v); touch(); };
+  const setMode = (v: Mode) => { setModeRaw(v); touch(); };
+  const toggle = (id: string) => { setDone((d) => ({ ...d, [id]: !d[id] })); touch(); };
+
+  const apply = useCallback((s: Synced) => {
+    setStartRaw(s.start); setModeRaw(s.mode as Mode); setDone(s.done || {}); setUpdatedAt(s.updatedAt);
+  }, [setStartRaw, setModeRaw, setDone, setUpdatedAt]);
+  const syncStatus = useCloudSync(syncCode, { start, mode, done, updatedAt }, apply);
+
   const todayIdx = dayIndexFromDate(start);
   const clamp = (n: number) => Math.max(0, Math.min(TOTAL_DAYS - 1, n));
   const [sel, setSel] = useState<number>(clamp(todayIdx));
-  const toggle = (id: string) => setDone((d) => ({ ...d, [id]: !d[id] }));
 
   const openDay = (abs: number) => { setSel(clamp(abs)); setTab('today'); window.scrollTo(0, 0); };
 
@@ -46,6 +58,7 @@ export default function App() {
             <option value="full">Full time — ~7 h a day</option>
           </select>
         </label>
+        <SyncBox code={syncCode} setCode={setSyncCode} status={syncStatus} />
         <span className="muted small">{todayIdx < 0 ? `Starts in ${-todayIdx} day${todayIdx === -1 ? '' : 's'}` : todayIdx >= TOTAL_DAYS ? 'Plan complete' : `Today is Day ${todayIdx + 1} of ${TOTAL_DAYS}`}</span>
       </section>
 
@@ -57,7 +70,7 @@ export default function App() {
         {tab === 'progress' && <ProgressView done={done} toggle={toggle} mode={mode} />}
       </main>
 
-      <footer className="foot muted small">Progress is saved in this browser only. Job research: {researchedOn}.</footer>
+      <footer className="foot muted small">Progress saves on this device automatically, and to the cloud when a sync code is set. Job research: {researchedOn}.</footer>
     </div>
   );
 }
@@ -254,6 +267,30 @@ function ProgressView({ done, toggle, mode }: { done: Done; toggle: (id: string)
           </article>
         ))}
       </div>
+    </div>
+  );
+}
+
+const statusText: Record<SyncStatus, string> = {
+  off: 'Saved on this device only',
+  loading: 'Loading your progress…',
+  saving: 'Saving…',
+  saved: 'Saved to cloud ✓',
+  not_configured: 'Cloud save is not set up on the server yet — saved on this device',
+  offline: 'Offline — saved on this device, will sync later',
+};
+
+function SyncBox({ code, setCode, status }: { code: string; setCode: (c: string) => void; status: SyncStatus }) {
+  const [draft, setDraft] = useState(code);
+  return (
+    <div className="sync">
+      <label>Sync code (same on every device)
+        <span className="syncrow">
+          <input type="password" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. a private phrase" autoComplete="off" />
+          <button className="btn" onClick={() => setCode(draft.trim())} disabled={draft.trim() === code}>{code ? 'Change' : 'Connect'}</button>
+        </span>
+      </label>
+      <span className={`syncstatus s-${status}`} role="status">{statusText[status]}</span>
     </div>
   );
 }
