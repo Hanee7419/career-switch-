@@ -111,6 +111,10 @@ export const skills: Skill[] = [
   { skill: 'Docker + CI/CD', askedBy: 'Atlassian; Rippling (bonus)', weeks: 'Weeks 4–5', priority: 'High' },
   { skill: 'Monitoring and observability', askedBy: 'Atlassian', weeks: 'Week 8', priority: 'High' },
   { skill: 'AI / LLM integration in backends', askedBy: 'Rippling AI Platform, Razorpay, Salesforce', weeks: 'Week 12', priority: 'High' },
+  { skill: 'CS fundamentals (OS, DBMS, networks)', askedBy: 'Salesforce and most Indian product companies (theory round)', weeks: 'Theory track, weeks 3–8', priority: 'Must' },
+  { skill: 'Microservices + Spring Security', askedBy: 'Backend roles at 2–4 years (Atlassian, Rippling, Razorpay)', weeks: 'Theory track, weeks 9–11', priority: 'High' },
+  { skill: 'Testing (JUnit, Mockito, Testcontainers)', askedBy: 'Atlassian, Rippling (well-tested code)', weeks: 'Theory track, week 12', priority: 'High' },
+  { skill: 'Kubernetes, Linux, Git, CI/CD', askedBy: 'Atlassian (CI/CD), Rippling (bonus)', weeks: 'Theory track, weeks 12–13', priority: 'High' },
   { skill: 'Python or Go (second language)', askedBy: 'Rippling, Razorpay', weeks: 'Optional, after Week 8', priority: 'Nice' },
   { skill: 'React basics', askedBy: 'Rippling full-stack teams', weeks: 'Optional', priority: 'Nice' },
 ];

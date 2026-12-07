@@ -5,9 +5,9 @@ A retro-OS styled, hour-by-hour, 16-week plan to move from a Java/Spring backend
 ## What's inside
 
 - **Day plan** — every one of the 112 days as time blocks that fit around a 2–11 PM office job:
-  - *Weekdays*: 11:00 AM–1:00 PM — quick revision, DSA problems (LeetCode + video links), notes.
+  - *Weekdays*: 10:30 AM–1:00 PM — 30-min theory topic (Java, OS, DBMS, networks, microservices, testing, DevOps, distributed systems), then DSA problems and notes.
   - *Saturday*: 10:30 AM–6:30 PM — DSA, the week's learning topics, building, job search.
-  - *Sunday*: 10:30 AM–6:00 PM — virtual contest, remaining learning, building, weekly challenge or checkpoint, planning.
+  - *Sunday*: 10:30 AM–6:30 PM — virtual contest, remaining learning, building, weekly challenge or checkpoint, engineering blog reading (Netflix, Discord, Stripe, Uber, Slack, Dropbox…), planning.
 - **16 weeks** — the whole plan by month and week; click any day to open its hourly plan.
 - **Jobs & skills** — what current postings at the target companies ask for (researched December 2026, with sources) and where the plan covers each skill.
 - **Resources** — every resource used, all free.
@@ -39,6 +39,8 @@ The sync code is never sent as-is; the site stores progress under a SHA-256 hash
 ## Edit the plan
 
 - Daily content: `src/data/plan.ts`
+- Theory track (80 topics): `src/data/theory.ts`
+- Engineering blog posts: `src/data/reading.ts`
 - Hourly time blocks: `src/data/schedule.ts`
 - Resources: `src/data/resources.ts`
 - Job research: `src/data/jobs.ts`

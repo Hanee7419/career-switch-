@@ -5,6 +5,8 @@ import { jobs, skills, market, researchedOn } from './data/jobs';
 import { blocksFor, dayIndexFromDate, dateFor, DEFAULT_START, TOTAL_DAYS, type Block } from './data/schedule';
 import { useStored } from './store';
 import { useCloudSync, type Synced, type SyncStatus } from './sync';
+import { allPosts } from './data/reading';
+import { theory } from './data/theory';
 
 type Tab = 'today' | 'plan' | 'jobs' | 'links' | 'stats';
 type Done = Record<string, boolean>;
@@ -72,7 +74,7 @@ export default function App() {
                 <input type="date" value={start} onChange={(e) => e.target.value && setStart(e.target.value)} />
               </label>
               <SyncBox code={syncCode} setCode={setSyncCode} status={syncStatus} />
-              <p className="hours"><b>mon–fri</b> 11:00–13:00 · <b>sat</b> 10:30–18:30 · <b>sun</b> 10:30–18:00</p>
+              <p className="hours"><b>mon–fri</b> 10:30–13:00 · <b>sat</b> 10:30–18:30 · <b>sun</b> 10:30–18:30</p>
             </div>
           </Win>
         )}
@@ -195,6 +197,11 @@ function Row({ b, done, toggle }: { b: Block; done: boolean; toggle: () => void 
           </ul>
         )}
         {b.items && <ul className="items">{b.items.map((t) => <li key={t}>{t}</li>)}</ul>}
+        {b.links && b.links.length > 0 && (
+          <ul className="probs">
+            {b.links.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.tag && <span className="lvl l-Easy">{l.tag}</span>}</li>)}
+          </ul>
+        )}
         {b.detail && <p>{b.detail}</p>}
         {res && <a className="res" href={res.url} target="_blank" rel="noreferrer">→ {res.name}</a>}
       </div>
@@ -291,17 +298,18 @@ function PlanView({ start, openDay, done }: { start: string; openDay: (n: number
                 <summary><span className="wn">w{String(w.n).padStart(2, '0')}</span> {w.title} <span className="muted small">· {fmt(dateFor(start, wi * 7))} · {weekPct(wi, done)}%</span></summary>
                 <div className="tablewrap">
                   <table>
-                    <thead><tr><th>day</th><th>dsa (that day)</th><th>learn (weekend)</th><th>build (weekend)</th></tr></thead>
+                    <thead><tr><th>day</th><th>theory (10:30)</th><th>dsa (that day)</th><th>learn (weekend)</th><th>build (weekend)</th></tr></thead>
                     <tbody>
                       {w.days.map((d, di) => (
                         <tr key={di}>
                           <td><button className="linkbtn" onClick={() => openDay(wi * 7 + di)}>{dayNames[di].toLowerCase()}</button></td>
+                          <td>{di < 5 ? theory[wi * 5 + di]?.topic : '—'}</td>
                           <td>{d.dsa.length ? d.dsa.map((p) => p.name).join(' · ') : d.dsaTask}</td>
                           <td>{d.learn}</td>
                           <td>{d.build}</td>
                         </tr>
                       ))}
-                      <tr><td><button className="linkbtn" onClick={() => openDay(wi * 7 + 6)}>sun</button></td><td colSpan={3}>virtual contest + revision · {w.sunday}</td></tr>
+                      <tr><td><button className="linkbtn" onClick={() => openDay(wi * 7 + 6)}>sun</button></td><td colSpan={4}>virtual contest + revision + engineering blogs · {w.sunday}</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -360,6 +368,17 @@ function ResourcesView() {
           </ul>
         </Win>
       ))}
+      {(['LLD', 'HLD'] as const).map((k) => (
+        <Win key={k} title={`${k.toLowerCase()}_blogs.lnk`} color={k === 'LLD' ? 'var(--mint)' : 'var(--blue)'}>
+          <ul className="links">
+            {allPosts.filter((p) => p.kind === k).map((p) => <li key={p.url}><a href={p.url} target="_blank" rel="noreferrer">{p.title}</a><span className="muted"> — {p.source}</span></li>)}
+          </ul>
+        </Win>
+      ))}
+      <Win title="theory_track.txt" color="var(--yellow)">
+        <p className="muted small">30 minutes every weekday at 10:30, in this order.</p>
+        <ol className="links">{theory.map((t, i) => <li key={i}><b>{t.area}:</b> {t.topic}</li>)}</ol>
+      </Win>
       <p className="foot">everything here is free.</p>
     </div>
   );
