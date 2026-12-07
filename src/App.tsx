@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { weeks, months, dayNames, problemUrl, videoUrl } from './data/plan';
 import { resources } from './data/resources';
 import { jobs, skills, market, researchedOn } from './data/jobs';
-import { blocksFor, dayIndexFromDate, dateFor, DEFAULT_START, TOTAL_DAYS, type Mode, type Block } from './data/schedule';
+import { blocksFor, dayIndexFromDate, dateFor, DEFAULT_START, TOTAL_DAYS, type Block } from './data/schedule';
 import { useStored } from './store';
 import { useCloudSync, type Synced, type SyncStatus } from './sync';
 
@@ -14,19 +14,17 @@ const fmt = (d: Date) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 
 export default function App() {
   const [tab, setTab] = useState<Tab>('today');
   const [start, setStartRaw] = useStored('cs.start', DEFAULT_START);
-  const [mode, setModeRaw] = useStored<Mode>('cs.mode', 'notice');
   const [done, setDone] = useStored<Done>('cs.done', {});
   const [updatedAt, setUpdatedAt] = useStored<number>('cs.updatedAt', 0);
   const [syncCode, setSyncCode] = useStored<string>('cs.syncCode', '');
   const touch = () => setUpdatedAt(Date.now());
   const setStart = (v: string) => { setStartRaw(v); touch(); };
-  const setMode = (v: Mode) => { setModeRaw(v); touch(); };
   const toggle = (id: string) => { setDone((d) => ({ ...d, [id]: !d[id] })); touch(); };
 
   const apply = useCallback((s: Synced) => {
-    setStartRaw(s.start); setModeRaw(s.mode as Mode); setDone(s.done || {}); setUpdatedAt(s.updatedAt);
-  }, [setStartRaw, setModeRaw, setDone, setUpdatedAt]);
-  const syncStatus = useCloudSync(syncCode, { start, mode, done, updatedAt }, apply);
+    setStartRaw(s.start); setDone(s.done || {}); setUpdatedAt(s.updatedAt);
+  }, [setStartRaw, setDone, setUpdatedAt]);
+  const syncStatus = useCloudSync(syncCode, { start, mode: 'working', done, updatedAt }, apply);
 
   const todayIdx = dayIndexFromDate(start);
   const clamp = (n: number) => Math.max(0, Math.min(TOTAL_DAYS - 1, n));
@@ -52,22 +50,17 @@ export default function App() {
         <label>Start date (a Monday)
           <input type="date" value={start} onChange={(e) => e.target.value && setStart(e.target.value)} />
         </label>
-        <label>Mode
-          <select value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
-            <option value="notice">On notice — 3 h mornings (Mon–Fri)</option>
-            <option value="full">Full time — ~7 h a day</option>
-          </select>
-        </label>
+        <div className="hours small"><strong>Weekdays</strong> 11:00 AM–1:00 PM · <strong>Sat</strong> 10:30 AM–6:30 PM · <strong>Sun</strong> 10:30 AM–6:00 PM</div>
         <SyncBox code={syncCode} setCode={setSyncCode} status={syncStatus} />
         <span className="muted small">{todayIdx < 0 ? `Starts in ${-todayIdx} day${todayIdx === -1 ? '' : 's'}` : todayIdx >= TOTAL_DAYS ? 'Plan complete' : `Today is Day ${todayIdx + 1} of ${TOTAL_DAYS}`}</span>
       </section>
 
       <main>
-        {tab === 'today' && <DayView abs={sel} setAbs={(n) => setSel(clamp(n))} start={start} mode={mode} done={done} toggle={toggle} todayIdx={todayIdx} />}
-        {tab === 'plan' && <PlanView start={start} openDay={openDay} done={done} mode={mode} />}
+        {tab === 'today' && <DayView abs={sel} setAbs={(n) => setSel(clamp(n))} start={start} done={done} toggle={toggle} todayIdx={todayIdx} />}
+        {tab === 'plan' && <PlanView start={start} openDay={openDay} done={done} />}
         {tab === 'jobs' && <JobsView />}
         {tab === 'resources' && <ResourcesView />}
-        {tab === 'progress' && <ProgressView done={done} toggle={toggle} mode={mode} />}
+        {tab === 'progress' && <ProgressView done={done} toggle={toggle} />}
       </main>
 
       <footer className="foot muted small">Progress saves on this device automatically, and to the cloud when a sync code is set. Job research: {researchedOn}.</footer>
@@ -75,11 +68,11 @@ export default function App() {
   );
 }
 
-function DayView({ abs, setAbs, start, mode, done, toggle, todayIdx }: { abs: number; setAbs: (n: number) => void; start: string; mode: Mode; done: Done; toggle: (id: string) => void; todayIdx: number }) {
+function DayView({ abs, setAbs, start, done, toggle, todayIdx }: { abs: number; setAbs: (n: number) => void; start: string; done: Done; toggle: (id: string) => void; todayIdx: number }) {
   const wi = Math.floor(abs / 7);
   const di = abs % 7;
   const w = weeks[wi];
-  const blocks = useMemo(() => blocksFor(wi, di, mode), [wi, di, mode]);
+  const blocks = useMemo(() => blocksFor(wi, di), [wi, di]);
   const doneCount = blocks.filter((b) => b.kind !== 'break' && done[b.id]).length;
   const total = blocks.filter((b) => b.kind !== 'break').length;
 
@@ -128,6 +121,7 @@ function BlockRow({ b, done, toggle }: { b: Block; done: boolean; toggle: () => 
             ))}
           </ul>
         )}
+        {b.items && <ul className="items">{b.items.map((t) => <li key={t}>{t}</li>)}</ul>}
         {b.detail && <p>{b.detail}</p>}
         {res && <a className="res" href={res.url} target="_blank" rel="noreferrer">→ {res.name}</a>}
       </div>
@@ -135,7 +129,7 @@ function BlockRow({ b, done, toggle }: { b: Block; done: boolean; toggle: () => 
   );
 }
 
-function PlanView({ start, openDay, done, mode }: { start: string; openDay: (n: number) => void; done: Done; mode: Mode }) {
+function PlanView({ start, openDay, done }: { start: string; openDay: (n: number) => void; done: Done }) {
   return (
     <div className="plan">
       {months.map((m) => (
@@ -147,9 +141,9 @@ function PlanView({ start, openDay, done, mode }: { start: string; openDay: (n: 
             const wi = w.n - 1;
             return (
               <details key={w.n} className="week">
-                <summary><span className="wn">W{w.n}</span> {w.title} <span className="muted small">· from {fmt(dateFor(start, wi * 7))} · {weekPct(wi, done, mode)}% done</span></summary>
+                <summary><span className="wn">W{w.n}</span> {w.title} <span className="muted small">· from {fmt(dateFor(start, wi * 7))} · {weekPct(wi, done)}% done</span></summary>
                 <table>
-                  <thead><tr><th>Day</th><th>DSA</th><th>Learn</th><th>Build</th></tr></thead>
+                  <thead><tr><th>Day</th><th>DSA (that day)</th><th>Learn (weekend)</th><th>Build (weekend)</th></tr></thead>
                   <tbody>
                     {w.days.map((d, di) => (
                       <tr key={di}>
@@ -174,9 +168,9 @@ function PlanView({ start, openDay, done, mode }: { start: string; openDay: (n: 
   );
 }
 
-function weekPct(wi: number, done: Done, mode: Mode) {
+function weekPct(wi: number, done: Done) {
   let t = 0, d = 0;
-  for (let di = 0; di < 7; di++) for (const b of blocksFor(wi, di, mode)) if (b.kind !== 'break') { t++; if (done[b.id]) d++; }
+  for (let di = 0; di < 7; di++) for (const b of blocksFor(wi, di)) if (b.kind !== 'break') { t++; if (done[b.id]) d++; }
   return t ? Math.round((d / t) * 100) : 0;
 }
 
@@ -237,8 +231,8 @@ function ResourcesView() {
   );
 }
 
-function ProgressView({ done, toggle, mode }: { done: Done; toggle: (id: string) => void; mode: Mode }) {
-  const pcts = weeks.map((_, wi) => weekPct(wi, done, mode));
+function ProgressView({ done, toggle }: { done: Done; toggle: (id: string) => void }) {
+  const pcts = weeks.map((_, wi) => weekPct(wi, done));
   const overall = Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length);
   return (
     <div>

@@ -102,3 +102,4 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 .btn:disabled { opacity: 0.4; cursor: default; }
 .syncstatus { font-size: 12px; color: var(--muted); }
 .s-saved { color: var(--green); } .s-offline, .s-not_configured { color: var(--accent); }
+.items { margin: 8px 0 0; padding-left: 18px; color: #d5dae1; } .hours { color: var(--muted); align-self: center; }

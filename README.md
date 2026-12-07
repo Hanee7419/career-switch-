@@ -4,9 +4,10 @@ An hour-by-hour, 16-week plan to move from a Java/Spring backend role into a bac
 
 ## What's inside
 
-- **Day plan** — every one of the 112 days broken into time blocks (revision, concept, DSA with LeetCode + video links, learn, build, job search). Two modes:
-  - *On notice*: 3 hours, 10:30–13:30 on weekdays; learn/build tasks move to the weekend.
-  - *Full time*: about 7 hours, 10:00–19:00 with breaks.
+- **Day plan** — every one of the 112 days as time blocks that fit around a 2–11 PM office job:
+  - *Weekdays*: 11:00 AM–1:00 PM — quick revision, DSA problems (LeetCode + video links), notes.
+  - *Saturday*: 10:30 AM–6:30 PM — DSA, the week's learning topics, building, job search.
+  - *Sunday*: 10:30 AM–6:00 PM — virtual contest, remaining learning, building, weekly challenge or checkpoint, planning.
 - **16 weeks** — the whole plan by month and week; click any day to open its hourly plan.
 - **Jobs & skills** — what current postings at the target companies ask for (researched December 2026, with sources) and where the plan covers each skill.
 - **Resources** — every resource used, all free.
