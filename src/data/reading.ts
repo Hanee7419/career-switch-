@@ -35,29 +35,73 @@ export const posts = {
   dropboxAtf: P('HLD', 'Dropbox', 'How we designed Dropbox ATF: an async task framework', 'https://dropbox.tech/infrastructure/asynchronous-task-scheduling-at-dropbox'),
   dropboxMagic: P('HLD', 'Dropbox', 'Inside the Magic Pocket (exabyte blob storage)', 'https://dropbox.tech/infrastructure/inside-the-magic-pocket'),
   airbnbPayments: P('HLD', 'Airbnb', 'Avoiding double payments in a distributed payments system', 'https://medium.com/airbnb-engineering/avoiding-double-payments-in-a-distributed-payments-system-2981f6b070bb'),
+  linkedinLog: P('HLD', 'LinkedIn', 'The Log: what every software engineer should know about real-time data', 'https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying'),
+  metaTao: P('HLD', 'Meta', 'TAO: the power of the graph', 'https://engineering.fb.com/2013/06/25/core-infra/tao-the-power-of-the-graph/'),
+  uberDoma: P('HLD', 'Uber', 'Introducing Domain-Oriented Microservice Architecture', 'https://www.uber.com/blog/microservice-architecture/'),
+  pinterestShard: P('HLD', 'Pinterest', 'Sharding Pinterest: how we scaled our MySQL fleet', 'https://medium.com/pinterest-engineering/sharding-pinterest-how-we-scaled-our-mysql-fleet-3f341e96ca6f'),
+  zerodhaScaling: P('HLD', 'Zerodha', 'Scaling with common sense', 'https://zerodha.tech/blog/scaling-with-common-sense/'),
+  shopifyPods: P('HLD', 'Shopify', 'A pods architecture to allow Shopify to scale', 'https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale'),
+  shopifyShards: P('HLD', 'Shopify', 'Shard balancing at terabyte scale (moving shops online)', 'https://shopify.engineering/blogs/engineering/mysql-database-shard-balancing-terabyte-scale'),
+  swiggyChallenges: P('HLD', 'Swiggy', 'A brief introduction to engineering challenges at Swiggy', 'https://bytes.swiggy.com/engineering-challenges-at-swiggy-430dea6c86a3'),
+  swiggyLogistics: P('HLD', 'Swiggy', 'Re-architecting Swiggy’s logistics systems', 'https://bytes.swiggy.com/re-architecting-swiggys-logistics-systems-ddf301a29fa0'),
+  buildersRetries: P('HLD', 'Amazon Builders’ Library', 'Timeouts, retries, and backoff with jitter', 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/'),
 };
 
 type K = keyof typeof posts;
 
 // Two or three posts per week, matched to what that week covers.
 const byWeek: Record<number, K[]> = {
-  1: ['algoLldBlog'],
-  2: ['netflixFault'],
-  3: ['discordBillions'],
+  1: ['algoLldBlog', 'zerodhaScaling'],
+  2: ['netflixFault', 'buildersRetries'],
+  3: ['discordBillions', 'pinterestShard'],
   4: ['stripeIdem', 'algoLld'],
   5: ['awesomeLld', 'netflixSimian'],
   6: ['stripeRate', 'githubRate'],
-  7: ['ticketLld', 'netflixEvcache'],
+  7: ['ticketLld', 'netflixEvcache', 'uberDoma'],
   8: ['netflixZuul', 'uberPush'],
-  9: ['instagramIds', 'dynamo', 'netflixGlobalCache'],
-  10: ['urlShortener', 'cloudflareCount'],
-  11: ['razorpayNotif', 'slackRealtime', 'twitterTimeline'],
-  12: ['dropboxAtf', 'airbnbPayments'],
-  13: ['netflixOpenConnect', 'cashfreeNotif'],
-  14: ['dropboxMagic', 'discordSearch'],
+  9: ['instagramIds', 'dynamo', 'netflixGlobalCache', 'linkedinLog'],
+  10: ['urlShortener', 'cloudflareCount', 'metaTao'],
+  11: ['razorpayNotif', 'slackRealtime', 'twitterTimeline', 'swiggyChallenges'],
+  12: ['dropboxAtf', 'airbnbPayments', 'shopifyPods'],
+  13: ['netflixOpenConnect', 'cashfreeNotif', 'swiggyLogistics'],
+  14: ['dropboxMagic', 'discordSearch', 'shopifyShards'],
   15: ['discordTrillions', 'flickrIds'],
   16: ['netflixZuul', 'netflixFault'],
 };
 
 export const readingFor = (weekN: number): Post[] => (byWeek[weekN] ?? []).map((k) => posts[k]);
 export const allPosts: Post[] = Object.values(posts);
+
+// Company engineering blogs to follow (read one new post a week beyond the plan).
+export type Blog = { name: string; url: string; region: 'Global' | 'India' | 'Explainers' };
+export const blogs: Blog[] = [
+  { name: 'Netflix Tech Blog', url: 'https://netflixtechblog.com', region: 'Global' },
+  { name: 'Uber Engineering', url: 'https://www.uber.com/blog/engineering/', region: 'Global' },
+  { name: 'Airbnb Tech Blog', url: 'https://medium.com/airbnb-engineering', region: 'Global' },
+  { name: 'Engineering at Meta', url: 'https://engineering.fb.com', region: 'Global' },
+  { name: 'LinkedIn Engineering', url: 'https://engineering.linkedin.com/blog', region: 'Global' },
+  { name: 'Pinterest Engineering', url: 'https://medium.com/pinterest-engineering', region: 'Global' },
+  { name: 'Shopify Engineering', url: 'https://shopify.engineering', region: 'Global' },
+  { name: 'Stripe Engineering', url: 'https://stripe.com/blog/engineering', region: 'Global' },
+  { name: 'Discord Engineering', url: 'https://discord.com/category/engineering', region: 'Global' },
+  { name: 'Slack Engineering', url: 'https://slack.engineering', region: 'Global' },
+  { name: 'Dropbox Tech', url: 'https://dropbox.tech', region: 'Global' },
+  { name: 'Cloudflare Blog', url: 'https://blog.cloudflare.com', region: 'Global' },
+  { name: 'GitHub Engineering', url: 'https://github.blog/engineering/', region: 'Global' },
+  { name: 'Instagram Engineering', url: 'https://instagram-engineering.com', region: 'Global' },
+  { name: 'DoorDash Engineering', url: 'https://careersatdoordash.com/blog/category/engineering/', region: 'Global' },
+  { name: 'Spotify Engineering', url: 'https://engineering.atspotify.com', region: 'Global' },
+  { name: 'Lyft Engineering', url: 'https://eng.lyft.com', region: 'Global' },
+  { name: 'Grab Tech', url: 'https://engineering.grab.com', region: 'Global' },
+  { name: 'Amazon Builders’ Library', url: 'https://aws.amazon.com/builders-library/', region: 'Global' },
+  { name: 'Google SRE books (free)', url: 'https://sre.google/books/', region: 'Global' },
+  { name: 'Zerodha Tech', url: 'https://zerodha.tech', region: 'India' },
+  { name: 'Swiggy Bytes', url: 'https://bytes.swiggy.com', region: 'India' },
+  { name: 'Flipkart Tech Blog', url: 'https://tech.flipkart.com', region: 'India' },
+  { name: 'Razorpay Engineering', url: 'https://medium.com/razorpay-engineering', region: 'India' },
+  { name: 'Cashfree Blog', url: 'https://www.cashfree.com/blog/', region: 'India' },
+  { name: 'ByteByteGo (company case studies)', url: 'https://blog.bytebytego.com', region: 'Explainers' },
+  { name: 'Arpit Bhayani (explains company posts)', url: 'https://arpitbhayani.me', region: 'Explainers' },
+  { name: 'High Scalability', url: 'https://highscalability.com', region: 'Explainers' },
+  { name: 'InfoQ architecture articles', url: 'https://www.infoq.com/architecture-design/', region: 'Explainers' },
+];

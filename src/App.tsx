@@ -5,7 +5,7 @@ import { jobs, skills, market, researchedOn } from './data/jobs';
 import { blocksFor, dayIndexFromDate, dateFor, DEFAULT_START, TOTAL_DAYS, type Block } from './data/schedule';
 import { useStored } from './store';
 import { useCloudSync, type Synced, type SyncStatus } from './sync';
-import { allPosts } from './data/reading';
+import { allPosts, blogs } from './data/reading';
 import { theory } from './data/theory';
 
 type Tab = 'today' | 'plan' | 'jobs' | 'links' | 'stats';
@@ -375,6 +375,15 @@ function ResourcesView() {
           </ul>
         </Win>
       ))}
+      <Win title="blog_directory.lnk" color="var(--lilac)">
+        <p className="muted small">Follow these. Beyond the weekly picks, read one new post a week and write the problem, design and trade-off in 3 lines.</p>
+        {(['Global', 'India', 'Explainers'] as const).map((r) => (
+          <div key={r}>
+            <p className="mtitle">{r === 'Explainers' ? 'Explainers of company posts' : `${r} companies`}</p>
+            <ul className="links">{blogs.filter((b) => b.region === r).map((b) => <li key={b.url}><a href={b.url} target="_blank" rel="noreferrer">{b.name}</a></li>)}</ul>
+          </div>
+        ))}
+      </Win>
       <Win title="theory_track.txt" color="var(--yellow)">
         <p className="muted small">30 minutes every weekday at 10:30, in this order.</p>
         <ol className="links">{theory.map((t, i) => <li key={i}><b>{t.area}:</b> {t.topic}</li>)}</ol>
