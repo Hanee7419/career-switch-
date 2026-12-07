@@ -1,6 +1,6 @@
 # Career Switch — 16-Week Backend Interview Plan
 
-An hour-by-hour, 16-week plan to move from a Java/Spring backend role into a backend SDE role at a top product company (Salesforce, Rippling, Razorpay, Databricks, Atlassian).
+A retro-OS styled, hour-by-hour, 16-week plan to move from a Java/Spring backend role into a backend SDE role at a top product company (Salesforce, Rippling, Razorpay, Databricks, Atlassian).
 
 ## What's inside
 
