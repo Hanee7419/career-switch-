@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch to 25+</title>
+<meta name="claude:search" content="A 13-week interview prep tracker for moving to a 25+ LPA backend role at a product company. You tick off a daily plan of NeetCode 150 problems in Java, low-level and system design topics, and Java and Spring fundamentals, keep a mistakes log and track job applications, with progress saved. It looks like a control-room board: a big day counter, a 91-square progress grid and thin progress strips. Also called a study planner, LeetCode tracker or interview prep dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday study tool held to work-grade precision: calm, dense, exact
+   IDEA a control-room board for a 13-week training block
+   PICTURE the 13 x 7 day grid that fills black as days get done, today ringed in alarm red
+   COLOUR white ground, steel #d5dbe0 band, black ink, alarm red #e8251a; night #16191c
+   TYPE Inter Tight 600/700 for figures and headings, Inter for text
+   LAYOUT laptop: steel band with readout | grid | strips, sticky tabs, then the day list; phone: readout, grid, strips, tabs, list */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--ink:light-dark(#0b0c0d,#eef1f3);--mute:light-dark(#4b5359,#a7b0b7);--panel:light-dark(#d5dbe0,#23292e);--soft:light-dark(#f1f3f5,#1d2226);--line:light-dark(#c2c9cf,#363e45);--red:light-dark(#e8251a,#ff5a47);--f1:light-dark(#aab3ba,#4a545c);--f2:light-dark(#5d666d,#97a2ab);--f3:light-dark(#0b0c0d,#f2f4f5);--on:light-dark(#fff,#16191c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,h4,.fig{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.scroll{overflow-x:auto}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-block:14px}
+.top h1{font-size:clamp(28px,3.2vw,36px);font-weight:700}
+.top .desc{color:var(--mute);font-size:15px;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:6px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--f1)}
+.chip[data-s=ok] i{background:var(--ink)}
+.chip[data-s=err] i{background:var(--red)}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:transparent;border-radius:8px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.solid{background:var(--ink);color:var(--on)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+.lnk{border:0;background:none;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;color:inherit;font-size:14px;min-height:32px}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <h1>Switch to 25+</h1>
+  <span class="desc">13 weeks · Java backend · product companies</span>
+  <span class="chip" id="chip" data-s="busy" role="status"><i></i><span id="chipT">Connecting…</span></span>
+  <button class="btn sm" data-act="settings">Settings</button>
+</header>
+
+<style>
+.band{background:var(--panel)}
+.hero{display:grid;gap:22px 32px;padding-block:24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"read" "grid" "strips"}
+.read{grid-area:read}.gridbox{grid-area:grid}.strips{grid-area:strips}
+@media(min-width:700px){.hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"read grid" "strips strips"}}
+@media(min-width:1100px){.hero{grid-template-columns:minmax(0,.9fr) auto minmax(0,1fr);grid-template-areas:"read grid strips"}}
+.read .fig{font-size:clamp(72px,9vw,104px);font-weight:700;display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
+.read .fig small{font-size:22px;font-weight:600;color:var(--mute);letter-spacing:0}
+.read .wk{font-size:17px;font-weight:600;margin-top:12px;text-wrap:balance}
+.read .meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;color:var(--mute);font-size:14px}
+.read .meta b{color:var(--ink);font-weight:600;white-space:nowrap}
+.gridbox{display:grid;grid-template-columns:auto auto;gap:6px 8px;justify-content:start;align-content:start}
+.rows{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute);line-height:1}
+.rows span{display:flex;align-items:center}
+.days{display:grid;grid-template-columns:repeat(13,clamp(16px,5.2vw,26px));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px}
+.cell{aspect-ratio:1;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:0;cursor:pointer;display:block;width:100%}
+.cell[data-l="1"]{background:var(--f1);border-color:var(--f1)}
+.cell[data-l="2"]{background:var(--f2);border-color:var(--f2)}
+.cell[data-l="3"]{background:var(--f3);border-color:var(--f3)}
+.cell.fut{opacity:.6}
+.cell.now{outline:2px solid var(--red);outline-offset:1px}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--red)}
+.wks{grid-column:2;display:grid;grid-template-columns:repeat(13,clamp(16px,5.2vw,26px));gap:4px;font-size:13px;color:var(--mute);line-height:1;white-space:nowrap}
+.legend{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line);background:var(--bg)}
+.legend i.l3{background:var(--f3);border-color:var(--f3)}.legend i.l1{background:var(--f1);border-color:var(--f1)}.legend i.nw{outline:2px solid var(--red);outline-offset:1px}
+.strips{display:grid;gap:11px;align-content:start}
+.strip{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;align-items:center;gap:12px;font-size:14px}
+.strip b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.bar{display:block;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink)}
+.ovr{margin:4px 0 0;font-size:14px;color:var(--mute)}.ovr b{color:var(--ink)}
+@media(max-width:600px){.top .desc{display:none}.hero{gap:16px;padding-block:16px}.read .fig{font-size:60px}.legend{display:none}.strips{gap:7px}}
+</style>
+<section class="band">
+  <div class="wrap hero">
+    <div class="read">
+      <div class="fig"><span id="rN">1</span> <small id="rOf">of 91</small></div>
+      <div class="wk" id="rWk">Week 1</div>
+      <div class="meta" id="rMeta"></div>
+    </div>
+    <div class="gridbox" aria-label="91-day progress grid">
+      <div class="rows" id="gRows"></div>
+      <div class="days" id="gDays"></div>
+      <div class="wks" id="gWeeks"></div>
+      <div class="legend"><span><i></i>Not started</span><span><i class="l1"></i>Some done</span><span><i class="l3"></i>All done</span><span><i class="nw"></i>Today</span></div>
+    </div>
+    <div class="strips" id="strips"></div>
+  </div>
+</section>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;gap:2px}
+.tab{min-height:50px;padding:0 14px;display:flex;align-items:center;text-decoration:none;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;flex:none}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+main{padding-block:22px 120px}
+.vh{font-size:clamp(30px,3.6vw,40px);font-weight:700;margin-bottom:10px;text-wrap:balance}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.row.sub{padding-left:28px;border-top-style:dashed}
+.ck{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;position:relative;display:grid;place-items:center}
+.ck::before{content:"";width:24px;height:24px;border:2px solid var(--ink);border-radius:6px;box-sizing:border-box}
+.ck[aria-pressed=true]::before{background:var(--ink)}
+.ck[aria-pressed=true]::after{content:"";position:absolute;left:18px;top:12px;width:7px;height:13px;border:solid var(--on);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.rmain{padding-top:9px}
+.rt{font-weight:600;text-decoration:none;display:inline}
+a.rt:hover{text-decoration:underline}
+.is-done .rt{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.rmeta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--mute);margin-top:3px}
+.df{font-weight:600;color:var(--ink)}.df-H{color:var(--red)}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 6px;white-space:nowrap}
+.tag.now{border-color:var(--red);color:var(--red)}
+.racts{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-size:14px;padding-top:6px}
+.racts a{white-space:nowrap}
+.flag{border:1px solid var(--line);background:none;border-radius:999px;padding:0 12px;font-size:13px;cursor:pointer;min-height:34px;white-space:nowrap}
+.flag[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:600}
+.kp{margin:8px 0 4px;padding-left:20px;font-size:15px;max-width:70ch}
+.kp li{margin:3px 0}
+.body p{margin:6px 0;max-width:70ch}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0 2px}
+.links a::after{content:" ↗"}
+details>summary{cursor:pointer}
+.row details summary{font-size:14px;color:var(--mute);margin-top:4px;list-style-position:inside}
+@media(max-width:600px){.row{grid-template-columns:44px minmax(0,1fr)}.racts{grid-column:2;justify-content:flex-start;padding-top:2px}}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap in scroll">
+    <a class="tab" href="#today">Today</a><a class="tab" href="#plan">Plan</a><a class="tab" href="#dsa">DSA</a><a class="tab" href="#design">Design</a><a class="tab" href="#core">Core</a><a class="tab" href="#jobs">Job hunt</a><a class="tab" href="#log">Mistakes log</a>
+  </div>
+</nav>
+
+<main class="wrap">
+<style>
+.dayhead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;justify-content:space-between}
+.dayhead h2{font-size:clamp(32px,3.8vw,44px);font-weight:700}
+.dayhead h2 small{font-size:18px;color:var(--mute);font-weight:600;letter-spacing:0;margin-left:6px}
+.dnav{display:flex;gap:6px;flex-wrap:wrap}
+.sub{margin:6px 0 0;color:var(--mute)}
+.dprog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px;font-size:14px}
+.dprog .bar{background:var(--soft);border:1px solid var(--line);height:10px}
+.note{background:var(--soft);border-left:3px solid var(--red);padding:12px 14px;border-radius:6px;font-size:15px;margin:16px 0 0}
+.blk{margin-top:28px}
+.blk>h3,.blk>summary h3{font-size:21px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.blk h3 small,.cols h3 small{font:500 14px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.blk>summary{list-style:none}.blk>summary::-webkit-details-marker{display:none}
+.blk.catch>summary h3::after{content:"Show";font:500 14px Inter,sans-serif;text-decoration:underline;color:var(--mute);letter-spacing:0}
+.blk.catch[open]>summary h3::after{content:"Hide"}
+.ok{margin-top:24px}
+</style>
+<section id="v-today" class="view"><div id="todayBody"></div></section>
+
+<style>
+.rhythm{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:12px 0}
+.rhythm>div{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.rhythm h3{font-size:18px;margin-bottom:6px}
+.rhythm p{margin:0;font-size:15px}
+.week{border-top:1px solid var(--line)}
+.week:last-child{border-bottom:1px solid var(--line)}
+.week>summary{display:grid;grid-template-columns:6.5em minmax(0,1fr) minmax(8em,12em);gap:4px 16px;align-items:center;padding:14px 0;list-style:none}
+.week>summary::-webkit-details-marker{display:none}
+.wn{font:700 20px "Inter Tight",Inter,sans-serif}
+.wd{font-size:14px;color:var(--mute);white-space:nowrap}
+.ws{grid-column:2;font-size:14px;color:var(--mute)}
+.wbar{grid-column:3;grid-row:1/3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.wbar .bar{background:var(--soft);border:1px solid var(--line)}
+.wbar b{font-variant-numeric:tabular-nums}
+.wdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:4px 28px;padding-bottom:18px}
+.pday h4{font-size:16px;font-weight:600;margin:12px 0 4px}
+@media(max-width:600px){.week>summary{grid-template-columns:minmax(0,1fr) auto}.ws{grid-column:1/-1}.wbar{grid-column:1/-1;grid-row:auto}}
+</style>
+<section id="v-plan" class="view" hidden>
+  <h2 class="vh">The 13-week plan</h2>
+  <div class="rhythm">
+    <div><h3>Weekdays</h3><p>Before work: 2 DSA problems (about 75 min) and one design topic (about 45 min). In office breaks: one core topic.</p></div>
+    <div><h3>Saturday</h3><p>A 90-minute machine-coding build, then 3 DSA problems.</p></div>
+    <div><h3>Sunday</h3><p>1 DSA problem, a timed set or a mock interview, your mistakes log, a system design problem or interview story, and one job-hunt task.</p></div>
+  </div>
+  <p class="small">About 16 hours a week. Anything you miss moves to Catch up on the Today tab. Hard problems are marked stretch: if one takes more than 45 minutes, watch the video, flag it Revisit and move on. Applications start in week 7 so interviews land in weeks 9 to 13.</p>
+  <div id="planList"></div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:14px 0}
+.seg{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{min-height:42px;padding:0 14px;border:0;background:none;cursor:pointer;font-weight:500}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select,textarea{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);width:100%}
+textarea{min-height:84px;resize:vertical}
+.srch{flex:1 1 14em;max-width:24em}
+.howto{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:15px;margin:10px 0}
+.howto ol{margin:6px 0 0;padding-left:20px}
+.pat{margin-top:26px}
+.phead{display:grid;grid-template-columns:minmax(0,auto) minmax(4em,1fr) auto;gap:14px;align-items:center;margin-bottom:6px}
+.phead h3{font-size:21px;font-weight:600}
+.phead .bar{background:var(--soft);border:1px solid var(--line)}
+.phead b{font-size:14px;font-variant-numeric:tabular-nums}
+.res{background:none;margin:8px 0}
+.empty{color:var(--mute);padding:20px 0}
+</style>
+<section id="v-dsa" class="view" hidden>
+  <h2 class="vh">NeetCode 150 in Java</h2>
+  <p class="small" id="dsaCount"></p>
+  <div class="howto"><b>For every problem</b><ol><li>Give it 30–40 minutes on your own, thinking out loud.</li><li>Stuck? Watch the video until the idea clicks, then close it and write the Java yourself.</li><li>Needed help? Flag it Revisit and add one line to the mistakes log. Re-solve it two days later.</li><li>Push the solution to your GitHub repo.</li></ol></div>
+  <p class="links res"><a href="https://neetcode.io/roadmap" target="_blank" rel="noopener">NeetCode roadmap</a><a href="https://github.com/neetcode-gh/leetcode" target="_blank" rel="noopener">NeetCode solutions repo</a><a href="https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2/" target="_blank" rel="noopener">Striver's A2Z sheet (extra practice)</a><a href="https://leetcode.com/contest/" target="_blank" rel="noopener">LeetCode contests</a></p>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Filter problems"><button data-act="df" data-f="all" aria-pressed="true">All</button><button data-act="df" data-f="todo" aria-pressed="false">To do</button><button data-act="df" data-f="done" aria-pressed="false">Done</button><button data-act="df" data-f="rev" aria-pressed="false">Revisit</button></div>
+    <label class="srch">Search<input id="dsaQ" type="search" placeholder="Problem name" autocomplete="off"></label>
+  </div>
+  <div id="dsaList"></div>
+</section>
+
+<style>
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0}
+.loop>div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.loop b{display:block;font:600 16px "Inter Tight",Inter,sans-serif;margin-bottom:4px}
+.loop span{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:12px 40px;align-items:start}
+.cols>section{margin-top:24px}
+.cols h3{font-size:21px;font-weight:600;margin-bottom:8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+</style>
+<section id="v-design" class="view" hidden>
+  <h2 class="vh">Low-level and system design</h2>
+  <p class="small">What a typical product-company loop looks like for SDE-1 and SDE-2 backend roles:</p>
+  <div class="loop">
+    <div><b>Online test</b><span>2–3 DSA problems in 60–90 minutes</span></div>
+    <div><b>DSA rounds</b><span>1–2 problems; approach, code, test, complexity</span></div>
+    <div><b>Machine coding</b><span>A working, extensible console app in about 90 minutes, then defend it</span></div>
+    <div><b>System design</b><span>Design a service end to end; deeper for SDE-2</span></div>
+    <div><b>Hiring manager</b><span>Your projects, ownership and how you work</span></div>
+  </div>
+  <p class="links res"><a href="https://github.com/ashishps1/awesome-low-level-design" target="_blank" rel="noopener">Awesome low-level design</a><a href="https://refactoring.guru/design-patterns" target="_blank" rel="noopener">Design patterns (Refactoring Guru)</a><a href="https://www.youtube.com/@ConceptAndCodingByShrayansh" target="_blank" rel="noopener">Concept &amp;&amp; Coding (LLD, HLD, Spring)</a><a href="https://github.com/donnemartin/system-design-primer" target="_blank" rel="noopener">System Design Primer</a><a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction" target="_blank" rel="noopener">System Design in a Hurry</a><a href="https://www.youtube.com/@ByteByteGo" target="_blank" rel="noopener">ByteByteGo videos</a></p>
+  <div class="cols">
+    <section><h3>LLD fundamentals <small id="cT"></small></h3><ul class="list" id="lT"></ul></section>
+    <section><h3>Machine-coding builds <small id="cM"></small></h3><ul class="list" id="lM"></ul></section>
+    <section><h3>System design concepts <small id="cH"></small></h3><ul class="list" id="lH"></ul></section>
+    <section><h3>System design problems <small id="cD"></small></h3><ul class="list" id="lD"></ul></section>
+  </div>
+</section>
+
+<section id="v-core" class="view" hidden>
+  <h2 class="vh">Java, Spring and backend fundamentals</h2>
+  <p class="small">One topic per office break: read the three points, close the page and explain them out loud. If you can't, flag it Revisit.</p>
+  <div class="cols" id="coreList"></div>
+</section>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 18px}
+.pipe>div{padding:10px 14px;border-right:1px solid var(--line);margin-right:-1px}
+.pipe b{display:block;font:700 30px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.pipe span{font-size:14px;color:var(--mute)}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));align-items:end;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px}
+.form .wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td select{min-height:38px;padding:4px 8px;width:auto}
+tr.ex td{color:var(--mute)}
+pre{white-space:pre-wrap;font:15px/1.55 Inter,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.mock{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.mock details{grid-column:1/-1;font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td:empty{display:none}}
+</style>
+<section id="v-jobs" class="view" hidden>
+  <h2 class="vh">Job hunt</h2>
+  <div class="pipe" id="pipe"></div>
+  <form id="appForm" class="form" autocomplete="off">
+    <label>Company<input id="aC" required maxlength="80"></label>
+    <label>Role<input id="aR" maxlength="80" placeholder="SDE-2 Backend"></label>
+    <label>Source<select id="aS"><option>Referral</option><option>Careers page</option><option>Job portal</option><option>Recruiter</option></select></label>
+    <label>Stage<select id="aSt"></select></label>
+    <label>Next step date<input id="aN" type="date"></label>
+    <label>Offer, LPA<input id="aO" inputmode="decimal" maxlength="8" placeholder="Optional"></label>
+    <label class="wide">Notes<input id="aNo" maxlength="300" placeholder="Recruiter name, round details, follow-up"></label>
+    <div><button class="btn solid" type="submit">Add application</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Stage</th><th>Source</th><th>Next step</th><th>Offer</th><th>Notes</th><th><span hidden>Actions</span></th></tr></thead><tbody id="appsBody"></tbody></table></div>
+  <div class="cols">
+    <section><h3>Resume checklist <small id="cvC"></small></h3><ul class="list" id="cvList"></ul></section>
+    <section><h3>Referral message</h3>
+<pre id="refMsg">Hi {Name},
+
+I'm a backend engineer (Java, Spring Boot) with over two years of experience and a fellow IIT Madras graduate. I'm applying for the {Role} role at {Company}: {job link}
+
+At my current company I {one achievement with a number}. Would you be open to referring me? My resume is attached, and I'm happy to share anything else that helps.
+
+Thank you!</pre>
+      <button class="btn sm" data-act="copy" data-src="refMsg">Copy message</button>
+    </section>
+    <section><h3>Mock interviews with Claude</h3><p class="small">Copy a prompt into a new Claude chat, then answer as if it were real.</p><div id="mocks"></div></section>
+    <section><h3>Companies to research</h3><div id="comps"></div><p class="links"><a href="https://www.levels.fyi/t/software-engineer/locations/india" target="_blank" rel="noopener">Check pay by level on Levels.fyi</a></p></section>
+    <section><h3>Negotiation checklist <small id="ngC"></small></h3><ul class="list" id="negList"></ul></section>
+  </div>
+</section>
+
+<style>
+.lrow{border-top:1px solid var(--line);padding:12px 0}
+.lhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.lhead .lnk{margin-left:auto}
+.lrow p{margin:6px 0 0;max-width:75ch}
+.lrow.ex{color:var(--mute)}
+</style>
+<section id="v-log" class="view" hidden>
+  <h2 class="vh">Mistakes log</h2>
+  <p class="small">Add one line whenever you needed a hint or got it wrong: the problem, the pattern and the idea you missed. Reread it every Sunday.</p>
+  <form id="logForm" class="form" autocomplete="off">
+    <label>Problem<input id="lP" list="probNames" required maxlength="120"></label>
+    <label>Pattern<select id="lPt"></select></label>
+    <label class="wide">What I missed<textarea id="lN" required maxlength="1000" placeholder="The key idea, the bug, or the edge case"></textarea></label>
+    <div><button class="btn solid" type="submit">Add to log</button></div>
+  </form>
+  <datalist id="probNames"></datalist>
+  <div class="tools"><label>Show<select id="logF"></select></label></div>
+  <ul class="list" id="logList"></ul>
+</section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:color-mix(in srgb,#000 50%,transparent);display:grid;place-items:center;z-index:30;padding:16px}
+.dlg .box{background:var(--bg);color:var(--ink);border-radius:12px;max-width:560px;width:100%;max-height:min(90vh,900px);overflow:auto;padding:20px 22px;border:1px solid var(--line)}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.dlgh h2{font-size:28px}
+.box h3{font-size:18px;margin:22px 0 8px}
+.box form,.box .stackf{display:grid;gap:10px}
+.box textarea{font-size:13px;min-height:72px}
+.timer,.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--on);border-radius:999px;display:flex;gap:12px;align-items:center;padding:6px 6px 6px 18px;max-width:calc(100% - 24px)}
+.timer{bottom:16px}.toast{bottom:76px;padding-right:10px}
+.timer b{font:700 22px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.timer[data-over="1"] b{color:var(--red)}
+.timer #tml{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv{border-color:var(--on);color:var(--on)}
+.toast .lnk{color:var(--on)}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box">
+    <div class="dlgh"><h2 id="dlgT">Settings</h2><button class="btn sm" data-act="close">Close</button></div>
+    <form id="startForm"><label>Plan start date<input type="date" id="sD" required></label><div><button class="btn solid" type="submit">Save start date</button></div></form>
+    <p class="small" id="saveInfo"></p>
+    <div id="cloudBox" hidden>
+      <h3>Cloud save</h3>
+      <p class="small">Type the same private sync code on your phone and laptop to share progress. Anyone who knows the code can see your progress, so make it long and personal.</p>
+      <form id="codeForm" class="stackf" autocomplete="off"><label>Sync code<input id="code" minlength="8" maxlength="200" required></label><div><button class="btn solid" type="submit">Connect</button> <button class="btn sm" type="button" data-act="disconnect">Disconnect</button></div><p class="small" id="codeMsg"></p></form>
+    </div>
+    <h3>Back up or move your progress</h3>
+    <div class="stackf">
+      <label>Your data<textarea id="exp" readonly rows="3"></textarea></label>
+      <div><button class="btn sm" data-act="copy" data-src="exp">Copy backup</button></div>
+      <label>Restore from a backup<textarea id="imp" rows="3" placeholder="Paste a backup here"></textarea></label>
+      <div><button class="btn sm" data-act="import">Restore</button> <span class="small" id="impMsg"></span></div>
+    </div>
+    <h3>Start over</h3>
+    <div class="stackf">
+      <label>Type RESET to clear all progress<input id="rs" autocomplete="off"></label>
+      <div><button class="btn sm" data-act="reset">Clear everything</button> <span class="small" id="rsMsg"></span></div>
+    </div>
+  </div>
+</div>
+<div class="timer" id="timer" hidden role="timer"><span id="tml"></span><b id="tmv">00:00</b><button class="btn sm inv" data-act="stoptimer">Stop</button></div>
+<div class="toast" id="toast" hidden role="status"><span id="toastm"></span><button class="lnk" id="undoB" data-act="undo">Undo</button></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const YV=id=>'https://www.youtube.com/watch?v='+id;
+const SDP=a=>'https://github.com/donnemartin/system-design-primer'+(a?'#'+a:'');
+const SDPS=p=>'https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/'+p+'/README.md';
+const LLDR=p=>'https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/'+p+'.md';
+const RG=p=>'https://refactoring.guru/design-patterns/'+p;
+const HI='https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction';
+const CC='https://www.youtube.com/@ConceptAndCodingByShrayansh';
+const ALGO='https://blog.algomaster.io/p/how-to-answer-a-lld-interview-problem';
+const SOLID='https://blog.algomaster.io/p/solid-principles-explained-with-code';
+
+const PATTERNS=["Arrays & Hashing","Two Pointers","Sliding Window","Stack","Binary Search","Linked List","Trees","Tries","Heap / Priority Queue","Backtracking","Graphs","Advanced Graphs","1-D Dynamic Programming","2-D Dynamic Programming","Greedy","Intervals","Math & Geometry","Bit Manipulation"];
+const NC=[["0217-contains-duplicate","contains-duplicate","Contains Duplicate","E",0,"3OamzN90kPg"],["0242-valid-anagram","valid-anagram","Valid Anagram","E",0,"9UtInBqnCgA"],["0001-two-sum","two-sum","Two Sum","E",0,"KLlXCFG5TnA"],["0049-group-anagrams","group-anagrams","Group Anagrams","M",0,"vzdNOK2oB2E"],["0347-top-k-frequent-elements","top-k-frequent-elements","Top K Frequent Elements","M",0,"YPTqKIgVk-k"],["0238-product-of-array-except-self","product-of-array-except-self","Product of Array Except Self","M",0,"bNvIQI2wAjk"],["0036-valid-sudoku","valid-sudoku","Valid Sudoku","M",0,"TjFXEUCMqI8"],["0271-encode-and-decode-strings","encode-and-decode-strings","Encode and Decode Strings","M",0,"B1k_sxOSgv8","https://www.lintcode.com/problem/659/"],["0128-longest-consecutive-sequence","longest-consecutive-sequence","Longest Consecutive Sequence","M",0,"P6RZZMu_maU"],["0125-valid-palindrome","valid-palindrome","Valid Palindrome","E",1,"jJXJ16kPFWg"],["0167-two-sum-ii-input-array-is-sorted","two-sum-ii-input-array-is-sorted","Two Sum II Input Array Is Sorted","M",1,"cQ1Oz4ckceM"],["0015-3sum","3sum","3Sum","M",1,"jzZsG8n2R9A"],["0011-container-with-most-water","container-with-most-water","Container With Most Water","M",1,"UuiTKBwPgAo"],["0042-trapping-rain-water","trapping-rain-water","Trapping Rain Water","H",1,"ZI2z5pq0TqA"],["0121-best-time-to-buy-and-sell-stock","best-time-to-buy-and-sell-stock","Best Time to Buy and Sell Stock","E",2,"1pkOgXD63yU"],["0003-longest-substring-without-repeating-characters","longest-substring-without-repeating-characters","Longest Substring Without Repeating Characters","M",2,"wiGpQwVHdE0"],["0424-longest-repeating-character-replacement","longest-repeating-character-replacement","Longest Repeating Character Replacement","M",2,"gqXU1UyA8pk"],["0567-permutation-in-string","permutation-in-string","Permutation in String","M",2,"UbyhOgBN834"],["0076-minimum-window-substring","minimum-window-substring","Minimum Window Substring","H",2,"jSto0O4AJbM"],["0239-sliding-window-maximum","sliding-window-maximum","Sliding Window Maximum","H",2,"DfljaUwZsOk"],["0020-valid-parentheses","valid-parentheses","Valid Parentheses","E",3,"WTzjTskDFMg"],["0155-min-stack","min-stack","Min Stack","M",3,"qkLl7nAwDPo"],["0150-evaluate-reverse-polish-notation","evaluate-reverse-polish-notation","Evaluate Reverse Polish Notation","M",3,"iu0082c4HDE"],["0022-generate-parentheses","generate-parentheses","Generate Parentheses","M",3,"s9fokUqJ76A"],["0739-daily-temperatures","daily-temperatures","Daily Temperatures","M",3,"cTBiBSnjO3c"],["0853-car-fleet","car-fleet","Car Fleet","M",3,"Pr6T-3yB9RM"],["0084-largest-rectangle-in-histogram","largest-rectangle-in-histogram","Largest Rectangle in Histogram","H",3,"zx5Sw9130L0"],["0704-binary-search","binary-search","Binary Search","E",4,"s4DPM8ct1pI"],["0074-search-a-2d-matrix","search-a-2d-matrix","Search a 2D Matrix","M",4,"Ber2pi2C0j0"],["0875-koko-eating-bananas","koko-eating-bananas","Koko Eating Bananas","M",4,"U2SozAs9RzA"],["0153-find-minimum-in-rotated-sorted-array","find-minimum-in-rotated-sorted-array","Find Minimum in Rotated Sorted Array","M",4,"nIVW4P8b1VA"],["0033-search-in-rotated-sorted-array","search-in-rotated-sorted-array","Search in Rotated Sorted Array","M",4,"U8XENwh8Oy8"],["0981-time-based-key-value-store","time-based-key-value-store","Time Based Key Value Store","M",4,"fu2cD_6E8Hw"],["0004-median-of-two-sorted-arrays","median-of-two-sorted-arrays","Median of Two Sorted Arrays","H",4,"q6IEA26hvXc"],["0206-reverse-linked-list","reverse-linked-list","Reverse Linked List","E",5,"G0_I-ZF0S38"],["0021-merge-two-sorted-lists","merge-two-sorted-lists","Merge Two Sorted Lists","E",5,"XIdigk956u0"],["0143-reorder-list","reorder-list","Reorder List","M",5,"S5bfdUTrKLM"],["0019-remove-nth-node-from-end-of-list","remove-nth-node-from-end-of-list","Remove Nth Node From End of List","M",5,"XVuQxVej6y8"],["0138-copy-list-with-random-pointer","copy-list-with-random-pointer","Copy List With Random Pointer","M",5,"5Y2EiZST97Y"],["0002-add-two-numbers","add-two-numbers","Add Two Numbers","M",5,"wgFPrzTjm7s"],["0141-linked-list-cycle","linked-list-cycle","Linked List Cycle","E",5,"gBTe7lFR3vc"],["0287-find-the-duplicate-number","find-the-duplicate-number","Find the Duplicate Number","M",5,"wjYnzkAhcNk"],["0146-lru-cache","lru-cache","LRU Cache","M",5,"7ABFKPK2hD4"],["0023-merge-k-sorted-lists","merge-k-sorted-lists","Merge K Sorted Lists","H",5,"q5a5OiGbT6Q"],["0025-reverse-nodes-in-k-group","reverse-nodes-in-k-group","Reverse Nodes in K Group","H",5,"1UOPsfP85V4"],["0226-invert-binary-tree","invert-binary-tree","Invert Binary Tree","E",6,"OnSn2XEQ4MY"],["0104-maximum-depth-of-binary-tree","maximum-depth-of-binary-tree","Maximum Depth of Binary Tree","E",6,"hTM3phVI6YQ"],["0543-diameter-of-binary-tree","diameter-of-binary-tree","Diameter of Binary Tree","E",6,"bkxqA8Rfv04"],["0110-balanced-binary-tree","balanced-binary-tree","Balanced Binary Tree","E",6,"QfJsau0ItOY"],["0100-same-tree","same-tree","Same Tree","E",6,"vRbbcKXCxOw"],["0572-subtree-of-another-tree","subtree-of-another-tree","Subtree of Another Tree","E",6,"E36O5SWp-LE"],["0235-lowest-common-ancestor-of-a-binary-search-tree","lowest-common-ancestor-of-a-binary-search-tree","Lowest Common Ancestor of a Binary Search Tree","M",6,"gs2LMfuOR9k"],["0102-binary-tree-level-order-traversal","binary-tree-level-order-traversal","Binary Tree Level Order Traversal","M",6,"6ZnyEApgFYg"],["0199-binary-tree-right-side-view","binary-tree-right-side-view","Binary Tree Right Side View","M",6,"d4zLyf32e3I"],["1448-count-good-nodes-in-binary-tree","count-good-nodes-in-binary-tree","Count Good Nodes in Binary Tree","M",6,"7cp5imvDzl4"],["0098-validate-binary-search-tree","validate-binary-search-tree","Validate Binary Search Tree","M",6,"s6ATEkipzow"],["0230-kth-smallest-element-in-a-bst","kth-smallest-element-in-a-bst","Kth Smallest Element in a BST","M",6,"5LUXSvjmGCw"],["0105-construct-binary-tree-from-preorder-and-inorder-traversal","construct-binary-tree-from-preorder-and-inorder-traversal","Construct Binary Tree from Preorder and Inorder Traversal","M",6,"ihj4IQGZ2zc"],["0124-binary-tree-maximum-path-sum","binary-tree-maximum-path-sum","Binary Tree Maximum Path Sum","H",6,"Hr5cWUld4vU"],["0297-serialize-and-deserialize-binary-tree","serialize-and-deserialize-binary-tree","Serialize and Deserialize Binary Tree","H",6,"u4JAi2JJhI8"],["0208-implement-trie-prefix-tree","implement-trie-prefix-tree","Implement Trie Prefix Tree","M",7,"oobqoCJlHA0"],["0211-design-add-and-search-words-data-structure","design-add-and-search-words-data-structure","Design Add and Search Words Data Structure","M",7,"BTf05gs_8iU"],["0212-word-search-ii","word-search-ii","Word Search II","H",7,"asbcE9mZz_U"],["0703-kth-largest-element-in-a-stream","kth-largest-element-in-a-stream","Kth Largest Element in a Stream","E",8,"hOjcdrqMoQ8"],["1046-last-stone-weight","last-stone-weight","Last Stone Weight","E",8,"B-QCq79-Vfw"],["0973-k-closest-points-to-origin","k-closest-points-to-origin","K Closest Points to Origin","M",8,"rI2EBUEMfTk"],["0215-kth-largest-element-in-an-array","kth-largest-element-in-an-array","Kth Largest Element in an Array","M",8,"XEmy13g1Qxc"],["0621-task-scheduler","task-scheduler","Task Scheduler","M",8,"s8p8ukTyA2I"],["0355-design-twitter","design-twitter","Design Twitter","M",8,"pNichitDD2E"],["0295-find-median-from-data-stream","find-median-from-data-stream","Find Median From Data Stream","H",8,"itmhHWaHupI"],["0078-subsets","subsets","Subsets","M",9,"REOH22Xwdkk"],["0039-combination-sum","combination-sum","Combination Sum","M",9,"GBKI9VSKdGg"],["0046-permutations","permutations","Permutations","M",9,"s7AvT7cGdSo"],["0090-subsets-ii","subsets-ii","Subsets II","M",9,"Vn2v6ajA7U0"],["0040-combination-sum-ii","combination-sum-ii","Combination Sum II","M",9,"rSA3t6BDDwg"],["0079-word-search","word-search","Word Search","M",9,"pfiQ_PS1g8E"],["0131-palindrome-partitioning","palindrome-partitioning","Palindrome Partitioning","M",9,"3jvWodd7ht0"],["0017-letter-combinations-of-a-phone-number","letter-combinations-of-a-phone-number","Letter Combinations of a Phone Number","M",9,"0snEunUacZY"],["0051-n-queens","n-queens","N Queens","H",9,"Ph95IHmRp5M"],["0200-number-of-islands","number-of-islands","Number of Islands","M",10,"pV2kpPD66nE"],["0133-clone-graph","clone-graph","Clone Graph","M",10,"mQeF6bN8hMk"],["0695-max-area-of-island","max-area-of-island","Max Area of Island","M",10,"iJGr1OtmH0c"],["0417-pacific-atlantic-water-flow","pacific-atlantic-water-flow","Pacific Atlantic Water Flow","M",10,"s-VkcjHqkGI"],["0130-surrounded-regions","surrounded-regions","Surrounded Regions","M",10,"9z2BunfoZ5Y"],["0994-rotting-oranges","rotting-oranges","Rotting Oranges","M",10,"y704fEOx0s0"],["0286-walls-and-gates","walls-and-gates","Walls and Gates","M",10,"e69C6xhiSQE","https://www.lintcode.com/problem/663/"],["0207-course-schedule","course-schedule","Course Schedule","M",10,"EgI5nU9etnU"],["0210-course-schedule-ii","course-schedule-ii","Course Schedule II","M",10,"Akt3glAwyfY"],["0684-redundant-connection","redundant-connection","Redundant Connection","M",10,"FXWRE67PLL0"],["0323-number-of-connected-components-in-an-undirected-graph","number-of-connected-components-in-an-undirected-graph","Number of Connected Components in an Undirected Graph","M",10,"8f1XPm4WOUc","https://www.lintcode.com/problem/3651/"],["0261-graph-valid-tree","graph-valid-tree","Graph Valid Tree","M",10,"bXsUuownnoQ","https://www.lintcode.com/problem/178/"],["0127-word-ladder","word-ladder","Word Ladder","H",10,"h9iTnkgv05E"],["0332-reconstruct-itinerary","reconstruct-itinerary","Reconstruct Itinerary","H",11,"ZyB_gQ8vqGA"],["1584-min-cost-to-connect-all-points","min-cost-to-connect-all-points","Min Cost to Connect All Points","M",11,"f7JOBJIC-NA"],["0743-network-delay-time","network-delay-time","Network Delay Time","M",11,"EaphyqKU4PQ"],["0778-swim-in-rising-water","swim-in-rising-water","Swim in Rising Water","H",11,"amvrKlMLuGY"],["0269-alien-dictionary","alien-dictionary","Alien Dictionary","H",11,"6kTZYvNNyps","https://www.lintcode.com/problem/892/"],["0787-cheapest-flights-within-k-stops","cheapest-flights-within-k-stops","Cheapest Flights Within K Stops","M",11,"5eIK3zUdYmE"],["0070-climbing-stairs","climbing-stairs","Climbing Stairs","E",12,"Y0lT9Fck7qI"],["0746-min-cost-climbing-stairs","min-cost-climbing-stairs","Min Cost Climbing Stairs","E",12,"ktmzAZWkEZ0"],["0198-house-robber","house-robber","House Robber","M",12,"73r3KWiEvyk"],["0213-house-robber-ii","house-robber-ii","House Robber II","M",12,"rWAJCfYYOvM"],["0005-longest-palindromic-substring","longest-palindromic-substring","Longest Palindromic Substring","M",12,"XYQecbcd6_c"],["0647-palindromic-substrings","palindromic-substrings","Palindromic Substrings","M",12,"4RACzI5-du8"],["0091-decode-ways","decode-ways","Decode Ways","M",12,"6aEyTjOwlJU"],["0322-coin-change","coin-change","Coin Change","M",12,"H9bfqozjoqs"],["0152-maximum-product-subarray","maximum-product-subarray","Maximum Product Subarray","M",12,"lXVy6YWFcRM"],["0139-word-break","word-break","Word Break","M",12,"Sx9NNgInc3A"],["0300-longest-increasing-subsequence","longest-increasing-subsequence","Longest Increasing Subsequence","M",12,"cjWnW0hdF1Y"],["0416-partition-equal-subset-sum","partition-equal-subset-sum","Partition Equal Subset Sum","M",12,"IsvocB5BJhw"],["0062-unique-paths","unique-paths","Unique Paths","M",13,"IlEsdxuD4lY"],["1143-longest-common-subsequence","longest-common-subsequence","Longest Common Subsequence","M",13,"Ua0GhsJSlWM"],["0309-best-time-to-buy-and-sell-stock-with-cooldown","best-time-to-buy-and-sell-stock-with-cooldown","Best Time to Buy and Sell Stock with Cooldown","M",13,"I7j0F7AHpb8"],["0518-coin-change-ii","coin-change-ii","Coin Change II","M",13,"Mjy4hd2xgrs"],["0494-target-sum","target-sum","Target Sum","M",13,"g0npyaQtAQM"],["0097-interleaving-string","interleaving-string","Interleaving String","M",13,"3Rw3p9LrgvE"],["0329-longest-increasing-path-in-a-matrix","longest-increasing-path-in-a-matrix","Longest Increasing Path in a Matrix","H",13,"wCc_nd-GiEc"],["0115-distinct-subsequences","distinct-subsequences","Distinct Subsequences","H",13,"-RDzMJ33nx8"],["0072-edit-distance","edit-distance","Edit Distance","M",13,"XYi2-LPrwm4"],["0312-burst-balloons","burst-balloons","Burst Balloons","H",13,"VFskby7lUbw"],["0010-regular-expression-matching","regular-expression-matching","Regular Expression Matching","H",13,"HAA8mgxlov8"],["0053-maximum-subarray","maximum-subarray","Maximum Subarray","M",14,"5WZl3MMT0Eg"],["0055-jump-game","jump-game","Jump Game","M",14,"Yan0cv2cLy8"],["0045-jump-game-ii","jump-game-ii","Jump Game II","M",14,"dJ7sWiOoK7g"],["0134-gas-station","gas-station","Gas Station","M",14,"lJwbPZGo05A"],["0846-hand-of-straights","hand-of-straights","Hand of Straights","M",14,"amnrMCVd2YI"],["1899-merge-triplets-to-form-target-triplet","merge-triplets-to-form-target-triplet","Merge Triplets to Form Target Triplet","M",14,"kShkQLQZ9K4"],["0763-partition-labels","partition-labels","Partition Labels","M",14,"B7m8UmZE-vw"],["0678-valid-parenthesis-string","valid-parenthesis-string","Valid Parenthesis String","M",14,"QhPdNS143Qg"],["0057-insert-interval","insert-interval","Insert Interval","M",15,"A8NUOmlwOlM"],["0056-merge-intervals","merge-intervals","Merge Intervals","M",15,"44H3cEC2fFM"],["0435-non-overlapping-intervals","non-overlapping-intervals","Non Overlapping Intervals","M",15,"nONCGxWoUfM"],["0252-meeting-rooms","meeting-rooms","Meeting Rooms","E",15,"PaJxqZVPhbg","https://www.lintcode.com/problem/920/"],["0253-meeting-rooms-ii","meeting-rooms-ii","Meeting Rooms II","M",15,"FdzJmTCVyJU","https://www.lintcode.com/problem/919/"],["1851-minimum-interval-to-include-each-query","minimum-interval-to-include-each-query","Minimum Interval to Include Each Query","H",15,"5hQ5WWW5awQ"],["0048-rotate-image","rotate-image","Rotate Image","M",16,"fMSJSS7eO1w"],["0054-spiral-matrix","spiral-matrix","Spiral Matrix","M",16,"BJnMZNwUk1M"],["0073-set-matrix-zeroes","set-matrix-zeroes","Set Matrix Zeroes","M",16,"T41rL0L3Pnw"],["0202-happy-number","happy-number","Happy Number","E",16,"ljz85bxOYJ0"],["0066-plus-one","plus-one","Plus One","E",16,"jIaA8boiG1s"],["0050-powx-n","powx-n","Pow(x, n)","M",16,"g9YQyYi4IQQ"],["0043-multiply-strings","multiply-strings","Multiply Strings","M",16,"1vZswirL8Y8"],["2013-detect-squares","detect-squares","Detect Squares","M",16,"bahebearrDc"],["0136-single-number","single-number","Single Number","E",17,"qMPX1AOa83k"],["0191-number-of-1-bits","number-of-1-bits","Number of 1 Bits","E",17,"5Km3utixwZs"],["0338-counting-bits","counting-bits","Counting Bits","E",17,"RyBM56RIWrM"],["0190-reverse-bits","reverse-bits","Reverse Bits","E",17,"UcoN6UjAI64"],["0268-missing-number","missing-number","Missing Number","E",17,"WnPLSRLSANE"],["0371-sum-of-two-integers","sum-of-two-integers","Sum of Two Integers","M",17,"gVUrDV4tZfY"],["0007-reverse-integer","reverse-integer","Reverse Integer","M",17,"HAgLH58IgJQ"]];
+const PROBS=NC.map(a=>({id:'p-'+a[0],code:a[0],slug:a[1],name:a[2],d:a[3],pi:a[4],vid:a[5],free:a[6]||''}));
+const DIFF={E:'Easy',M:'Medium',H:'Hard'};
+
+const THEORY=[
+{id:"t-oop",t:"OOP the way interviewers check it",k:["Encapsulate state: private fields and behaviour methods like park() or pay(), not a getter and setter for everything.","Program to interfaces: PaymentMethod pm = new UpiPayment() lets you swap implementations without if-else chains.","Prefer composition (has-a) over inheritance (is-a) unless the subclass truly is the parent."],l:[["Concept && Coding: LLD playlist",CC],["How to answer an LLD problem",ALGO]]},
+{id:"t-approach",t:"How to run a 90-minute machine-coding round",k:["0–10 min: clarify requirements, list entities, agree what is must-have and what is nice-to-have.","10–70 min: models → interfaces → in-memory repositories → services → a Main class that runs a demo. Get something running early.","70–90 min: edge cases and exceptions, clean names, extensibility. Be ready to explain every class and change it live."],l:[["How to answer an LLD problem",ALGO]]},
+{id:"t-solid1",t:"SOLID part 1: single responsibility and open/closed",k:["Single responsibility: one reason to change. InvoiceCalculator and InvoicePrinter are separate classes.","Open/closed: add behaviour by adding a class (a new PricingStrategy), not by editing a switch.","Smell test: a “Manager” or “Util” class doing five jobs usually breaks single responsibility."],l:[["SOLID explained with code",SOLID]]},
+{id:"t-solid2",t:"SOLID part 2: Liskov, interface segregation, dependency inversion",k:["Liskov: a subclass must work anywhere its parent works (Square extends Rectangle breaks setWidth).","Interface segregation: small focused interfaces (Payable, Refundable) instead of one fat interface.","Dependency inversion: depend on interfaces and inject them through constructors, which is exactly what Spring does."],l:[["SOLID explained with code",SOLID]]},
+{id:"t-uml",t:"Class diagrams in ten minutes",k:["A box per class: name, key fields, key methods. A solid line with a hollow triangle means extends; dashed means implements.","Association (uses), aggregation (hollow diamond, parts live on their own), composition (filled diamond, parts die with the whole).","In the interview, sketch entities and relationships for 5 minutes before writing code."],l:[["Videos: UML class diagrams for LLD",YT("UML class diagram low level design interview")]]},
+{id:"t-creational",t:"Singleton, Factory and Builder",k:["Singleton: one shared instance; make it thread-safe (enum or holder idiom), but prefer injecting dependencies.","Factory: one place decides which class to create, e.g. VehicleFactory.create(type).","Builder: readable construction for objects with many optional fields."],l:[["Singleton",RG("singleton")],["Factory method",RG("factory-method")],["Builder",RG("builder")]]},
+{id:"t-strategy",t:"Strategy and State",k:["Strategy: swap an algorithm at runtime behind one interface (pricing, spot allocation, payment).","State: behaviour changes with state, and each state is a class (vending machine: Idle → HasMoney → Dispensing).","Both replace long if-else or switch blocks, which interviewers notice."],l:[["Strategy",RG("strategy")],["State",RG("state")]]},
+{id:"t-observer",t:"Observer and pub-sub",k:["A subject keeps a list of observers and notifies them on events (order placed → email, SMS, analytics).","Pub-sub adds topics or a broker so publishers and subscribers never know each other.","Watch thread safety (CopyOnWriteArrayList for listeners) and slow subscribers (dispatch asynchronously)."],l:[["Observer",RG("observer")]]},
+{id:"t-structural",t:"Decorator, Adapter and Facade",k:["Decorator: wrap an object to add behaviour (logging, toppings) without a subclass for every combination.","Adapter: make an incompatible interface fit, e.g. a third-party payment SDK behind your PaymentGateway.","Facade: one simple entry point over a messy subsystem, e.g. BookingFacade."],l:[["Decorator",RG("decorator")],["Adapter",RG("adapter")],["Facade",RG("facade")]]},
+{id:"t-behavioural",t:"Chain of Responsibility and Command",k:["Chain of Responsibility: pass a request along handlers until one handles it (log levels, approvals, an ATM's note dispenser).","Command: wrap an action as an object so it can be queued, retried or undone.","Know one real use of each from your own work."],l:[["Chain of responsibility",RG("chain-of-responsibility")],["Command",RG("command")]]},
+{id:"t-layers",t:"Clean structure: models, repositories, services",k:["Models (data plus rules) → repositories (in-memory maps behind interfaces) → services (business logic) → a driver or controller.","Use enums for fixed sets (VehicleType, SeatStatus) and custom exceptions for rule violations.","Avoid static global state so every demo run and test starts clean."],l:[["Awesome low-level design","https://github.com/ashishps1/awesome-low-level-design"]]},
+{id:"t-concurrency",t:"Thread safety in LLD",k:["The classic follow-up: two users book the same seat. Use a lock per resource, synchronized blocks or ConcurrentHashMap.compute.","Prefer fine-grained locks (per seat or spot) to one global lock.","Know optimistic (version check and retry) versus pessimistic (lock first) and when each fits."],l:[["Videos: concurrency for LLD",YT("java concurrency low level design interview seat booking")]]}
+];
+
+const HLDC=[
+{id:"hc-framework",t:"The system design interview framework",k:["Requirements (features and scale) → estimates → API → data model → high-level diagram → deep dives → trade-offs.","You drive: say your assumptions out loud and time-box each step.","At SDE-1 and SDE-2 level, clear APIs, a schema and one solid deep dive beat buzzwords."],l:[["System Design in a Hurry",HI],["How to approach a question",SDP("how-to-approach-a-system-design-interview-question")]]},
+{id:"hc-estimates",t:"Back-of-the-envelope estimates",k:["Requests per second ≈ requests per day ÷ 100,000 (a day has 86,400 seconds); plan for 2–3× peaks.","Storage = items per day × size × retention. Know KB → MB → GB → TB.","Use the numbers to justify decisions (cache? shard? queue?), not for precision."],l:[["Estimates",SDP("back-of-the-envelope-calculations")],["Latency numbers",SDP("latency-numbers-every-programmer-should-know")]]},
+{id:"hc-scaling",t:"Scaling up versus scaling out",k:["Vertical scaling: a bigger machine; simple, but it has a ceiling. Horizontal: more machines behind a load balancer.","Horizontal scaling needs stateless services, so sessions move to Redis or the database.","Know latency versus throughput and performance versus scalability."],l:[["Performance vs scalability",SDP("performance-vs-scalability")],["Horizontal scaling",SDP("horizontal-scaling")]]},
+{id:"hc-lb",t:"Load balancers and reverse proxies",k:["Layer 4 balances TCP connections; layer 7 understands HTTP and can route by path or header.","Algorithms: round robin, least connections, hashing for stickiness.","Health checks remove bad servers; the balancer itself needs a standby."],l:[["Load balancer",SDP("load-balancer")],["Reverse proxy",SDP("reverse-proxy-web-server")]]},
+{id:"hc-cache",t:"Caching",k:["Cache-aside is the default answer: read the cache, and on a miss read the database and fill the cache.","Write-through versus write-behind; eviction with LRU or LFU; always set TTLs.","The hard parts: invalidation, stampedes (locks or jittered TTLs) and hot keys."],l:[["Cache",SDP("cache")],["Cache-aside",SDP("cache-aside")]]},
+{id:"hc-cdn",t:"CDNs and DNS",k:["A CDN serves static files and media from edge servers near users; push and pull CDNs.","DNS turns names into addresses and can route by geography or latency.","Use signed URLs for private content."],l:[["CDN",SDP("content-delivery-network")],["DNS",SDP("domain-name-system")]]},
+{id:"hc-sqlnosql",t:"SQL or NoSQL",k:["SQL: relations, joins and ACID transactions (orders, payments, inventory).","NoSQL: key-value (Redis, DynamoDB), document (MongoDB), wide-column (Cassandra) for scale or flexible schemas.","Choose by access pattern and say why in one sentence."],l:[["SQL or NoSQL",SDP("sql-or-nosql")],["NoSQL",SDP("nosql")]]},
+{id:"hc-replication",t:"Replication and read replicas",k:["Leader-follower: writes go to the leader and reads can go to replicas; asynchronous replication causes lag.","Multi-leader helps multi-region writes but brings conflicts.","Failover promotes a replica; recent writes can be lost if replication was asynchronous."],l:[["Replication",SDP("replication")],["Master-slave replication",SDP("master-slave-replication")]]},
+{id:"hc-sharding",t:"Sharding and partitioning",k:["Split data by a key (like user_id) across databases; pick a key that spreads the load evenly.","Range versus hash partitioning; watch for hot partitions and painful resharding.","Cross-shard joins are expensive, so design to avoid them (denormalize)."],l:[["Sharding",SDP("sharding")],["Denormalization",SDP("denormalization")]]},
+{id:"hc-consistent",t:"Consistent hashing",k:["Servers and keys sit on a ring; a key belongs to the next server clockwise.","Adding or removing a server moves only about 1/N of the keys; virtual nodes even out the load.","Used by distributed caches, Cassandra and DynamoDB."],l:[["Videos: consistent hashing",YT("consistent hashing system design explained")]]},
+{id:"hc-cap",t:"CAP and consistency",k:["During a network partition you pick consistency (CP) or availability (AP).","Strong, eventual and read-your-writes consistency.","Payments and inventory lean CP; feeds, likes and view counts lean AP."],l:[["CAP theorem",SDP("cap-theorem")],["Consistency patterns",SDP("consistency-patterns")]]},
+{id:"hc-queues",t:"Message queues and Kafka",k:["Queues decouple producers from consumers and absorb traffic spikes.","Kafka: topics split into partitions (ordering only within a partition), read by consumer groups.","Delivery is usually at-least-once, so consumers must be idempotent."],l:[["ByteByteGo: why Kafka is popular",YV("7_wkWQ9rB5I")],["Message queues",SDP("message-queues")]]},
+{id:"hc-async",t:"Background work, retries and dead-letter queues",k:["Move slow work (emails, video processing, reports) to background workers.","Retry with exponential backoff and jitter; after N failures, send to a dead-letter queue.","Back pressure: bounded queues, and shed or reject load when they fill up."],l:[["Asynchronism",SDP("asynchronism")],["Back pressure",SDP("back-pressure")]]},
+{id:"hc-ratelimit",t:"Rate limiting",k:["Token bucket (allows bursts, most common), leaky bucket (smooth), fixed and sliding windows.","For many servers, keep counters in Redis; reply 429 with Retry-After.","Limit by user, IP or API key, with different tiers."],l:[["ByteByteGo: rate limiter",YV("YXkOdWBwqaA")]]},
+{id:"hc-api",t:"REST API design",k:["Nouns for resources, HTTP verbs for actions, correct status codes; cursor pagination at scale.","GET, PUT and DELETE are idempotent; POST needs an idempotency key for payments.","Version the API (/v1) and keep changes backward compatible."],l:[["ByteByteGo: what is a REST API",YV("-mN3VyJuCjM")],["REST",SDP("representational-state-transfer-rest")]]},
+{id:"hc-micro",t:"Microservices, gateways and service discovery",k:["Split by business capability; each service owns its data.","An API gateway handles auth, rate limits and routing; service discovery finds healthy instances.","The cost: network calls fail, so use timeouts, retries and circuit breakers."],l:[["Microservices",SDP("microservices")],["Service discovery",SDP("service-discovery")]]},
+{id:"hc-idempotency",t:"Idempotency and payments",k:["Clients retry, so the server stores an idempotency key with the result and returns the same result again.","Exactly-once in practice means at-least-once delivery plus idempotent processing.","Money moves through a double-entry ledger and is reconciled with the payment provider."],l:[["Videos: payment system design",YT("payment system design idempotency ledger")]]},
+{id:"hc-ids",t:"Unique IDs at scale",k:["Auto-increment IDs break across shards.","UUIDs are random and unordered; Snowflake-style IDs (time + machine + sequence) sort by time.","Short codes for URL shorteners: base62 of a counter or an ID."],l:[["Videos: unique ID generator",YT("snowflake unique id generator system design")]]},
+{id:"hc-realtime",t:"Real-time updates: polling, SSE, WebSockets",k:["Short polling is simple but wasteful; long polling and server-sent events push from the server.","WebSockets are two-way, for chat and presence; route messages across servers with pub-sub.","Handle reconnects and missed messages with sequence numbers."],l:[["Videos: WebSockets vs SSE vs polling",YT("websockets vs server sent events vs long polling")]]},
+{id:"hc-blob",t:"Files, media and object storage",k:["Keep files in object storage (like S3) and their metadata in a database.","Clients upload directly with presigned URLs; files are served through a CDN.","Thumbnails and transcoding run asynchronously."],l:[["ByteByteGo: design YouTube",YV("jWRW2xGMqSw")]]},
+{id:"hc-search",t:"Search and inverted indexes",k:["An inverted index maps each term to the documents containing it; Elasticsearch is built on this.","The database stays the source of truth; sync the index from change events.","Typeahead uses prefix structures (tries) plus ranking."],l:[["Videos: inverted index",YT("inverted index elasticsearch explained")]]},
+{id:"hc-observability",t:"Reliability and observability",k:["Logs, metrics and traces; alert on p99 latency and error rate.","Availability in nines; redundancy, health checks, graceful degradation.","Timeouts everywhere; circuit breakers stop one failure from cascading."],l:[["Availability patterns",SDP("availability-patterns")],["Availability in numbers",SDP("availability-in-numbers")]]}
+];
+
+const MC=[
+{id:"m-parking",t:"Parking lot",lvl:"Easy",r:["Floors with spots for bikes, cars and trucks","Park and unpark; issue a ticket; charge by duration","Show free spots by floor and vehicle type"],pt:"Strategy (spot allocation, pricing), Factory, Singleton",x:["add weekend and hourly pricing without editing existing classes","make spot allocation safe when two cars arrive at once"],ref:LLDR("parking-lot")},
+{id:"m-vending",t:"Vending machine",lvl:"Easy",r:["Slots with product, price and stock","Insert money, pick a product, dispense it and return change","Cancel and refund at any point"],pt:"State (Idle, HasMoney, Dispensing, SoldOut), Strategy for change",x:["add UPI as a new payment mode","add an admin mode to restock and collect cash"],ref:LLDR("vending-machine")},
+{id:"m-logger",t:"Logging framework",lvl:"Easy",r:["Levels DEBUG < INFO < WARN < ERROR with a minimum level","Several outputs: console, file, in-memory store","Configurable format with timestamp and thread name"],pt:"Chain of Responsibility, Strategy (outputs, formats), Singleton",x:["make logging asynchronous with a bounded queue","allow a different level per package"],ref:LLDR("logging-framework")},
+{id:"m-lru",t:"Generic LRU cache",lvl:"Medium",r:["get and put in O(1) with a capacity limit","Generic types: Cache<K, V>","Pluggable eviction policy (LRU now, LFU later)"],pt:"Strategy (eviction), HashMap + doubly linked list",x:["add a time-to-live per entry","make it thread-safe and discuss lock striping"],ref:LLDR("lru-cache")},
+{id:"m-snake",t:"Snake and ladder",lvl:"Medium",r:["A board of N cells with configurable snakes and ladders","2–4 players take turns rolling dice","First to the last cell wins; print every move"],pt:"Strategy (normal or crooked dice), a clean game loop",x:["support two dice and a ‘roll a 6 to start’ rule","validate the board so no snake and ladder form a loop"],ref:LLDR("snake-and-ladder")},
+{id:"m-elevator",t:"Elevator system",lvl:"Medium",r:["N elevators across M floors","Up and down hall calls, plus floor requests from inside the car","Pick the best elevator; move floor by floor; handle doors and direction"],pt:"Strategy (scheduling), State (moving, idle, maintenance), Observer",x:["add a fire mode that overrides all requests","swap the scheduling algorithm at runtime"],ref:LLDR("elevator-system")},
+{id:"m-pubsub",t:"Pub-sub system",lvl:"Medium",r:["Create topics; publishers send messages to a topic","Subscribers subscribe, unsubscribe and get messages in order","Each subscriber reads at its own pace using offsets"],pt:"Observer, producer-consumer, thread pools",x:["add consumer groups where each message goes to one member","retry failing subscribers, then move messages to a dead-letter topic"],ref:LLDR("pub-sub-system")},
+{id:"m-ratelimiter",t:"Rate limiter",lvl:"Medium",r:["Limit requests per user or API key, for example 100 a minute","Support token bucket and sliding window algorithms","Return allowed or blocked, with a retry-after time"],pt:"Strategy (algorithm per rule), Factory, thread safety",x:["give each plan (free, pro) its own limits","explain what changes when 10 servers share the limits (Redis)"],ref:YV("YXkOdWBwqaA"),refl:"Watch: rate limiter design"},
+{id:"m-splitwise",t:"Splitwise",lvl:"Hard",r:["Users, groups and expenses","Split equally, by exact amounts or by percentage","Show who owes whom; settle up between two users"],pt:"Strategy (split types), validation, debt simplification",x:["simplify group debts to the fewest transactions","support expenses in more than one currency"],ref:LLDR("splitwise")},
+{id:"m-movie",t:"Movie ticket booking",lvl:"Hard",r:["Cities, theatres, screens, shows and seat layouts","Search shows by movie and city; choose seats","Hold seats for 5 minutes during payment, then confirm or release"],pt:"State (seat: free, held, booked), Strategy (pricing), locking",x:["stop double booking when two users pick the same seat","add coupons and dynamic pricing"],ref:LLDR("movie-ticket-booking-system")},
+{id:"m-food",t:"Food delivery",lvl:"Hard",r:["Restaurants with menus; customers build a cart and order","Assign a delivery partner by distance and availability","Order flow: placed → accepted → picked up → delivered or cancelled"],pt:"State (order), Strategy (partner assignment), Observer (notifications)",x:["add a coupon engine: flat, percentage, first order","reassign the order if the partner cancels"],ref:LLDR("food-delivery-service")},
+{id:"m-wallet",t:"Digital wallet",lvl:"Hard",r:["Users add money, pay merchants and send money to friends","Transaction history with statuses","Reject overdrafts and duplicate requests"],pt:"Command (transactions), idempotency keys, Strategy (payment source)",x:["make transfers idempotent with a request ID","add cashback offers as pluggable rules"],ref:LLDR("digital-wallet-service")},
+{id:"m-ride",t:"Ride sharing",lvl:"Hard",r:["Riders request rides; drivers go online with a location","Match the nearest free driver; fare by distance, time and surge","Ride flow: requested → accepted → in progress → completed"],pt:"Strategy (matching, fares), State (ride), Observer (locations)",x:["add pooled rides for two riders on one route","use driver ratings in matching"],ref:LLDR("ride-sharing-service")}
+];
+
+const HLDD=[
+{id:"hd-url",t:"URL shortener",r:"Shorten long URLs, redirect fast, custom aliases, expiry and click counts; about 100 million new links a month.",f:"ID generation (base62 of a counter), caching for a read-heavy load, 301 versus 302 redirects.",l:[["Worked solution (System Design Primer)",SDPS("pastebin")]]},
+{id:"hd-ratelimit",t:"Distributed rate limiter",r:"Per-user and per-IP limits shared by 50 API servers, tiny added latency, rules that change without a deploy.",f:"Token bucket in Redis with atomic updates, where the limiter sits (gateway), what happens when Redis is down.",l:[["ByteByteGo: rate limiter",YV("YXkOdWBwqaA")]]},
+{id:"hd-notify",t:"Notification service",r:"Send push, SMS and email for events like ‘order placed’, with user preferences, retries and rate limits.",f:"A queue per channel, templates, idempotency, and what happens when a provider fails.",l:[["How push notifications work (ByteByteGo)","https://bytebytego.com/guides/how-does-a-typical-push-notification-system-work"]]},
+{id:"hd-chat",t:"Chat app",r:"One-to-one and group chat, online status, delivered and read ticks, message history.",f:"WebSocket gateways, message storage, group fan-out, delivery to offline users.",l:[["ByteByteGo: design a chat system",YV("okrR1KXNLtA")]]},
+{id:"hd-feed",t:"News feed",r:"Post, follow, and a home timeline that loads in under 200 ms.",f:"Fan-out on write versus on read, the celebrity problem, timeline caches.",l:[["Worked solution (System Design Primer)",SDPS("twitter")]]},
+{id:"hd-tickets",t:"Ticket booking",r:"Browse shows, pick seats, hold them during payment and confirm; flash sales for big releases.",f:"Seat holds (Redis TTL versus row locks), consistency, a waiting room at peak.",l:[["Videos: ticket booking design",YT("design ticketmaster system design interview")]]},
+{id:"hd-ride",t:"Ride hailing",r:"Drivers send locations every few seconds; riders see nearby cars; matching; live trip tracking.",f:"Geospatial indexing (geohash or quadtree), heavy location writes, consistent matching.",l:[["Videos: design Uber",YT("design uber system design interview")]]},
+{id:"hd-pay",t:"Payments and wallet",r:"Pay merchants, send money to friends, refunds and history, and never charge twice.",f:"Idempotency keys, a double-entry ledger, the payment state machine, reconciliation.",l:[["Videos: payment system design",YT("payment system design idempotency ledger")]]},
+{id:"hd-video",t:"Video platform",r:"Upload, transcode, stream at several qualities and count views.",f:"Presigned uploads, an async transcoding pipeline, CDN delivery, adaptive bitrate.",l:[["ByteByteGo: design YouTube",YV("jWRW2xGMqSw")]]}
+];
+
+const CORE=[
+{id:"c-thinkaloud",g:"Interview skills",t:"How to think aloud in a DSA round",k:["Clarify inputs, constraints and edge cases first, and confirm with a small example.","Say the brute force and its complexity, then improve it; get a nod before you code.","Code cleanly, dry-run a small case and the edge cases, then state the final time and space."],q:"how to think out loud coding interview"},
+{id:"c-bigo",g:"Interview skills",t:"Big-O you should know cold",k:["HashMap get and put O(1) on average; TreeMap O(log n); sorting O(n log n); binary search O(log n).","BFS and DFS O(V + E); heap push and pop O(log n); building a heap O(n).","Constraints hint at the target: n up to 10^5 needs O(n log n) or better; n up to 20 allows 2^n."],q:"big o cheat sheet data structures"},
+{id:"c-equals",g:"Java",t:"equals() and hashCode()",k:["Objects that are equal must return the same hashCode; unequal objects may still collide.","Override both together using the same fields (or use a record).","Changing a key's fields after putting it in a HashMap makes the entry unreachable."],q:"baeldung java equals hashcode contracts"},
+{id:"c-hashmap",g:"Java",t:"How HashMap works inside",k:["An array of buckets; the index comes from the key's hash (spread, then masked by n − 1); collisions chain in a list.","Since Java 8 a bucket turns into a red-black tree after 8 entries (when the table has 64 or more buckets).","Default capacity 16 and load factor 0.75: it doubles and rehashes past 12 entries. It is not thread-safe."],q:"baeldung java hashmap internals"},
+{id:"c-lists",g:"Java",t:"ArrayList, LinkedList, ArrayDeque",k:["ArrayList: O(1) get by index, amortised O(1) add at the end, O(n) insert or remove in the middle.","LinkedList: cheap at the ends but slow to walk; rarely the best choice.","Use ArrayDeque for stacks and queues; it beats Stack and LinkedList."],q:"java arraylist vs linkedlist vs arraydeque"},
+{id:"c-setsmaps",g:"Java",t:"HashSet, TreeMap and LinkedHashMap",k:["HashSet is a HashMap with dummy values: O(1) on average.","TreeMap and TreeSet keep keys sorted in O(log n), with floorKey, ceilingKey and subMap for range questions.","LinkedHashMap keeps insertion or access order; access order plus removeEldestEntry gives an LRU cache."],q:"baeldung java treemap linkedhashmap"},
+{id:"c-pq",g:"Java",t:"PriorityQueue, Comparable, Comparator",k:["PriorityQueue is a binary min-heap: offer and poll O(log n), peek O(1).","Max-heap: new PriorityQueue<>(Comparator.reverseOrder()); compare with Integer.compare, not a − b (overflow).","Comparable is the class's natural order; Comparator gives other orders, chained with thenComparing."],q:"java priorityqueue comparator tutorial"},
+{id:"c-patterns",g:"Interview skills",t:"Spotting the pattern",k:["Sorted input or pairs → two pointers or binary search; contiguous subarray or substring → sliding window.","Top K → heap; all combinations → backtracking; dependencies → topological sort; unweighted shortest path → BFS.","Count the ways, or a min or max with overlapping subproblems → dynamic programming."],q:"leetcode patterns cheat sheet"},
+{id:"c-strings",g:"Java",t:"Strings, the string pool, StringBuilder",k:["String is immutable, so it is safe to share and to use as a map key.","Literals live in the string pool; compare with equals(), never ==.","Build strings in loops with StringBuilder; + in a loop creates many throwaway objects."],q:"baeldung java string pool immutability"},
+{id:"c-memory",g:"Java",t:"Stack, heap and pass-by-value",k:["Each thread has its own stack of frames; objects live on the shared heap.","Java always passes by value: for objects the reference is copied, so you can change the object but not the caller's variable.","StackOverflowError means recursion went too deep; OutOfMemoryError means the heap (or metaspace) is full."],q:"java stack vs heap pass by value"},
+{id:"c-jvm",g:"Java",t:"JDK, JRE, JVM and the JIT",k:["javac compiles source to bytecode; the JVM loads classes, interprets them and JIT-compiles hot code to native code.","JDK = compiler and tools + JRE; JRE = JVM + standard library.","Class loaders (bootstrap, platform, application) ask their parent first."],q:"baeldung jvm jre jdk difference"},
+{id:"c-generics",g:"Java",t:"Generics and type erasure",k:["Generics check types at compile time; at runtime they are erased (List<String> is just List).","PECS: producer extends, consumer super (? extends T to read, ? super T to write).","Erasure is why you can't write new T() or instanceof List<String>."],q:"baeldung java generics type erasure"},
+{id:"c-exceptions",g:"Java",t:"Exceptions done right",k:["Checked exceptions must be declared or handled; unchecked ones (RuntimeException) need not be.","try-with-resources closes AutoCloseable resources even when an exception is thrown.","Throw domain exceptions like SeatAlreadyBookedException, and never swallow exceptions silently."],q:"baeldung java checked unchecked exceptions"},
+{id:"c-immutable",g:"Java",t:"final, static and immutable classes",k:["A final variable can't be reassigned (the object can still change); a final class can't be extended.","static members belong to the class and are shared by all instances.","Immutable class: final class, private final fields, no setters, defensive copies (or a record)."],q:"baeldung java immutable objects"},
+{id:"c-interfaces",g:"Java",t:"Interfaces versus abstract classes",k:["An interface is a contract; a class can implement many; interfaces can have default and static methods.","An abstract class can hold state and partial code; a class extends only one.","Rule of thumb: interfaces for capabilities, abstract classes for a shared base with state."],q:"java interface vs abstract class"},
+{id:"c-gc",g:"Java",t:"Garbage collection basics",k:["Objects unreachable from GC roots are collected; most objects die young, in the young generation.","G1 is the default collector; ZGC targets very short pauses.","Java still leaks: growing static collections, caches without eviction, unclosed resources."],q:"baeldung jvm garbage collectors"},
+{id:"c-threads",g:"Java",t:"Threads, Runnable and Callable",k:["Runnable returns nothing; Callable returns a value and can throw.","Thread states: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED.","start() runs code on a new thread; calling run() directly runs it on the current one."],q:"baeldung java thread lifecycle"},
+{id:"c-sync",g:"Java",t:"synchronized and volatile",k:["synchronized gives mutual exclusion and visibility between threads.","volatile gives visibility and ordering for one variable but not atomicity: count++ is still a race.","Double-checked locking for a singleton needs a volatile field."],q:"baeldung java volatile synchronized"},
+{id:"c-locks",g:"Java",t:"Locks and deadlocks",k:["ReentrantLock adds tryLock with a timeout, fairness and conditions; ReadWriteLock suits read-heavy data.","Deadlock needs mutual exclusion, hold-and-wait, no preemption and circular wait.","Prevent it with a fixed lock order or tryLock timeouts."],q:"java deadlock prevention reentrantlock"},
+{id:"c-executors",g:"Java",t:"Thread pools and ExecutorService",k:["Reuse threads with a fixed pool or a tuned ThreadPoolExecutor (core size, max size, queue, rejection policy).","submit() returns a Future; always shut executors down.","CPU-bound work: about one thread per core; I/O-bound work can use more."],q:"baeldung java executorservice"},
+{id:"c-cfuture",g:"Java",t:"CompletableFuture",k:["Chain async steps: supplyAsync → thenApply or thenCompose → thenCombine; allOf waits for many.","Pass your own executor instead of the shared common pool.","Handle failures with exceptionally or handle."],q:"baeldung java completablefuture"},
+{id:"c-concurrent",g:"Java",t:"ConcurrentHashMap and atomics",k:["ConcurrentHashMap is thread-safe without locking the whole map; it rejects null keys and values.","Use compute, merge and putIfAbsent for atomic read-modify-write.","AtomicInteger uses compare-and-swap; LongAdder scales better under heavy contention."],q:"baeldung java concurrenthashmap"},
+{id:"c-modern",g:"Java",t:"Streams, Optional and modern Java",k:["Streams: map, filter, collect, groupingBy; they are lazy, so avoid side effects inside lambdas.","Optional is for return values, not fields or parameters.","Java 17 and 21: records, sealed classes, pattern-matching switch, text blocks, virtual threads."],q:"java 21 features virtual threads records"},
+{id:"c-ioc",g:"Spring",t:"Inversion of control and dependency injection",k:["The Spring container creates and wires beans, so classes declare dependencies instead of calling new.","Prefer constructor injection: explicit, immutable and easy to test.","@Component, @Service and @Repository mark beans; @Configuration with @Bean covers third-party objects."],q:"baeldung spring dependency injection"},
+{id:"c-beans",g:"Spring",t:"Bean scopes and lifecycle",k:["Singleton (the default, one per container), prototype (new each time), plus request and session scopes.","Lifecycle: create → inject → @PostConstruct → use → @PreDestroy.","Singleton beans are shared across threads, so keep them stateless."],q:"baeldung spring bean scopes"},
+{id:"c-autoconfig",g:"Spring",t:"How Spring Boot auto-configuration works",k:["Starters bring dependencies; auto-configuration creates beans when a class is present (@ConditionalOnClass) and you haven't defined one (@ConditionalOnMissingBean).","@SpringBootApplication = @Configuration + @EnableAutoConfiguration + @ComponentScan.","Override it with your own bean or a property."],q:"spring boot auto configuration explained"},
+{id:"c-rest",g:"Spring",t:"REST controllers and error handling",k:["@RestController with @GetMapping and @PostMapping; @PathVariable, @RequestParam, @RequestBody.","Return the right status with ResponseEntity: 201, 404, 409.","Handle errors in one place with @RestControllerAdvice and @ExceptionHandler."],q:"baeldung spring rest exception handling"},
+{id:"c-validation",g:"Spring",t:"Validating requests",k:["Annotate DTO fields: @NotNull, @Size, @Email, @Positive.","@Valid on the request body triggers validation; failures raise MethodArgumentNotValidException.","Validate input at the edge; keep business rules in services."],q:"baeldung spring boot bean validation"},
+{id:"c-tx",g:"Spring",t:"@Transactional",k:["By default it rolls back on unchecked exceptions only; use rollbackFor for checked ones.","Propagation: REQUIRED joins or starts a transaction; REQUIRES_NEW suspends it and starts a new one.","Calling a @Transactional method from the same class skips the proxy, so there is no transaction."],q:"baeldung spring transactional propagation"},
+{id:"c-jpa",g:"Spring",t:"JPA and Hibernate basics",k:["Entities map to tables; the persistence context tracks managed entities and flushes changes (dirty checking).","Entity states: transient, managed, detached, removed.","In @OneToMany and @ManyToOne, the owning side holds the foreign key."],q:"baeldung hibernate entity lifecycle"},
+{id:"c-nplus1",g:"Spring",t:"The N+1 query problem",k:["Loading N parents and then each one's children lazily runs 1 + N queries.","Fix it with JOIN FETCH, @EntityGraph or batch fetching.","@ManyToOne is eager by default and @OneToMany is lazy; prefer lazy plus explicit fetching."],q:"baeldung hibernate n+1 problem"},
+{id:"c-springdata",g:"Spring",t:"Spring Data JPA",k:["Repositories from interfaces: derived queries like findByEmail, or @Query for JPQL and native SQL.","Pageable for pagination; projections to fetch only the columns you need.","Don't load whole entities when you need two fields."],q:"baeldung spring data jpa query"},
+{id:"c-cacheable",g:"Spring",t:"Caching with @Cacheable and Redis",k:["@EnableCaching, then @Cacheable, @CachePut and @CacheEvict on service methods.","Back it with Redis so every instance shares the cache, and set TTLs.","Same proxy catch as @Transactional: calls from inside the class bypass the cache."],q:"baeldung spring boot redis cache"},
+{id:"c-security",g:"Spring",t:"Spring Security and JWT",k:["A filter chain runs before controllers: authentication first, then authorization.","JWT flow: log in → server signs a token → client sends Authorization: Bearer → a filter checks the signature and expiry.","Hash passwords with BCrypt and never log tokens."],q:"spring security jwt tutorial"},
+{id:"c-config",g:"Spring",t:"Configuration and profiles",k:["application.yml plus profile files like application-prod.yml, chosen with spring.profiles.active.","@ConfigurationProperties gives typed config; environment variables override files.","Keep secrets in environment variables or a secret manager, not in git."],q:"baeldung spring profiles configuration properties"},
+{id:"c-testing",g:"Spring",t:"Testing Spring apps",k:["JUnit 5 and Mockito for unit tests: mock dependencies and verify calls.","Slices: @WebMvcTest for controllers, @DataJpaTest for repositories; @SpringBootTest for the whole app.","Test behaviour, not implementation details."],q:"baeldung spring boot testing"},
+{id:"c-resilience",g:"Spring",t:"Calling other services safely",k:["Always set timeouts on HTTP clients (RestClient, WebClient, Feign).","Retry with backoff only for idempotent calls; a circuit breaker (Resilience4j) fails fast.","Fallbacks and bulkheads stop one slow dependency from taking your service down."],q:"resilience4j spring boot circuit breaker"},
+{id:"c-kafka",g:"Spring",t:"Kafka in Spring Boot",k:["KafkaTemplate sends; @KafkaListener consumes as part of a consumer group.","Messages with the same key go to the same partition, which keeps them in order.","Commit offsets after processing (at-least-once), keep handlers idempotent, and send poison messages to a dead-letter topic."],q:"spring kafka tutorial consumer group"},
+{id:"c-joins",g:"Databases",t:"Joins, GROUP BY and HAVING",k:["INNER JOIN keeps matches; LEFT JOIN keeps every left row; self joins handle hierarchies.","WHERE filters rows before grouping; HAVING filters groups after.","Customers with no orders: LEFT JOIN orders … WHERE orders.id IS NULL."],q:"sql joins group by having tutorial"},
+{id:"c-window",g:"Databases",t:"Window functions and classic queries",k:["ROW_NUMBER, RANK, DENSE_RANK, LAG and LEAD with OVER (PARTITION BY … ORDER BY …).","Nth highest salary: DENSE_RANK() = N, or ORDER BY … LIMIT 1 OFFSET N − 1.","Running totals: SUM(amount) OVER (ORDER BY day)."],q:"sql window functions tutorial"},
+{id:"c-indexes",g:"Databases",t:"Indexes",k:["B-tree indexes make lookups O(log n); each index slows writes and takes space.","A composite index on (a, b) helps queries on a, or on a and b, but not on b alone.","A covering index answers the query without touching the table."],q:"use the index luke composite index"},
+{id:"c-explain",g:"Databases",t:"Reading EXPLAIN",k:["EXPLAIN shows full scans versus index use, and the join order.","Avoid functions on indexed columns in WHERE, SELECT *, and LIKE '%text'.","Paginate big tables with WHERE id > last_id instead of a large OFFSET."],q:"mysql explain query optimization"},
+{id:"c-acid",g:"Databases",t:"Transactions and ACID",k:["Atomicity (all or nothing), consistency (rules hold), isolation (transactions don't interfere), durability (committed data survives).","Keep transactions short, and never call a slow external API inside one.","A money transfer debits and credits inside one transaction."],q:"acid transactions explained"},
+{id:"c-isolation",g:"Databases",t:"Isolation levels",k:["Anomalies: dirty reads, non-repeatable reads, phantom reads, lost updates.","READ COMMITTED (the PostgreSQL default) and REPEATABLE READ (the MySQL InnoDB default) sit below SERIALIZABLE.","Stricter isolation means fewer anomalies but more locking or aborted transactions."],q:"transaction isolation levels explained"},
+{id:"c-locking",g:"Databases",t:"Optimistic versus pessimistic locking",k:["Pessimistic: SELECT … FOR UPDATE locks rows before changing them; good under heavy contention.","Optimistic: a version column, and the update fails if someone changed the row (JPA @Version).","Seat booking and inventory questions want you to pick one and justify it."],q:"optimistic vs pessimistic locking"},
+{id:"c-normal",g:"Databases",t:"Normalization and denormalization",k:["Normalize (1NF to 3NF) to avoid duplicate data and update anomalies.","Denormalize hot read paths (store an order total or an author name) to skip joins.","The trade-off: faster reads, harder writes and consistency."],q:"database normalization vs denormalization"},
+{id:"c-nosqltypes",g:"Databases",t:"NoSQL families",k:["Key-value (Redis, DynamoDB): fast lookups by key.","Document (MongoDB) for flexible JSON; wide-column (Cassandra) for huge write volumes, modelled around queries.","Graph databases (Neo4j) for relationship-heavy queries."],q:"types of nosql databases explained"},
+{id:"c-redis",g:"Databases",t:"Redis essentials",k:["In-memory structures: strings, hashes, lists, sets, sorted sets (leaderboards), streams.","TTLs for caches and sessions; INCR for counters and rate limits; SET with NX and an expiry for simple locks.","It can persist and replicate, but design as if it's a cache unless told otherwise."],q:"redis data types use cases"},
+{id:"c-procthread",g:"Systems",t:"Processes and threads",k:["A process has its own memory; threads share their process's memory and are cheaper to create and switch.","Context switches cost CPU time, so too many threads hurt throughput.","Concurrency is interleaving work; parallelism is running it at the same time on several cores."],q:"process vs thread operating system"},
+{id:"c-http",g:"Systems",t:"HTTP, HTTPS and TLS",k:["HTTP is stateless request and response; methods GET, POST, PUT, PATCH, DELETE; status families 2xx to 5xx.","HTTPS is HTTP over TLS: certificates prove identity, then a shared key encrypts the traffic.","HTTP/2 multiplexes requests on one connection; HTTP/3 runs over QUIC on UDP."],q:"how https tls handshake works"},
+{id:"c-tcpudp",g:"Systems",t:"TCP, UDP and typing a URL",k:["TCP: handshake, ordered and reliable delivery, congestion control. UDP: no connection, no guarantees, low overhead.","UDP suits calls, games and DNS; TCP suits most APIs.","Typing a URL: DNS lookup → TCP connection → TLS handshake → HTTP request → response → render."],q:"what happens when you type a url"},
+{id:"c-auth",g:"Systems",t:"Authentication, authorization and OAuth",k:["Authentication is who you are; authorization is what you may do.","Sessions keep state on the server; JWTs are signed and stateless but hard to revoke, so keep them short-lived with refresh tokens.","The OAuth2 authorization-code flow powers “Log in with Google”."],q:"oauth2 authorization code flow explained"},
+{id:"c-docker",g:"Systems",t:"Docker basics",k:["An image is a layered read-only template; a container is a running instance of it.","A Spring Boot Dockerfile: a JDK base image, copy the jar, expose a port; multi-stage builds keep images small.","docker compose runs your app with Postgres and Redis locally."],q:"docker spring boot tutorial"},
+{id:"c-cicd",g:"Systems",t:"CI/CD and safe releases",k:["CI builds and tests every pull request; CD ships to environments automatically.","Rolling, blue-green and canary releases; feature flags separate deploy from release.","Database migrations must stay backward compatible: expand, migrate, then contract."],q:"blue green vs canary deployment"},
+{id:"c-questions",g:"Interview skills",t:"Questions to ask your interviewer",k:["What does a great first six months look like in this role?","How does the team handle on-call and production incidents?","What is the biggest technical challenge for the team this year?"],q:"good questions to ask interviewer software engineer"}
+];
+
+const BEH=[
+{id:"b-intro",t:"Write and rehearse your 90-second introduction",k:["Now: your role, your stack and the most impressive thing you own at work, with a number.","Before: your education and how you moved into backend, in one line.","Next: what you want and why product companies. Record it once and listen back."]},
+{id:"b-project",t:"Project deep-dive: your main work project",k:["Draw the architecture: clients, services, databases, queues; mark what you owned.","One hard problem: what broke, how you found it, what you changed, the measured result.","Prepare for “what would you change?” and “how would it handle 10 times the traffic?”"]},
+{id:"b-stories",t:"Three STAR stories",k:["An incident or bug you fixed under pressure.","A disagreement with a teammate or manager, and how it ended.","A mistake and what you do differently now. Situation, task, action, result: under 2 minutes each."]},
+{id:"b-why",t:"Why you're switching, and the salary question",k:["Frame the move around growth, scale and ownership; never criticise your current team.","Expected CTC: give a researched number for the role's band, not a percentage on your current pay.","If asked for current CTC, say it plainly and move on to what the role is worth."]}
+];
+
+const JOBS=[
+{id:"j-setup",w:-1,t:"Set up a LeetCode account and a GitHub repo (for example dsa-java); push every solution"},
+{id:"j-wins",w:1,t:"Write down 5 work wins with numbers: latency cut, load handled, bugs fixed, time saved"},
+{id:"j-cv1",w:2,t:"Resume version 1: one page, quantified bullets (checklist in Job hunt)",go:1},
+{id:"j-linkedin",w:3,t:"LinkedIn: headline, about, skills; turn on Open to Work for recruiters only"},
+{id:"j-targets",w:4,t:"Add 25 target companies to the tracker as Wishlist",go:1},
+{id:"j-cv2",w:5,t:"Resume version 2: get feedback from 1–2 seniors or alumni, then finalise"},
+{id:"j-ref1",w:6,t:"Ask 5 IIT Madras alumni for referrals (message in Job hunt)",go:1},
+{id:"j-apply1",w:6,t:"Apply to 3 practice companies to warm up",go:1},
+{id:"j-ref2",w:7,t:"Send 5 more referral requests and follow up on last week's"},
+{id:"j-apply2",w:7,t:"Apply to 5 companies from your list",go:1},
+{id:"j-apply3",w:8,t:"Apply to 5 target companies, referrals first",go:1},
+{id:"j-follow",w:9,t:"Follow up with recruiters; try to put final rounds in the same two weeks"},
+{id:"j-apply4",w:10,t:"Apply to 5 more and keep 8–10 processes alive",go:1},
+{id:"j-nego",w:11,t:"Negotiation prep: target number, walk-away number, competing offers (checklist in Job hunt)",go:1},
+{id:"j-close",w:12,t:"Compare offers on fixed pay, variable pay, stock and joining bonus; negotiate and decide"}
+];
+const CV=["One page, single column, saved as PDF","Header: phone, email, LinkedIn, GitHub and the cities you're targeting","Every bullet: action + what you built + a measurable result","Keywords from the job description you've actually used: Java, Spring Boot, SQL, Redis, Kafka, AWS","Education line with degree and college","One project with a live link or a clear GitHub README","No paragraphs, skill bars or photo","Tailor the top three bullets for each company"];
+const NEG=["Know the band for your level at that company (Levels.fyi, people who work there)","Get every offer in writing with the full CTC breakup","Compare fixed pay first; treat variable pay, stock and joining bonus separately","Name a number at or above your target, backed by other offers or interviews","Ask for a joining bonus to close a gap in fixed pay","Confirm the level and title, since they set next year's raise and band"];
+const COMP=[["Fintech",["PhonePe","Razorpay","Cashfree","Groww","CRED","Juspay","Zeta"]],["Consumer",["Flipkart","Swiggy","Zomato","Meesho","Myntra","Dream11"]],["SaaS and dev tools",["Atlassian","Postman","BrowserStack","Freshworks","Rubrik","Sprinklr"]],["Big tech",["Microsoft","Amazon","Google","Uber","Salesforce","Adobe","Walmart Global Tech"]]];
+const MOCKS={
+dsa:{t:"DSA round",m:45,p:"Act as a senior engineer at an Indian product company interviewing me for an SDE-2 backend role. Run a 45-minute DSA round in Java. Give me one medium problem from arrays and hashing, sliding window, trees, graphs or dynamic programming, without telling me the pattern. Make me clarify the problem and explain my approach and its complexity before I code, then review my code strictly. End with a score out of 4 for problem solving, code quality and communication, and the one thing I should fix."},
+lld:{t:"Machine coding and LLD round",m:60,p:"Act as the interviewer for a 60-minute machine-coding and low-level design round at an Indian product company (SDE-2, Java). Give me a problem like Splitwise, a parking lot or a ticket booking system with clear requirements. Let me propose entities, interfaces and patterns, then ask two follow-up changes and challenge my choices on SOLID, extensibility and thread safety. Finish with hire or no-hire and what I should improve."},
+hld:{t:"System design round",m:45,p:"Act as the interviewer for a 45-minute system design round for an SDE-2 backend role. Ask me to design one of: a URL shortener, a notification service, a chat app or a ticket booking system. Push me on requirements, estimates, APIs, data model, scaling and trade-offs, and interrupt like a real interviewer. Score me at the end and list my gaps."},
+beh:{t:"Behavioural and project deep-dive",m:30,p:"Act as a hiring manager at a product company. Ask me to introduce myself, then dig into my main project, then ask about a conflict, a failure and why I am switching jobs. Ask follow-up questions like a real interviewer, then give blunt feedback on clarity, ownership and impact."}
+};
+const MOCK_SCHED=['dsa','lld','hld','dsa','beh'];
+const STAGES=['Wishlist','Applied','Online test','Interviews','Offer','Rejected'];
+
+/* lookup */
+const T={};
+PROBS.forEach(o=>T[o.id]={k:'p',o});
+THEORY.forEach(o=>T[o.id]={k:'t',o});
+HLDC.forEach(o=>T[o.id]={k:'hc',o});
+MC.forEach(o=>{T[o.id]={k:'m',o};o.x.forEach((x,j)=>{const id=o.id+'-x'+(j+1);T[id]={k:'x',o:{id,t:x,m:o}}})});
+HLDD.forEach(o=>T[o.id]={k:'hd',o});
+CORE.forEach(o=>T[o.id]={k:'c',o});
+BEH.forEach(o=>T[o.id]={k:'b',o});
+JOBS.forEach(o=>T[o.id]={k:'j',o});
+const info=id=>{if(T[id])return T[id];const i=id.indexOf('-');return {k:id.slice(0,i),n:+id.slice(i+1)||0,dyn:1}};
+const CONTENT=new Set(['p','t','hc','m','x','hd','c','b','j']);
+
+/* dates */
+const DAYS=91;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const diffDays=(a,b)=>Math.round((b-a)/864e5);
+const fmt=(d,o={day:'numeric',month:'short',year:'numeric'})=>d.toLocaleDateString('en-IN',o);
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const isYmd=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+
+/* state */
+const LS='switch25.v1';
+const S={start:null,items:{},log:{},apps:{},updatedAt:0};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&typeof j==='object'){if(isYmd(j.start))S.start=j.start;if(j.items&&typeof j.items==='object')S.items=j.items;if(j.log&&typeof j.log==='object')S.log=j.log;if(j.apps&&typeof j.apps==='object')S.apps=j.apps;if(+j.updatedAt)S.updatedAt=+j.updatedAt}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const isDone=id=>!!(S.items[id]&&S.items[id].d);
+const isRev=id=>!!(S.items[id]&&S.items[id].r);
+const startStr=()=>S.start||ymd(today());
+const todayIdx=()=>diffDays(parseYmd(startStr()),today());
+
+/* plan */
+let PLAN=null,PKEY='',DAYOF={};
+function buildPlan(s){
+  const st=parseYmd(s),q={dsa:PROBS.map(p=>p.id),th:[...THEORY.map(o=>o.id),...HLDC.map(o=>o.id)],ext:[],mc:MC.map(o=>o.id),hd:HLDD.map(o=>o.id),core:CORE.map(o=>o.id),beh:BEH.map(o=>o.id)};
+  const take=(k,n)=>{const o=[];while(n-->0&&q[k].length)o.push(q[k].shift());return o};
+  const out=[];
+  for(let i=0;i<DAYS;i++){
+    const date=addDays(st,i),dow=date.getDay(),wk=Math.floor(i/7),t=[];
+    if(i===0)t.push('j-setup');
+    if(dow>=1&&dow<=5){
+      const ps=take('dsa',2);ps.length?t.push(...ps):t.push('r-'+i);
+      if((dow===2||dow===4)&&q.ext.length)t.push(q.ext.shift());
+      else if(q.th.length)t.push(q.th.shift());
+      else t.push('d-'+i);
+      const c=take('core',1);t.push(c.length?c[0]:'cr-'+i);
+    }else if(dow===6){
+      if(i>=3&&q.mc.length){const m=q.mc.shift();t.push(m);q.ext.push(m+'-x1',m+'-x2')}
+      else t.push(...take('th',2));
+      const ps=take('dsa',3);ps.length?t.push(...ps):t.push('o-'+i);
+    }else{
+      t.push(...take('dsa',1));
+      t.push(wk<8?'s-'+wk:'k-'+(wk-8));
+      t.push('l-'+wk);
+      if(wk<4&&q.beh.length)t.push(q.beh.shift());else if(q.hd.length)t.push(q.hd.shift());
+      JOBS.forEach(j=>{if(j.w===wk)t.push(j.id)});
+    }
+    out.push({i,date,dow,wk,t});
+  }
+  return out;
+}
+function plan(){const k=startStr();if(k!==PKEY){PLAN=buildPlan(k);PKEY=k;DAYOF={};PLAN.forEach(d=>d.t.forEach(id=>{if(!(id in DAYOF))DAYOF[id]=d.i}))}return PLAN}
+
+/* storage: db when available, this browser otherwise */
+let db=null,refs=null,mode='wait',waitSlow=false,loaded=false,slow=false,errMsg='';
+const WQ=new Map(),RUN=new Set();let inflight=0;
+function queue(kind,id,data){if(mode==='local')return;WQ.set(kind+'/'+id,{kind,id,data});pump();status()}
+const refFor=o=>o.kind==='settings'?refs.settings:refs[o.kind].doc(o.id);
+function pump(){
+  if(!db)return;
+  for(const [k,o] of [...WQ]){
+    if(inflight>=4)break;
+    if(RUN.has(k))continue;
+    WQ.delete(k);RUN.add(k);inflight++;
+    let p;try{p=o.data?refFor(o).set(o.data):refFor(o).delete()}catch(e){p=Promise.reject({code:'invalid_argument'})}
+    Promise.resolve(p).then(()=>{if(errMsg==='Some changes did not sync')errMsg=''},e=>onWriteErr(e,o)).finally(()=>{RUN.delete(k);inflight--;status();pump()});
+  }
+}
+function onWriteErr(e,o){
+  const c=e&&e.code;
+  if(c==='unavailable'&&!o.retry){o.retry=1;setTimeout(()=>{const k=o.kind+'/'+o.id;if(!WQ.has(k))WQ.set(k,o);pump()},800+Math.random()*1600);return}
+  if(c==='quota_exceeded'){errMsg='Storage is full';return}
+  if(['revoked','not_granted','capability_disabled','capability_removed'].includes(c)){goLocal();return}
+  errMsg='Some changes did not sync';
+}
+function goLocal(){db=null;mode='local';WQ.clear();status()}
+async function connect(){
+  const c=window.claude;
+  if(!c||typeof c.use!=='function'){mode='local';WQ.clear();status();cloudBoot();return}
+  const tm=setTimeout(()=>{waitSlow=true;status()},8000);
+  let d=null,u=null,uid=null;
+  try{[d,u]=await Promise.all([c.use('db'),c.use('user')])}catch(e){}
+  if(d&&u){try{uid=await u.id()}catch(e){}}
+  clearTimeout(tm);
+  if(!d||!uid){mode='local';WQ.clear();status();return}
+  const base='data/users/'+uid;
+  try{refs={settings:d.doc(base+'/settings'),items:d.doc(base+'/progress').collection('items'),log:d.doc(base+'/mlog').collection('entries'),apps:d.doc(base+'/apps').collection('entries')}}catch(e){mode='local';WQ.clear();status();return}
+  db=d;mode='db';status();listen();pump();
+}
+function listen(){
+  const tm=setTimeout(()=>{if(!loaded){slow=true;status()}},10000);
+  const fin=m=>{if(m&&!m.fromCache&&!loaded){loaded=true;slow=false;clearTimeout(tm)}};
+  const err=e=>{clearTimeout(tm);const c=e&&e.code;if(['revoked','not_granted','capability_disabled','capability_removed'].includes(c))goLocal();else{errMsg='Sync paused';status()}};
+  const over=(m,kind)=>{for(const o of WQ.values())if(o.kind===kind){if(o.data)m[o.id]=o.data;else delete m[o.id]}};
+  refs.settings.onSnapshot(s=>{
+    if(s.exists&&!WQ.has('settings/settings')){const v=s.data()||{};if(isYmd(v.start))S.start=v.start}
+    fin(s.metadata);saveLocal();render();
+  },err);
+  refs.items.onSnapshot(q=>{
+    if(q.metadata.fromCache&&q.empty)return;
+    const m={};q.docs.forEach(x=>{const v=x.data();if(v&&(v.d||v.r)){const o={d:v.d?1:0,r:v.r?1:0};if(o.d)o.at=+v.at||0;m[x.id]=o}});
+    over(m,'items');S.items=m;fin(q.metadata);saveLocal();render();
+  },err);
+  refs.log.onSnapshot(q=>{
+    if(q.metadata.fromCache&&q.empty)return;
+    const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=cleanLog(v)});
+    over(m,'log');S.log=m;fin(q.metadata);saveLocal();if(R==='log')renderLog();status();
+  },err);
+  refs.apps.onSnapshot(q=>{
+    if(q.metadata.fromCache&&q.empty)return;
+    const m={};q.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=cleanApp(v)});
+    over(m,'apps');S.apps=m;fin(q.metadata);saveLocal();if(R==='jobs')renderJobs();status();
+  },err);
+}
+const cleanLog=v=>({p:String(v.p||'').slice(0,120),pt:String(v.pt||'').slice(0,40),n:String(v.n||'').slice(0,1000),at:+v.at||0});
+const cleanApp=v=>({c:String(v.c||'').slice(0,80),ro:String(v.ro||'').slice(0,80),src:String(v.src||'').slice(0,30),st:STAGES.includes(v.st)?v.st:'Applied',nx:isYmd(v.nx)?v.nx:'',ctc:String(v.ctc||'').slice(0,8),n:String(v.n||'').slice(0,300),at:+v.at||0});
+function status(){
+  let s='busy',txt='Connecting…';
+  if(mode==='wait'&&waitSlow)txt='Saved in this browser for now';
+  else if(mode==='local'){s='ok';txt='Saved in this browser'}
+  else if(mode==='cloud'){const m={loading:['busy','Loading from cloud…'],saving:['busy','Saving…'],saved:['ok','Saved to cloud'],not_configured:['err','Cloud save not set up'],offline:['err','Offline: saved in this browser'],too_large:['err','Cloud copy too large']}[cloudState]||['busy','Connecting…'];s=m[0];txt=m[1]}
+  else if(mode==='db'){
+    if(errMsg){s='err';txt=errMsg}
+    else if(WQ.size||inflight)txt='Saving…';
+    else if(!loaded&&slow){s='err';txt="Can't reach storage yet"}
+    else if(!loaded)txt='Loading your progress…';
+    else{s='ok';txt='Saved to your account'}
+  }
+  $('#chip').dataset.s=s;$('#chipT').textContent=txt;
+  $('#saveInfo').textContent=mode==='cloud'?'Progress saves in this browser and syncs to the cloud with your sync code.':mode==='local'&&!inClaude()?'Progress is saved in this browser. Connect a sync code below to share it between your phone and laptop.':mode==='db'?'Progress is saved to your Claude account, so it follows you between your phone and laptop.':mode==='local'?'Progress is saved in this browser only. Use Copy backup to move it to another device.':'Connecting to storage. Changes are kept in this browser meanwhile.';
+}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const okId=k=>/^[A-Za-z0-9_~:@+-][A-Za-z0-9_.~:@+-]{0,119}$/.test(k);
+
+/* cloud save outside Claude: /api/progress with a private sync code (newest change wins) */
+const CODE_LS='switch25.code';
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+let cloudKey='',cloudState='off',cloudTimer=0,pendingPush=false,pushing=false,pushAgain=false;
+async function hashCode(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('switch25:'+code.trim().toLowerCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function touch(){S.updatedAt=Date.now();saveLocal();if(mode==='cloud'&&cloudKey)schedulePush()}
+function schedulePush(){pendingPush=true;clearTimeout(cloudTimer);cloudState='saving';status();cloudTimer=setTimeout(runPush,800)}
+async function runPush(){pendingPush=false;if(pushing){pushAgain=true;return}pushing=true;await cloudPush();pushing=false;if(pushAgain){pushAgain=false;runPush()}}
+async function cloudPush(){
+  if(!cloudKey)return;
+  try{
+    const r=await fetch('/api/progress',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:cloudKey,data:{v:1,start:S.start,items:S.items,log:S.log,apps:S.apps,updatedAt:+S.updatedAt||Date.now()}})});
+    cloudState=r.status===503?'not_configured':r.status===413?'too_large':r.ok?'saved':'offline';
+  }catch(e){cloudState='offline'}
+  status();
+}
+function readRemote(d){
+  const items={},log={},apps={};
+  if(d.items&&typeof d.items==='object')for(const [k,v] of Object.entries(d.items)){if(!okId(k)||!v)continue;const o={d:v.d?1:0,r:v.r?1:0};if(!o.d&&!o.r)continue;if(o.d)o.at=+v.at||0;items[k]=o}
+  if(d.log&&typeof d.log==='object')for(const [k,v] of Object.entries(d.log)){if(okId(k)&&v)log[k]=cleanLog(v)}
+  if(d.apps&&typeof d.apps==='object')for(const [k,v] of Object.entries(d.apps)){if(okId(k)&&v)apps[k]=cleanApp(v)}
+  return {start:isYmd(d.start)?d.start:null,items,log,apps,updatedAt:+d.updatedAt||0};
+}
+async function cloudPull(merge){
+  if(!cloudKey)return;
+  let d=null;
+  try{
+    const r=await fetch('/api/progress?key='+cloudKey,{cache:'no-store'});
+    if(r.status===503){cloudState='not_configured';status();return}
+    if(!r.ok){cloudState='offline';status();return}
+    const j=await r.json();d=j&&j.data&&typeof j.data==='object'?j.data:null;
+  }catch(e){cloudState='offline';status();return}
+  if(pendingPush||pushing)return;
+  const x=d?readRemote(d):null,lu=+S.updatedAt||0;
+  if(x&&merge){
+    S.start=x.start||S.start;
+    for(const [k,v] of Object.entries(x.items)){const c=S.items[k];if(!c){S.items[k]=v;continue}const dn=c.d||v.d;S.items[k]=dn?{d:1,r:(c.r||v.r)?1:0,at:c.at||v.at||Date.now()}:{d:0,r:1}}
+    S.log={...x.log,...S.log};S.apps={...x.apps,...S.apps};
+    S.updatedAt=Date.now();saveLocal();render();await cloudPush();return;
+  }
+  if(x&&x.updatedAt>lu){S.start=x.start;S.items=x.items;S.log=x.log;S.apps=x.apps;S.updatedAt=x.updatedAt;saveLocal();render();cloudState='saved';status();return}
+  if(!x||x.updatedAt<lu){await cloudPush();return}
+  cloudState='saved';status();
+}
+async function cloudConnect(code,merge){
+  let key='';try{key=await hashCode(code)}catch(e){cloudState='offline';status();return}
+  try{localStorage.setItem(CODE_LS,code)}catch(e){}
+  cloudKey=key;mode='cloud';cloudState='loading';status();
+  await cloudPull(merge);
+}
+function cloudDisconnect(){try{localStorage.removeItem(CODE_LS)}catch(e){}cloudKey='';cloudState='off';if(mode==='cloud')mode='local';status()}
+function cloudBoot(){let code='';try{code=localStorage.getItem(CODE_LS)||''}catch(e){}if(code)cloudConnect(code,false)}
+const onBack=()=>{if(mode==='cloud'&&cloudKey&&!pendingPush&&!pushing)cloudPull(false)};
+window.addEventListener('focus',onBack);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onBack()});
+
+/* mutations */
+function setItem(id,patch){
+  const cur=S.items[id]||{d:0,r:0};
+  const d='d' in patch?patch.d:(cur.d?1:0),r='r' in patch?patch.r:(cur.r?1:0);
+  if(!d&&!r){delete S.items[id];queue('items',id,null)}
+  else{const v={d,r};if(d)v.at=cur.d&&cur.at?cur.at:Date.now();S.items[id]=v;queue('items',id,v)}
+  if(!S.start&&(id in DAYOF)){S.start=startStr();queue('settings','settings',{start:S.start})}
+  touch();
+}
+
+/* rendering */
+let R='today',viewDay=null,DF='all',DQ='';
+const OPEN=new Set(['catch']);
+const links=l=>l&&l.length?`<p class="links">${l.map(([a,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(a)}</a>`).join('')}</p>`:'';
+const kp=a=>`<ul class="kp">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+const timerBtn=(m,l)=>`<button class="btn sm" data-act="timer" data-min="${m}" data-label="${esc(l)}">Start ${m}-min timer</button>`;
+const ckb=(id,label)=>`<button class="ck" data-act="tick" data-id="${esc(id)}" aria-pressed="${isDone(id)}" aria-label="Done: ${esc(label)}"></button>`;
+const flag=id=>`<button class="flag" data-act="rev" data-id="${esc(id)}" aria-pressed="${isRev(id)}">Revisit</button>`;
+const lcUrl=p=>p.free||'https://leetcode.com/problems/'+p.slug+'/';
+
+function probRow(p,extra){
+  const dn=isDone(p.id);
+  return `<li class="row${dn?' is-done':''}">${ckb(p.id,p.name)}<div class="rmain"><a class="rt" href="${esc(lcUrl(p))}" target="_blank" rel="noopener">${esc(p.name)}</a><div class="rmeta"><span class="df df-${p.d}">${DIFF[p.d]}</span><span>${esc(PATTERNS[p.pi])}</span>${p.free?'<span class="tag">free on LintCode</span>':''}${p.d==='H'?'<span class="tag">stretch</span>':''}${extra||''}</div></div><div class="racts"><a href="${YV(p.vid)}" target="_blank" rel="noopener">Video</a><a href="https://github.com/neetcode-gh/leetcode/blob/main/java/${p.code}.java" target="_blank" rel="noopener">Java</a>${flag(p.id)}</div></li>`;
+}
+function revSuggest(){
+  let src=PROBS.filter(p=>isRev(p.id)),lab='Flagged: ';
+  if(!src.length){src=PROBS.filter(p=>isDone(p.id)).sort((a,b)=>(S.items[a.id].at||0)-(S.items[b.id].at||0));lab='Solved longest ago: '}
+  src=src.slice(0,3);
+  return src.length?`<p class="small">${lab}${src.map(p=>`<a href="${esc(lcUrl(p))}" target="_blank" rel="noopener">${esc(p.name)}</a>`).join(', ')}</p>`:'';
+}
+function row(id,ctx){
+  const I=info(id),k=I.k,o=I.o;
+  const extra=ctx==='catch'&&DAYOF[id]!=null?`<span class="tag">Day ${DAYOF[id]+1}</span>`:'';
+  if(k==='p')return probRow(o,extra);
+  let title='',meta='',body='',acts='',fl=false;
+  switch(k){
+    case 't':title=o.t;meta='Low-level design';body=kp(o.k)+links(o.l);fl=true;break;
+    case 'hc':title=o.t;meta='System design concept';body=kp(o.k)+links(o.l);fl=true;break;
+    case 'c':title=o.t;meta=o.g;body=kp(o.k)+links([['Read more',G(o.q)]]);fl=true;break;
+    case 'b':title=o.t;meta='Interview prep';body=kp(o.k);break;
+    case 'm':title='Build: '+o.t;meta='Machine coding · '+o.lvl;body=`<div class="body"><p class="small"><b>Requirements</b></p>${kp(o.r)}<p class="small"><b>Use:</b> ${esc(o.pt)}</p><p class="small"><b>Next week you'll extend it:</b> ${esc(o.x.join('; '))}</p></div>${links([[o.refl||'Compare with a reference design after you finish',o.ref]])}`;acts=timerBtn(90,'Build: '+o.t);break;
+    case 'x':title='Extend '+o.m.t+': '+o.t;meta='Low-level design · 30–45 min';body='<p class="small">Change your code, then explain the change out loud as if the interviewer just asked for it.</p>';break;
+    case 'hd':title='Design: '+o.t;meta='System design problem';body=`<div class="body"><p class="small"><b>Scope:</b> ${esc(o.r)}</p><p class="small"><b>Go deep on:</b> ${esc(o.f)}</p></div>${links(o.l)}`;acts=timerBtn(60,'Design: '+o.t);break;
+    case 'j':title=o?o.t:'Job hunt task';meta='Job hunt';body=o&&o.go?'<p class="small"><a href="#jobs">Open Job hunt</a></p>':'';break;
+    case 'r':title='Revision: re-solve 2 problems you flagged Revisit';meta='30 min each, no hints';body=revSuggest();break;
+    case 'o':title='Online-test drill: 2 unseen medium problems in 60 minutes';meta='DSA';body=links([['LeetCode contests','https://leetcode.com/contest/']]);acts=timerBtn(60,'Online-test drill');break;
+    case 'd':title='Design drill: redo one LLD or system design problem aloud in 45 minutes';meta='Design';acts=timerBtn(45,'Design drill');break;
+    case 'cr':title='Core revision: explain 3 topics you flagged Revisit out loud';meta='Office break';body='<p class="small"><a href="#core">Open Core topics</a></p>';break;
+    case 's':title='Timed set: re-solve 2 of this week’s problems in 60 minutes';meta='No hints, no video';acts=timerBtn(60,'Timed set');break;
+    case 'l':title='Mistakes log: reread this week’s entries and redo the worst one';meta='Review';body='<p class="small"><a href="#log">Open Mistakes log</a></p>';break;
+    case 'k':{const m=MOCKS[MOCK_SCHED[I.n%MOCK_SCHED.length]];title='Mock interview: '+m.t;meta=m.m+' min with Claude';body='<p class="small">Copy the prompt into a new Claude chat and answer out loud, as if it were real.</p>';acts=`<button class="btn sm" data-act="copy" data-mock="${MOCK_SCHED[I.n%MOCK_SCHED.length]}">Copy prompt</button>`;break}
+    default:title=id;
+  }
+  const dn=isDone(id);
+  let inner='';
+  if(ctx==='today')inner=body;
+  else if(ctx==='list'&&body)inner=`<details data-k="${esc(id)}"${OPEN.has(id)?' open':''}><summary>Details</summary>${body}</details>`;
+  const showActs=ctx==='today'||ctx==='list';
+  return `<li class="row${dn?' is-done':''}${ctx==='sub'?' sub':''}">${ckb(id,title)}<div class="rmain"><div class="rt">${esc(title)}</div><div class="rmeta"><span>${esc(meta)}</span>${extra}</div>${inner}</div><div class="racts">${showActs?acts:''}${fl&&ctx!=='plan'?flag(id):''}</div></li>`;
+}
+function catchList(upto){const P=plan(),L=[];for(let i=0;i<upto&&i<DAYS;i++)for(const id of P[i].t)if(!isDone(id)&&CONTENT.has(info(id).k))L.push(id);return L}
+function streak(){
+  const set=new Set();for(const k in S.items){const v=S.items[k];if(v&&v.d&&v.at)set.add(ymd(new Date(v.at)))}
+  let d=today(),n=0;if(!set.has(ymd(d)))d=addDays(d,-1);
+  while(set.has(ymd(d))){n++;d=addDays(d,-1)}
+  return n;
+}
+const ids=a=>a.map(o=>o.id);
+const LLD_IDS=[...ids(THEORY),...MC.flatMap(o=>[o.id,o.id+'-x1',o.id+'-x2'])],HLD_IDS=[...ids(HLDC),...ids(HLDD)];
+function renderHero(){
+  const P=plan(),ti=todayIdx(),cur=Math.min(Math.max(ti,0),DAYS-1),wk=Math.floor(cur/7),st=parseYmd(startStr());
+  if(ti<0){$('#rN').textContent=String(-ti);$('#rOf').textContent=-ti===1?'day to go':'days to go'}
+  else{$('#rN').textContent=String(Math.min(ti+1,DAYS));$('#rOf').textContent='of '+DAYS}
+  const pats=[...new Set(P.slice(wk*7,wk*7+7).flatMap(d=>d.t).filter(id=>id.startsWith('p-')).map(id=>PATTERNS[T[id].o.pi]))];
+  $('#rWk').textContent='Week '+(wk+1)+' · '+(pats.length?pats.join(', '):'Revision and interviews');
+  const sk=streak(),behind=catchList(Math.max(ti,0)).length;
+  $('#rMeta').innerHTML=`<span>${ti<0?'Starts':'Started'} <b>${esc(fmt(st))}</b></span><span>Ends <b>${esc(fmt(addDays(st,DAYS-1)))}</b></span><span>Streak <b>${sk} ${sk===1?'day':'days'}</b></span><span>Catch up <b>${behind}</b></span>`;
+  $('#gRows').innerHTML=Array.from({length:7},(_,r)=>`<span>${esc(fmt(addDays(st,r),{weekday:'short'}))}</span>`).join('');
+  $('#gDays').innerHTML=P.map(d=>{const n=d.t.length,dn=d.t.filter(isDone).length,l=!dn?0:dn===n?3:dn*2>=n?2:1;let c='cell';if(d.i>ti)c+=' fut';if(d.i===ti)c+=' now';if(viewDay!=null&&d.i===viewDay)c+=' sel';return `<button class="${c}" data-l="${l}" data-act="day" data-i="${d.i}" aria-label="Day ${d.i+1}, ${esc(fmt(d.date,{weekday:'short',day:'numeric',month:'short'}))}: ${dn} of ${n} done"></button>`}).join('');
+  $('#gWeeks').innerHTML=Array.from({length:13},(_,w)=>`<span>${w%3===0?'W'+(w+1):''}</span>`).join('');
+  const cnt=a=>[a.filter(isDone).length,a.length];
+  const tracks=[['DSA',cnt(ids(PROBS))],['Low-level design',cnt(LLD_IDS)],['System design',cnt(HLD_IDS)],['Core',cnt(ids(CORE))],['Job hunt',cnt(ids(JOBS))]];
+  const A=tracks.reduce((s,[,v])=>s+v[0],0),B=tracks.reduce((s,[,v])=>s+v[1],0);
+  $('#strips').innerHTML=tracks.map(([n,[a,b]])=>`<div class="strip"><span>${n}</span><span class="bar"><i style="width:${pct(a,b)}%"></i></span><b>${a}/${b}</b></div>`).join('')+`<p class="ovr">Overall <b>${pct(A,B)}%</b> of ${B} plan items</p>`;
+}
+function curView(){const ti=todayIdx();return viewDay==null?Math.min(Math.max(ti,0),DAYS-1):viewDay}
+function renderToday(){
+  const P=plan(),ti=todayIdx(),v=curView(),d=P[v],dn=d.t.filter(isDone).length;
+  const G2={dsa:[],des:[],mc:[],hd:[],beh:[],core:[],rev:[],job:[]};
+  d.t.forEach(id=>{const k=info(id).k;
+    if(k==='p'||k==='r'||k==='o')G2.dsa.push(id);else if(k==='m')G2.mc.push(id);else if(k==='hd')G2.hd.push(id);else if(k==='b')G2.beh.push(id);
+    else if(k==='t'||k==='hc'||k==='x'||k==='d')G2.des.push(id);else if(k==='c'||k==='cr')G2.core.push(id);else if(k==='s'||k==='k'||k==='l')G2.rev.push(id);else G2.job.push(id)});
+  const sec=(key,t,sub)=>{const L=G2[key];if(!L.length)return '';const n=L.filter(isDone).length;return `<section class="blk"><h3>${t} <small>${sub?sub+' · ':''}${n} of ${L.length} done</small></h3><ul class="list">${L.map(id=>row(id,'today')).join('')}</ul></section>`};
+  let note='';
+  if(!S.start)note=`<p class="note">Your plan starts today, ${esc(fmt(parseYmd(startStr())))}. Ticking anything locks that in. <button class="lnk" data-act="settings">Pick another start date</button></p>`;
+  else if(ti<0)note=`<p class="note">Your plan starts on ${esc(fmt(parseYmd(S.start)))}. This is a preview.</p>`;
+  else if(ti>=DAYS)note='<p class="note">All 13 weeks are behind you. Keep re-solving problems flagged Revisit, and keep interviewing.</p>';
+  let cu='';
+  if(v===Math.min(Math.max(ti,0),DAYS-1)&&ti>0){const L=catchList(Math.min(ti,DAYS));cu=L.length?`<details class="blk catch" data-k="catch"${OPEN.has('catch')?' open':''}><summary><h3>Catch up <small>${L.length} unfinished from earlier days</small></h3></summary><ul class="list">${L.slice(0,60).map(id=>row(id,'catch')).join('')}</ul>${L.length>60?'<p class="small">Showing the oldest 60.</p>':''}</details>`:'<p class="small ok">Nothing to catch up on. You are on schedule.</p>'}
+  $('#todayBody').innerHTML=`<div class="dayhead"><h2>Day ${v+1} <small>of ${DAYS}</small></h2><div class="dnav"><button class="btn sm" data-act="prev"${v===0?' disabled':''}>Previous</button><button class="btn sm" data-act="gotoday">Today</button><button class="btn sm" data-act="next"${v===DAYS-1?' disabled':''}>Next</button></div></div>
+<p class="sub">${esc(fmt(d.date,{weekday:'long',day:'numeric',month:'long'}))} · Week ${d.wk+1}${v===ti?' · Today':''}</p>
+<div class="dprog"><span class="bar"><i style="width:${pct(dn,d.t.length)}%"></i></span><b>${dn} of ${d.t.length} done</b></div>${note}
+${sec('dsa','DSA','about 75 min')}${sec('des','Design','about 45 min')}${sec('mc','Machine coding','90 min')}${sec('hd','System design','60 min')}${sec('beh','Interview prep','about 45 min')}${sec('core','Office breaks','10–15 min each')}${sec('rev','Weekly review','')}${sec('job','Job hunt','')}${cu}`;
+}
+function renderPlan(){
+  const P=plan(),ti=todayIdx();
+  let h='';
+  for(let w=0;w<13;w++){
+    const ds=P.slice(w*7,w*7+7),all=ds.flatMap(d=>d.t),dn=all.filter(isDone).length;
+    const by=k=>all.filter(id=>info(id).k===k);
+    const pats=[...new Set(by('p').map(id=>PATTERNS[T[id].o.pi]))];
+    const des=[...by('t'),...by('hc')].map(id=>T[id].o.t);
+    const mc=by('m').map(id=>T[id].o.t),hd=[...by('hd'),...by('b')].map(id=>T[id].o.t);
+    const parts=['DSA: '+(pats.length?pats.join(', '):'revision')];
+    if(des.length)parts.push('Design: '+des.slice(0,2).join(', ')+(des.length>2?' +'+(des.length-2):''));
+    if(mc.length)parts.push('Build: '+mc.join(', '));
+    if(hd.length)parts.push(hd.join(', '));
+    h+=`<details class="week" data-k="w${w}"${OPEN.has('w'+w)?' open':''}><summary><span class="wn">Week ${w+1}</span><span class="wd">${esc(fmt(ds[0].date,{day:'numeric',month:'short'}))} – ${esc(fmt(ds[6].date,{day:'numeric',month:'short'}))}</span><span class="wbar"><span class="bar"><i style="width:${pct(dn,all.length)}%"></i></span><b>${dn}/${all.length}</b></span><span class="ws">${esc(parts.join(' · '))}</span></summary><div class="wdays">${ds.map(d=>`<div class="pday"><h4>${esc(fmt(d.date,{weekday:'short',day:'numeric',month:'short'}))} · Day ${d.i+1}${d.i===ti?' <span class="tag now">Today</span>':''}</h4><ul class="list">${d.t.map(id=>row(id,'plan')).join('')}</ul></div>`).join('')}</div></details>`;
+  }
+  $('#planList').innerHTML=h;
+}
+function renderDSA(){
+  const q=DQ.trim().toLowerCase();let h='',vis=0;
+  PATTERNS.forEach((pn,pi)=>{
+    const ps=PROBS.filter(p=>p.pi===pi),dn=ps.filter(p=>isDone(p.id)).length;
+    const L=ps.filter(p=>(DF==='all'||(DF==='todo'&&!isDone(p.id))||(DF==='done'&&isDone(p.id))||(DF==='rev'&&isRev(p.id)))&&(!q||p.name.toLowerCase().includes(q)));
+    if(!L.length)return;vis+=L.length;
+    h+=`<section class="pat"><div class="phead"><h3>${esc(pn)}</h3><span class="bar"><i style="width:${pct(dn,ps.length)}%"></i></span><b>${dn}/${ps.length}</b></div><ul class="list">${L.map(p=>probRow(p,'')).join('')}</ul></section>`;
+  });
+  $('#dsaList').innerHTML=h||'<p class="empty">No problems match that filter.</p>';
+  const done=PROBS.filter(p=>isDone(p.id)).length,rev=PROBS.filter(p=>isRev(p.id)).length;
+  $('#dsaCount').textContent=`${done} of 150 solved · ${rev} flagged Revisit · Java solutions and video walkthroughs on every problem`;
+  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===DF)));
+}
+function renderDesign(){
+  const c=a=>`${a.filter(isDone).length} of ${a.length}`;
+  $('#lT').innerHTML=THEORY.map(o=>row(o.id,'list')).join('');$('#cT').textContent=c(ids(THEORY));
+  $('#lM').innerHTML=MC.map(o=>row(o.id,'list')+row(o.id+'-x1','sub')+row(o.id+'-x2','sub')).join('');$('#cM').textContent=c(ids(MC));
+  $('#lH').innerHTML=HLDC.map(o=>row(o.id,'list')).join('');$('#cH').textContent=c(ids(HLDC));
+  $('#lD').innerHTML=HLDD.map(o=>row(o.id,'list')).join('');$('#cD').textContent=c(ids(HLDD));
+}
+function renderCore(){
+  $('#coreList').innerHTML=['Java','Spring','Databases','Systems','Interview skills'].map(g=>{const L=CORE.filter(o=>o.g===g),dn=L.filter(o=>isDone(o.id)).length;return `<section><div class="phead"><h3>${g}</h3><span class="bar"><i style="width:${pct(dn,L.length)}%"></i></span><b>${dn}/${L.length}</b></div><ul class="list">${L.map(o=>row(o.id,'list')).join('')}</ul></section>`}).join('');
+}
+const chk=(id,t)=>`<li class="row${isDone(id)?' is-done':''}">${ckb(id,t)}<div class="rmain"><div class="rt">${esc(t)}</div></div><div class="racts"></div></li>`;
+function renderJobs(){
+  const L=Object.entries(S.apps).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  $('#pipe').innerHTML=STAGES.map(s=>`<div><b>${L.filter(([,v])=>v.st===s).length}</b><span>${s}</span></div>`).join('');
+  $('#appsBody').innerHTML=L.length?L.map(([id,v])=>`<tr><td data-l="Company"><b>${esc(v.c)}</b>${v.ro?`<br><span class="small">${esc(v.ro)}</span>`:''}</td><td data-l="Stage"><select data-act="stage" data-id="${esc(id)}" aria-label="Stage for ${esc(v.c)}">${STAGES.map(s=>`<option${s===v.st?' selected':''}>${s}</option>`).join('')}</select></td><td data-l="Source">${esc(v.src)}</td><td data-l="Next step">${v.nx?esc(fmt(parseYmd(v.nx),{day:'numeric',month:'short'})):''}</td><td data-l="Offer">${v.ctc?esc(v.ctc)+' LPA':''}</td><td data-l="Notes">${esc(v.n)}</td><td><button class="lnk" data-act="del" data-kind="apps" data-id="${esc(id)}">Delete</button></td></tr>`).join(''):`<tr class="ex"><td data-l="Company"><b>Cashfree</b><br><span class="small">SDE-2 Backend</span></td><td data-l="Stage">Applied</td><td data-l="Source">Referral</td><td data-l="Next step">Online test</td><td data-l="Offer"></td><td data-l="Notes">Example row: add your first application above.</td><td></td></tr>`;
+  $('#cvList').innerHTML=CV.map((t,i)=>chk('j-cv-'+(i+1),t)).join('');
+  $('#cvC').textContent=CV.filter((t,i)=>isDone('j-cv-'+(i+1))).length+' of '+CV.length;
+  $('#negList').innerHTML=NEG.map((t,i)=>chk('j-ng-'+(i+1),t)).join('');
+  $('#ngC').textContent=NEG.filter((t,i)=>isDone('j-ng-'+(i+1))).length+' of '+NEG.length;
+}
+function renderLog(){
+  const f=$('#logF').value;
+  const L=Object.entries(S.log).filter(([,v])=>!f||v.pt===f).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  $('#logList').innerHTML=L.length?L.map(([id,v])=>`<li class="lrow"><div class="lhead"><b>${esc(v.p)}</b><span class="tag">${esc(v.pt)}</span><span class="small">${esc(fmt(new Date(v.at||0),{day:'numeric',month:'short'}))}</span><button class="lnk" data-act="del" data-kind="log" data-id="${esc(id)}">Delete</button></div><p>${esc(v.n)}</p></li>`).join(''):(f?'<li class="empty">No entries for this pattern yet.</li>':'<li class="lrow ex"><div class="lhead"><b>Group Anagrams</b><span class="tag">Arrays &amp; Hashing</span><span class="small">Example</span></div><p>Used the sorted string as the key, which costs O(k log k) per word. The faster key is a count of the 26 letters, O(k) per word.</p></li>');
+}
+function renderView(){({today:renderToday,plan:renderPlan,dsa:renderDSA,design:renderDesign,core:renderCore,jobs:renderJobs,log:renderLog})[R]()}
+function render(){renderHero();renderView();status()}
+
+/* timer and toast */
+let TM=null,UNDO=null,toastT=0;
+try{const t=JSON.parse(localStorage.getItem('switch25.timer')||'null');if(t&&t.end>Date.now()-36e5)TM=t}catch(e){}
+const mmss=ms=>{const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+pad(m):m)+':'+pad(x)};
+function paintTimer(){const el=$('#timer');if(!TM){el.hidden=true;return}el.hidden=false;const ms=TM.end-Date.now();$('#tml').textContent=TM.label;$('#tmv').textContent=ms>0?mmss(ms):'Time’s up';el.dataset.over=ms>0?'':'1'}
+function startTimer(min,label){TM={end:Date.now()+min*6e4,label};try{localStorage.setItem('switch25.timer',JSON.stringify(TM))}catch(e){}paintTimer()}
+function stopTimer(){TM=null;try{localStorage.removeItem('switch25.timer')}catch(e){}paintTimer()}
+const ticker=setInterval(()=>{if(TM)paintTimer()},1000);
+function toast(msg,undo){$('#toastm').textContent=msg;$('#undoB').hidden=!undo;UNDO=undo||null;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;UNDO=null},6000)}
+async function copyText(txt,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(txt);btn.textContent='Copied'}catch(e){btn.textContent='Copy blocked: select the text instead'}setTimeout(()=>{btn.textContent=old},2000)}
+
+/* routing */
+const ROUTES=['today','plan','dsa','design','core','jobs','log'];
+function route(){
+  const h=location.hash.slice(1);R=ROUTES.includes(h)?h:'today';
+  ROUTES.forEach(r=>{$('#v-'+r).hidden=r!==R});
+  $$('.tab').forEach(a=>{if(a.getAttribute('href')==='#'+R)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const bar=$('.tabs .in'),cur=$('.tab[aria-current=page]');if(bar&&cur){const l=cur.offsetLeft-bar.offsetLeft,r=l+cur.offsetWidth;if(l<bar.scrollLeft||r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=Math.max(0,l-16)}
+  renderView();
+}
+window.addEventListener('hashchange',()=>{route();const t=$('.tabs').offsetTop;if(window.scrollY>t)window.scrollTo(0,t)});
+
+/* events */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='tick'||a==='rev'){
+    if(a==='tick')setItem(id,{d:isDone(id)?0:1});else setItem(id,{r:isRev(id)?0:1});
+    render();const n=$(`[data-act="${a}"][data-id="${CSS.escape(id)}"]`);if(n)n.focus({preventScroll:true});
+  }else if(a==='day'){viewDay=+b.dataset.i;if(R!=='today')location.hash='today';else render();const t=$('#todayBody');if(t)t.scrollIntoView({block:'start'})}
+  else if(a==='prev'){viewDay=Math.max(0,curView()-1);render()}
+  else if(a==='next'){viewDay=Math.min(DAYS-1,curView()+1);render()}
+  else if(a==='gotoday'){viewDay=null;render()}
+  else if(a==='timer')startTimer(+b.dataset.min||60,b.dataset.label||'Timer');
+  else if(a==='stoptimer')stopTimer();
+  else if(a==='df'){DF=b.dataset.f;renderDSA()}
+  else if(a==='copy'){const src=b.dataset.src?$('#'+b.dataset.src):null;copyText(b.dataset.mock?MOCKS[b.dataset.mock].p:src?(src.value||src.textContent):'',b)}
+  else if(a==='del'){const k=b.dataset.kind,v=S[k][id];if(!v)return;delete S[k][id];queue(k,id,null);touch();renderView();toast('Deleted',()=>{S[k][id]=v;queue(k,id,v);touch();renderView()})}
+  else if(a==='undo'){if(UNDO)UNDO();UNDO=null;$('#toast').hidden=true}
+  else if(a==='settings')openDlg();
+  else if(a==='close')closeDlg();
+  else if(a==='import')doImport();
+  else if(a==='reset')doReset();
+  else if(a==='disconnect'){cloudDisconnect();$('#codeMsg').textContent='Disconnected. Progress stays in this browser.'}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k){if(d.open)OPEN.add(d.dataset.k);else OPEN.delete(d.dataset.k)}},true);
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.act==='stage'){const id=t.dataset.id,v=S.apps[id];if(!v)return;const nv={...v,st:STAGES.includes(t.value)?t.value:v.st};S.apps[id]=nv;queue('apps',id,nv);touch();renderJobs()}
+  else if(t.id==='logF')renderLog();
+});
+$('#dsaQ').addEventListener('input',e=>{DQ=e.target.value;renderDSA()});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)closeDlg()});
+function openDlg(){$('#cloudBox').hidden=inClaude();$('#codeMsg').textContent=cloudKey?'Connected on this device.':'';$('#sD').value=startStr();$('#exp').value=JSON.stringify({v:1,start:S.start,items:S.items,log:S.log,apps:S.apps});$('#impMsg').textContent='';$('#rsMsg').textContent='';$('#dlg').hidden=false;status();$('#sD').focus()}
+function closeDlg(){$('#dlg').hidden=true}
+$('#codeForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#code').value.trim();if(v.length<8){$('#codeMsg').textContent='Use at least 8 characters.';return}$('#codeMsg').textContent='Connecting…';await cloudConnect(v,true);$('#code').value='';$('#codeMsg').textContent=cloudState==='saved'?'Connected. Use the same code on your other devices.':cloudState==='not_configured'?'Cloud save is not set up on this site yet. Progress is still saved in this browser.':'Could not reach the cloud. Progress is still saved in this browser.'});
+$('#startForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#sD').value;if(!isYmd(v))return;S.start=v;queue('settings','settings',{start:v});touch();viewDay=null;render();closeDlg();toast('Start date saved')});
+function doImport(){
+  const msg=$('#impMsg');let j;
+  try{j=JSON.parse($('#imp').value)}catch(e){msg.textContent="That isn't a valid backup.";return}
+  if(!j||typeof j!=='object'){msg.textContent="That isn't a valid backup.";return}
+  let n=0;
+  if(j.items&&typeof j.items==='object')for(const [k,v] of Object.entries(j.items)){if(!okId(k)||!v)continue;const o={d:v.d?1:0,r:v.r?1:0};if(!o.d&&!o.r)continue;if(o.d)o.at=+v.at||Date.now();S.items[k]=o;queue('items',k,o);n++}
+  if(j.log&&typeof j.log==='object')for(const [k,v] of Object.entries(j.log)){if(!okId(k)||!v)continue;const o=cleanLog(v);S.log[k]=o;queue('log',k,o);n++}
+  if(j.apps&&typeof j.apps==='object')for(const [k,v] of Object.entries(j.apps)){if(!okId(k)||!v)continue;const o=cleanApp(v);S.apps[k]=o;queue('apps',k,o);n++}
+  if(isYmd(j.start)){S.start=j.start;queue('settings','settings',{start:S.start})}
+  touch();render();msg.textContent='Restored '+n+' entries.';
+}
+function doReset(){
+  if($('#rs').value.trim()!=='RESET'){$('#rsMsg').textContent='Type RESET first.';return}
+  Object.keys(S.items).forEach(k=>queue('items',k,null));Object.keys(S.log).forEach(k=>queue('log',k,null));Object.keys(S.apps).forEach(k=>queue('apps',k,null));queue('settings','settings',null);
+  S.items={};S.log={};S.apps={};S.start=null;viewDay=null;touch();render();$('#rs').value='';$('#rsMsg').textContent='Cleared.';
+}
+$('#appForm').addEventListener('submit',e=>{
+  e.preventDefault();const c=$('#aC').value.trim();if(!c)return;
+  const id=nid(),v=cleanApp({c,ro:$('#aR').value.trim(),src:$('#aS').value,st:$('#aSt').value,nx:$('#aN').value,ctc:$('#aO').value.trim(),n:$('#aNo').value.trim(),at:Date.now()});
+  S.apps[id]=v;queue('apps',id,v);touch();e.target.reset();renderJobs();toast('Application added');
+});
+$('#logForm').addEventListener('submit',e=>{
+  e.preventDefault();const p=$('#lP').value.trim(),n=$('#lN').value.trim();if(!p||!n)return;
+  const id=nid(),v=cleanLog({p,pt:$('#lPt').value,n,at:Date.now()});
+  S.log[id]=v;queue('log',id,v);touch();e.target.reset();renderLog();toast('Added to your log');
+});
+$('#lP').addEventListener('input',e=>{const x=e.target.value.trim().toLowerCase(),p=PROBS.find(o=>o.name.toLowerCase()===x);if(p)$('#lPt').value=PATTERNS[p.pi]});
+
+/* static fills */
+$('#aSt').innerHTML=STAGES.map(s=>`<option${s==='Applied'?' selected':''}>${s}</option>`).join('');
+$('#lPt').innerHTML=[...PATTERNS,'Other'].map(p=>`<option>${esc(p)}</option>`).join('');
+$('#logF').innerHTML='<option value="">All patterns</option>'+[...PATTERNS,'Other'].map(p=>`<option>${esc(p)}</option>`).join('');
+$('#probNames').innerHTML=PROBS.map(p=>`<option value="${esc(p.name)}"></option>`).join('');
+$('#mocks').innerHTML=Object.entries(MOCKS).map(([k,m])=>`<div class="mock"><b>${esc(m.t)} · ${m.m} min</b><button class="btn sm" data-act="copy" data-mock="${k}">Copy prompt</button><details><summary>Show prompt</summary><p>${esc(m.p)}</p></details></div>`).join('');
+$('#comps').innerHTML=COMP.map(([g,a])=>`<p class="small" style="margin:8px 0 0"><b>${esc(g)}</b></p><div class="chips">${a.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`).join('');
+
+/* boot */
+plan();
+OPEN.add('w'+Math.floor(Math.min(Math.max(todayIdx(),0),DAYS-1)/7));
+route();renderHero();status();paintTimer();connect();
+}
+</script>
+</body>
+</html>
