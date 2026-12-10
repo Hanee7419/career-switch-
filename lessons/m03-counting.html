@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. A model made of counting: Build your own GPT</title>
+<meta name="description" content="Probabilities, sampling, and how to score a model">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html" aria-current="page"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">04</span><span>How models learn <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">05</span><span>Your first neural language model <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">06</span><span>Attention <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">07</span><span>The Transformer block <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">08</span><span>Assemble and train your GPT <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 3 of 11</span><span>About 45 minutes</span><span>Lab included</span></div><h1>A model made of counting</h1><p class="lead">Before any neural network, build the simplest language model there is: count which character follows which. It sets up three ideas every later module reuses: probabilities, sampling, and loss.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Build a bigram model from counts, and turn counts into probabilities</li>
+<li>Sample text from a probability distribution</li>
+<li>Score a model with the average negative log-likelihood, and know what number to expect</li>
+<li>Explain why counting can&rsquo;t go much further, and what a neural network adds</li>
+</ul></div>
+<h2 id="the-idea-what-usually-comes-next">The idea: what usually comes next?</h2>
+<p>A <strong>bigram</strong> is a pair of neighbouring characters. The bigram model makes one bet: the next character depends only on the current one. To use it, count every pair in the training text and keep the counts in a 65 × 65 table, with one row for the current character and one column for the next.</p>
+<pre><code class="language-python">V = vocab_size                      # 65
+counts = [[0] * V for _ in range(V)]
+ids = train_data.tolist()           # plain Python ints are fast to loop over
+for a, b in zip(ids, ids[1:]):      # every neighbouring pair (a, b)
+    counts[a][b] += 1
+N = torch.tensor(counts)            # shape (65, 65)
+</code></pre>
+<p><code>zip(ids, ids[1:])</code> walks two copies of the list side by side, offset by one, giving every neighbouring pair. Row <code>stoi['q']</code> of the table holds what followed <code>q</code>: the count for <code>u</code> is 563, and every other count in that row is 0. In the training text, <code>q</code> is followed by <code>u</code> every single time. Explore the real table:</p>
+<div class="widget" data-widget="bigram"><p class="loading">Loading the interactive demo…</p></div>
+<h2 id="from-counts-to-probabilities">From counts to probabilities</h2>
+<p>A row of counts becomes a probability distribution when you divide each count by the row&rsquo;s total. Then every row adds up to 1.</p>
+<pre><code class="language-python">P = (N + 1).float()                  # the +1 is explained below, under &quot;smoothing&quot;
+P = P / P.sum(dim=1, keepdim=True)   # divide each row by its own total
+print(P[stoi['q'], stoi['u']])       # tensor(0.8981)
+print(P[0].sum())                    # tensor(1.)
+</code></pre>
+<p>This is your first <strong>model</strong>: 4,225 numbers (65 × 65) that turn the current character into a probability for each next character. Those numbers are its <strong>parameters</strong>. Here you computed them by counting; from module 5 on, they&rsquo;ll be <em>learned</em>.</p>
+<aside class="note side warn"><span class="note-title">The keepdim bug</span><p>Drop <code>keepdim=True</code> and the row totals come out with shape <code>(65,)</code>. Broadcasting right-aligns that as <code>(1, 65)</code>, so PyTorch divides each <strong>column</strong> by the wrong total. No error appears, but the rows no longer add up to 1. Check <code>P[0].sum()</code> and you&rsquo;ll catch it.</p></aside>
+<h2 id="sampling-turning-probabilities-into-text">Sampling: turning probabilities into text</h2>
+<p>To generate, start somewhere (we use the newline character), pick the next character <strong>at random according to the probabilities</strong>, then repeat from the new character. <code>torch.multinomial</code> does the weighted pick: an outcome with probability 0.9 comes up about 90% of the time.</p>
+<pre><code class="language-python">g = torch.Generator().manual_seed(2147483647)   # fixed seed, so you get the same text as here
+out = []
+ix = 0                                           # ID 0 is the newline character
+for _ in range(200):
+    p = P[ix]                                    # distribution over what follows ix
+    ix = torch.multinomial(p, num_samples=1, generator=g).item()
+    out.append(itos[ix])
+print(&quot;&quot;.join(out))
+</code></pre>
+<div class="code-out"><pre><code>TARIt thoun ldosmbe hakentthind Haxpis k boiemeat howoour f br!
+INERI:
+QUpolser hotrele, th y t t t othe
+
+
+OWhte t as h es athitominenaketome ind we athe RIORENe'd wiveonif y risien t ar, pra Whanther
+</code></pre></div>
+<p>Terrible, but not random. Capital-letter names end with a colon and a new line, words have plausible lengths, and vowels and consonants alternate roughly the way they do in English. One character of memory gets you exactly this far.</p>
+<aside class="note side"><span class="note-title">Why not always pick the most likely?</span><p>Then the model would write the same thing forever: after <code>e</code> always the same letter, after that always the same letter, and you&rsquo;d get loops like <code>the the the</code>. Sampling keeps variety. Module 9 shows how to dial between the two.</p></aside>
+<h2 id="how-good-is-a-model-likelihood-and-loss">How good is a model? Likelihood and loss</h2>
+<p>To improve a model, you need a single number that says how good it is. The natural question: <strong>how much probability did the model give to the text that actually appeared?</strong></p>
+<p>Walk through the text and, at every position, look up the probability the model gave to the character that really came next. A good model gives these high values. Multiplying them all together gives the <strong>likelihood</strong> of the whole text. With a million characters, that product is unimaginably tiny, so we work with logarithms instead, which turn the product into a sum:</p>
+$$
+\text{loss} = -\frac{1}{N} \sum_{i=1}^{N} \ln P(\text{next}_i \mid \text{current}_i)
+$$
+<p>That&rsquo;s the <strong>average negative log-likelihood</strong>, and it&rsquo;s the loss you&rsquo;ll minimise for the rest of the course. Read it piece by piece:</p>
+<ul>
+<li>\(P(\text{next}_i \mid \text{current}_i)\) is the probability the model gave to the right answer at position \(i\).</li>
+<li>\(\ln\) of a probability is 0 when the probability is 1, and drops towards \(-\infty\) as the probability falls towards 0.</li>
+<li>The minus sign flips it, so the loss is a positive number, and <strong>lower is better</strong>.</li>
+<li>Dividing by \(N\) averages over all positions, so the number doesn&rsquo;t depend on how long the text is.</li>
+</ul>
+<aside class="note side math"><span class="note-title">An intuition: surprise</span><p>\(-\ln p\) measures how surprised the model is. A character it gave 90% gets a surprise of 0.11. One it gave 1% gets 4.6. The loss is the average surprise per character.</p></aside>
+<p>In code, one indexing trick gets every probability at once. <code>P[ids[:-1], ids[1:]]</code> pairs up the two index tensors element by element, picking <code>P[current, next]</code> for every position:</p>
+<pre><code class="language-python">def bigram_loss(ids):
+    probs = P[ids[:-1], ids[1:]]          # probability given to each actual next character
+    return -torch.log(probs).mean().item()
+
+print(f&quot;train {bigram_loss(train_data):.4f}, val {bigram_loss(val_data):.4f}&quot;)
+</code></pre>
+<div class="code-out"><pre><code>train 2.4546, val 2.4819
+</code></pre></div>
+<h3 id="what-number-should-you-expect">What number should you expect?</h3>
+<p>These reference points will follow you through the course:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perfect: always gives 100% to the right character</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Uniform guessing among 65 characters</td>
+<td>\(\ln 65 \approx 4.17\)</td>
+</tr>
+<tr>
+<td>Our bigram model, on validation text</td>
+<td>2.48</td>
+</tr>
+<tr>
+<td>The finished GPT in module 8</td>
+<td>about 1.5</td>
+</tr>
+</tbody>
+</table>
+<p>A handy translation: \(e^{\text{loss}}\) is the <strong>perplexity</strong>, roughly &ldquo;how many characters the model is choosing between&rdquo;. \(e^{4.17} = 65\) for blind guessing; \(e^{2.48} \approx 12\) for the bigram model. The finished GPT gets down to about \(e^{1.5} \approx 4.5\).</p>
+<p>The validation loss is a little higher than the training loss, because the counts came from the training text. A small gap like this is normal.</p>
+<h2 id="smoothing-never-say-never">Smoothing: never say never</h2>
+<p>Why the <code>+1</code> in <code>P = (N + 1).float()</code>? Without it, any pair that never appeared in training gets probability exactly 0. And 187 pairs in the validation text never appear in the training text. For each one, the loss would include \(-\ln 0 = \infty\), and the average would be infinite.</p>
+<p>Adding 1 to every count, called <strong>add-one</strong> or <strong>Laplace smoothing</strong>, gives every pair a small chance. Neural networks get the same effect automatically: their probabilities come out of a softmax (module 5), which never produces an exact 0.</p>
+<h2 id="where-counting-runs-out-of-road">Where counting runs out of road</h2>
+<p>The bigram model only sees one character of context. To use two characters you&rsquo;d need a table with \(65^2 = 4{,}225\) rows. For eight characters, \(65^8\) rows: about 300 trillion, far more than the million characters of training text, so nearly every row would be empty.</p>
+<p>The deeper problem is that a table can&rsquo;t <strong>generalise</strong>. Having seen <code>the king</code>, it knows nothing about <code>the queen</code>. What we want is a model that represents characters and contexts so that similar ones get similar predictions, and that learns from data instead of counting. That&rsquo;s a neural network, and it needs one new skill first: learning numbers by gradual improvement. That&rsquo;s module 4.</p>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Loss by hand</h3></div><div class="exercise-body"><p>A model sees the text <code>ab</code> (one prediction: what follows <code>a</code>). It says the next character is <code>b</code> with probability 0.5. A second model says 0.25. What is each model&rsquo;s loss? Which is better, and by how much in perplexity?</p></div><details><summary>Show the solution</summary><div><p>Model 1: \(-\ln 0.5 = 0.693\), perplexity \(e^{0.693} = 2\). Model 2: \(-\ln 0.25 = 1.386\), perplexity 4. Model 1 is better: it acts like it&rsquo;s choosing between 2 options instead of 4. Halving the probability of the right answer adds \(\ln 2 \approx 0.69\) to the loss.</p></div></details></div>
+<section class="lab" id="lab"><h3>Lab 3: The counting model</h3><p>Count bigrams, normalise them into probabilities (and catch the keepdim bug on purpose), sample text, and compute the loss on training and validation text. The stretch goal is a trigram model, to see how far two characters of context gets you.</p><p>Opens in Google Colab, free. About 30 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab03-bigram-counts.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab03-bigram-counts.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m03-counting"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>What does one row of the probability table <code>P</code> hold?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">The probability of each character appearing anywhere in the text</button></li><li><button type="button" data-correct="1">For one current character, the probability of each possible next character</button></li><li><button type="button" data-correct="0">The counts for one pair of characters</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Row <code>a</code> is the distribution over what follows <code>a</code>. That&rsquo;s why each row must add up to 1.</p></div></div><div class="q"><div class="q-text"><p>The model gives the correct next character probability 1.0 at every position. What is its loss?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">0</button></li><li><button type="button" data-correct="0">1</button></li><li><button type="button" data-correct="0">4.17</button></li><li><button type="button" data-correct="0">Infinity</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>\(\ln 1 = 0\), so every term is 0. That&rsquo;s the best possible loss.</p></div></div><div class="q"><div class="q-text"><p>Why is uniform guessing&rsquo;s loss exactly ln 65?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It&rsquo;s a coincidence of this dataset</button></li><li><button type="button" data-correct="1">Every character gets probability 1/65, and minus ln of 1/65 is ln 65</button></li><li><button type="button" data-correct="0">Because there are 65 lines in the file</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Every position contributes \(-\ln(1/65) = \ln 65 \approx 4.17\), so the average is the same.</p></div></div><div class="q"><div class="q-text"><p>What goes wrong without smoothing?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Sampling becomes deterministic</button></li><li><button type="button" data-correct="1">Pairs unseen in training get probability 0, so the validation loss becomes infinite</button></li><li><button type="button" data-correct="0">The rows stop adding up to 1</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>187 validation pairs never occur in training. \(-\ln 0\) is infinite, so one unseen pair makes the whole average infinite.</p></div></div><div class="q"><div class="q-text"><p>Why can&rsquo;t we just count longer contexts, say 8 characters?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">PyTorch can&rsquo;t make tensors that big</button></li><li><button type="button" data-correct="1">There are about 300 trillion possible 8-character contexts, so almost all would never be seen, and a table can&rsquo;t generalise between similar ones</button></li><li><button type="button" data-correct="0">Shakespeare didn&rsquo;t use long words</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The table explodes in size and stays mostly empty. A neural network shares what it learns across similar contexts instead.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>The bigram model counts which character follows which and normalises each row into probabilities.</li>
+<li>Sampling with <code>torch.multinomial</code> picks characters in proportion to their probability, which keeps output varied.</li>
+<li>Loss = the average of minus the log-probability given to the true next character. Lower is better. Blind guessing scores 4.17, bigrams 2.48.</li>
+<li>Smoothing avoids zero probabilities and infinite loss.</li>
+<li>Counting can&rsquo;t use long contexts or generalise. Neural networks can, once they can learn. That&rsquo;s next.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m03-counting">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m02-tokens.html"><small>Previous</small>2. Text to numbers</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="../assets/widgets.js"></script>
+</body>
+</html>

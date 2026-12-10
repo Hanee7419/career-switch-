@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Tensors: Build your own GPT</title>
+<meta name="description" content="The one data structure every model is made of">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html" aria-current="page"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">04</span><span>How models learn <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">05</span><span>Your first neural language model <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">06</span><span>Attention <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">07</span><span>The Transformer block <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">08</span><span>Assemble and train your GPT <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 1 of 11</span><span>About 45 minutes</span><span>Lab included</span></div><h1>Tensors</h1><p class="lead">Every number inside a GPT lives in a tensor. Get comfortable with shapes, indexing, broadcasting and matrix multiplication, and the rest of the course becomes readable.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Create tensors and read their shape, data type and device</li>
+<li>Index and slice them, including the <code>(B, T, C)</code> shapes a GPT uses everywhere</li>
+<li>Predict what broadcasting will do before you run the code</li>
+<li>Explain matrix multiplication and why it does most of a neural network&rsquo;s work</li>
+<li>Move computation onto a GPU</li>
+</ul></div>
+<h2 id="what-a-tensor-is">What a tensor is</h2>
+<p>A <strong>tensor</strong> is a block of numbers arranged along some number of axes (also called dimensions). You already know the small cases:</p>
+<ul>
+<li>0 axes: a single number, a <strong>scalar</strong>, like <code>3.7</code></li>
+<li>1 axis: a <strong>vector</strong>, like <code>[1, 2, 3]</code></li>
+<li>2 axes: a <strong>matrix</strong>, rows and columns</li>
+<li>3 or more axes: just &ldquo;a tensor&rdquo;. A batch of sentences, each a list of tokens, each token a list of numbers, is 3 axes.</li>
+</ul>
+<aside class="note side analogy"><span class="note-title">Java analogy</span><p>A tensor is like <code>float[][][]</code>, except it&rsquo;s stored as <strong>one flat block of memory</strong> plus a little metadata saying how to read it as rows and columns. That&rsquo;s why reshaping is nearly free: only the metadata changes. Every element has the same type, and the block can live in GPU memory.</p></aside>
+<p>In PyTorch you make one with <code>torch.tensor</code>:</p>
+<pre><code class="language-python">import torch
+
+x = torch.tensor([[1., 2., 3.],
+                  [4., 5., 6.]])
+print(x)
+print(x.shape, x.dtype, x.device, x.ndim)
+</code></pre>
+<div class="code-out"><pre><code>tensor([[1., 2., 3.],
+        [4., 5., 6.]])
+torch.Size([2, 3]) torch.float32 cpu 2
+</code></pre></div>
+<p>Four properties matter all the time:</p>
+<ul>
+<li><strong>shape</strong>: the size along each axis. <code>[2, 3]</code> means 2 rows of 3.</li>
+<li><strong>dtype</strong>: the number type. <code>float32</code> for weights and activations; <code>int64</code> (PyTorch calls it <code>long</code>) for token IDs.</li>
+<li><strong>device</strong>: where it lives, <code>cpu</code> or <code>cuda</code> (an NVIDIA GPU).</li>
+<li><strong>ndim</strong>: how many axes.</li>
+</ul>
+<p>You&rsquo;ll rarely type numbers in by hand. These helpers make tensors for you:</p>
+<pre><code class="language-python">torch.zeros(2, 3)      # all zeros, shape (2, 3)
+torch.ones(4, 4)       # all ones
+torch.arange(6)        # tensor([0, 1, 2, 3, 4, 5])
+torch.manual_seed(1337)
+torch.randn(2, 3)      # random numbers from a normal (bell-curve) distribution
+</code></pre>
+<p><code>torch.manual_seed</code> fixes the random number generator, so you get the same &ldquo;random&rdquo; numbers every run. That makes bugs reproducible, which you&rsquo;ll appreciate.</p>
+<h2 id="the-shapes-youll-meet-in-this-course">The shapes you&rsquo;ll meet in this course</h2>
+<p>A GPT passes a handful of tensor shapes around. Learn these letters now and every later line of code will read like a sentence.</p>
+<table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Means</th>
+<th>Value in our model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B</code></td>
+<td>batch size: how many independent text chunks are processed together</td>
+<td>32</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>time: how many tokens in each chunk (the context length)</td>
+<td>up to 128</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td>channels: how many numbers describe each token</td>
+<td>128</td>
+</tr>
+<tr>
+<td><code>V</code></td>
+<td>vocabulary size: how many different tokens exist</td>
+<td>65</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Tensor</th>
+<th>Shape</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a batch of token IDs</td>
+<td><code>(B, T)</code></td>
+<td>integers from 0 to 64</td>
+</tr>
+<tr>
+<td>those tokens as vectors</td>
+<td><code>(B, T, C)</code></td>
+<td>one 128-number vector per token</td>
+</tr>
+<tr>
+<td>the model&rsquo;s output scores</td>
+<td><code>(B, T, V)</code></td>
+<td>65 scores for every position</td>
+</tr>
+</tbody>
+</table>
+<p>When a line of code confuses you, write the shape of every tensor next to it as a comment. Experienced ML engineers do this constantly; the code in this course does it too.</p>
+<h2 id="indexing-and-slicing">Indexing and slicing</h2>
+<p>Indexing works like Python lists, with one index per axis, separated by commas. A <code>:</code> on its own means &ldquo;everything along this axis&rdquo;, and negative numbers count from the end.</p>
+<pre><code class="language-python">x = torch.arange(12).view(3, 4)   # 12 numbers arranged as 3 rows of 4
+print(x)
+print(x[0])        # first row
+print(x[:, 1])     # column 1 of every row
+print(x[1:, :2])   # rows 1 onwards, first two columns
+print(x[:, -1])    # the last column
+</code></pre>
+<div class="code-out"><pre><code>tensor([[ 0,  1,  2,  3],
+        [ 4,  5,  6,  7],
+        [ 8,  9, 10, 11]])
+tensor([0, 1, 2, 3])
+tensor([1, 5, 9])
+tensor([[4, 5],
+        [8, 9]])
+tensor([ 3,  7, 11])
+</code></pre></div>
+<p><code>x[:, -1]</code> will come back in module 9: given model outputs of shape <code>(B, T, V)</code>, <code>logits[:, -1, :]</code> picks the scores at the last position, the ones that predict the next token.</p>
+<h3 id="indexing-with-a-tensor-of-ids">Indexing with a tensor of IDs</h3>
+<p>You can index with another tensor. This picks whole rows, in whatever order the IDs say:</p>
+<pre><code class="language-python">table = torch.tensor([[0.1, 0.2],
+                      [0.3, 0.4],
+                      [0.5, 0.6]])
+ids = torch.tensor([2, 0, 2])
+print(table[ids])
+</code></pre>
+<div class="code-out"><pre><code>tensor([[0.5000, 0.6000],
+        [0.1000, 0.2000],
+        [0.5000, 0.6000]])
+</code></pre></div>
+<p>Remember this one. It&rsquo;s exactly what an <strong>embedding table</strong> does in module 5: token ID 2 becomes row 2 of a learned table. A lookup, nothing more.</p>
+<h2 id="arithmetic-and-broadcasting">Arithmetic and broadcasting</h2>
+<p><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> work element by element on tensors of the same shape. The interesting part is what happens when shapes differ. PyTorch <strong>broadcasts</strong>: it stretches the smaller tensor to match, without copying any data.</p>
+<pre><code class="language-python">a = torch.ones(2, 3)
+b = torch.tensor([10., 20., 30.])   # shape (3,)
+print(a + b)                          # b is added to every row
+</code></pre>
+<div class="code-out"><pre><code>tensor([[11., 21., 31.],
+        [11., 21., 31.]])
+</code></pre></div>
+<div class="callout key"><span class="callout-title">The broadcasting rule</span><p>Line the two shapes up <strong>from the right</strong>. Each pair of sizes must be equal, or one of them must be 1 (or missing). An axis of size 1 gets stretched to match the other.</p></div>
+<p>Some examples:</p>
+<table>
+<thead>
+<tr>
+<th>Left</th>
+<th>Right</th>
+<th>Result</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(2, 3)</code></td>
+<td><code>(3,)</code></td>
+<td><code>(2, 3)</code></td>
+<td><code>(3,)</code> acts like <code>(1, 3)</code>, stretched over 2 rows</td>
+</tr>
+<tr>
+<td><code>(2, 1)</code></td>
+<td><code>(1, 3)</code></td>
+<td><code>(2, 3)</code></td>
+<td>both axes stretch</td>
+</tr>
+<tr>
+<td><code>(B, T, C)</code></td>
+<td><code>(T, C)</code></td>
+<td><code>(B, T, C)</code></td>
+<td>the same <code>(T, C)</code> is added to every batch item</td>
+</tr>
+<tr>
+<td><code>(3, 4)</code></td>
+<td><code>(3,)</code></td>
+<td>error</td>
+<td>right-aligned, 4 and 3 don&rsquo;t match</td>
+</tr>
+</tbody>
+</table>
+<p>The third row is real: in module 6 you&rsquo;ll add <strong>position embeddings</strong> of shape <code>(T, C)</code> to token embeddings of shape <code>(B, T, C)</code>, and broadcasting adds the same position information to every sequence in the batch.</p>
+<aside class="note side warn"><span class="note-title">The keepdim trap</span><p>Broadcasting is also the source of the sneakiest bugs, because a wrong shape can still broadcast silently and give garbage. Module 3 has a famous example. When in doubt, print the shapes.</p></aside>
+<h2 id="reductions-sum-mean-max">Reductions: sum, mean, max</h2>
+<p>A <strong>reduction</strong> collapses an axis. You choose which one with <code>dim</code>:</p>
+<pre><code class="language-python">x = torch.tensor([[1., 2., 3.],
+                  [4., 5., 6.]])
+print(x.sum())          # everything: 21
+print(x.sum(dim=0))     # down the columns: [5, 7, 9]
+print(x.sum(dim=1))     # along each row: [6, 15]
+print(x.mean(dim=1, keepdim=True))
+print(x.argmax(dim=1))  # position of the biggest value in each row
+</code></pre>
+<div class="code-out"><pre><code>tensor(21.)
+tensor([5., 7., 9.])
+tensor([ 6., 15.])
+tensor([[2.],
+        [5.]])
+tensor([2, 2])
+</code></pre></div>
+<p><code>keepdim=True</code> keeps the reduced axis with size 1, so the result is <code>(2, 1)</code> instead of <code>(2,)</code>. That matters: a <code>(2, 1)</code> column broadcasts correctly against the <code>(2, 3)</code> original, so <code>x - x.mean(dim=1, keepdim=True)</code> subtracts each row&rsquo;s own mean. That&rsquo;s the first line of <strong>LayerNorm</strong> in module 7.</p>
+<h2 id="matrix-multiplication">Matrix multiplication</h2>
+<p>This is the operation to understand deeply, because a large language model spends most of its time doing it.</p>
+<p>Multiplying a matrix \(A\) of shape \((n, k)\) by a matrix \(B\) of shape \((k, m)\) gives a matrix of shape \((n, m)\). Each output entry is a <strong>dot product</strong>: one row of \(A\) times one column of \(B\), multiplied element by element and summed.</p>
+$$
+(AB)_{ij} = \sum_{p=1}^{k} A_{ip} \, B_{pj}
+$$
+<p>The inner sizes (\(k\)) must match and disappear. The outer sizes (\(n\) and \(m\)) are the result&rsquo;s shape. In PyTorch the operator is <code>@</code>:</p>
+<pre><code class="language-python">A = torch.tensor([[1., 2.],
+                  [3., 4.],
+                  [5., 6.]])          # (3, 2)
+W = torch.tensor([[1., 0., 2.],
+                  [0., 1., 3.]])      # (2, 3)
+print(A @ W)                          # (3, 2) @ (2, 3) -&gt; (3, 3)
+</code></pre>
+<div class="code-out"><pre><code>tensor([[ 1.,  2.,  8.],
+        [ 3.,  4., 18.],
+        [ 5.,  6., 28.]])
+</code></pre></div>
+<p>Check one entry by hand: row 0 of <code>A</code> is <code>[1, 2]</code>, column 2 of <code>W</code> is <code>[2, 3]</code>, and \(1 \cdot 2 + 2 \cdot 3 = 8\).</p>
+<aside class="note side math"><span class="note-title">For engineers</span><p>You met this as a linear transformation: each row of <code>A</code> is a vector, and <code>W</code> maps it from a 2-dimensional space to a 3-dimensional one. A neural network layer is exactly that: a learned linear map, usually followed by a simple non-linear function.</p></aside>
+<h3 id="batched-matrix-multiply">Batched matrix multiply</h3>
+<p>With more than two axes, <code>@</code> treats everything except the last two axes as a batch and multiplies matching pairs. Two cases appear in every GPT:</p>
+<pre><code class="language-python">x = torch.randn(4, 8, 32)      # (B, T, C): 4 sequences, 8 tokens, 32 numbers each
+W = torch.randn(32, 16)        # a weight matrix
+print((x @ W).shape)           # every token vector is mapped 32 -&gt; 16
+
+q = torch.randn(4, 8, 16)
+k = torch.randn(4, 8, 16)
+print((q @ k.transpose(-2, -1)).shape)   # (B, T, 16) @ (B, 16, T) -&gt; (B, T, T)
+</code></pre>
+<div class="code-out"><pre><code>torch.Size([4, 8, 16])
+torch.Size([4, 8, 8])
+</code></pre></div>
+<p>The first is what a linear layer does. The second is a preview of attention: a <code>(T, T)</code> table holding one score for every pair of positions. You&rsquo;ll build it in module 6.</p>
+<h3 id="a-linear-layer-is-a-matrix-multiply">A linear layer is a matrix multiply</h3>
+<p>PyTorch packages &ldquo;multiply by a learned matrix, add a learned vector&rdquo; as <code>nn.Linear</code>:</p>
+<pre><code class="language-python">lin = torch.nn.Linear(32, 16)   # maps 32 numbers to 16
+print(lin.weight.shape, lin.bias.shape)
+print(lin(x).shape)
+</code></pre>
+<div class="code-out"><pre><code>torch.Size([16, 32]) torch.Size([16])
+torch.Size([4, 8, 16])
+</code></pre></div>
+<p>Internally it computes \(y = x W^\top + b\). The weight is stored as <code>(out, in)</code>, which is why it&rsquo;s transposed. You&rsquo;ll rely on this exact layout in module 10 when you rewrite the model in JavaScript.</p>
+<h2 id="changing-shape-view-and-transpose">Changing shape: view and transpose</h2>
+<ul>
+<li><code>x.view(a, b)</code> reinterprets the same numbers with a new shape. The total count must stay the same, and <code>-1</code> means &ldquo;work this size out for me&rdquo;.</li>
+<li><code>x.transpose(i, j)</code> swaps two axes.</li>
+</ul>
+<pre><code class="language-python">x = torch.arange(24).view(2, 3, 4)
+print(x.view(6, 4).shape)      # torch.Size([6, 4])
+print(x.view(-1).shape)        # torch.Size([24])
+print(x.transpose(1, 2).shape) # torch.Size([2, 4, 3])
+</code></pre>
+<p>You&rsquo;ll use <code>view</code> in module 5 to flatten <code>(B, T, V)</code> outputs into <code>(B*T, V)</code>, because PyTorch&rsquo;s loss function wants one row per prediction.</p>
+<h2 id="devices-using-the-gpu">Devices: using the GPU</h2>
+<p>A GPU has thousands of small cores that do multiply-adds in parallel, which is exactly the shape of the work in matrix multiplication. Moving work there is one line:</p>
+<pre><code class="language-python">device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+x = torch.randn(1000, 1000, device=device)
+y = x @ x            # runs on the GPU if there is one
+</code></pre>
+<p>The rule: every tensor taking part in one operation must be on the same device. The error message <code>Expected all tensors to be on the same device</code> means you forgot a <code>.to(device)</code> somewhere.</p>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Predict the shapes</h3></div><div class="exercise-body"><p>Without running anything, write down the shape of each result, or &ldquo;error&rdquo;.</p>
+<ol>
+<li><code>torch.zeros(5, 3) + torch.zeros(3)</code></li>
+<li><code>torch.zeros(5, 3) @ torch.zeros(3, 7)</code></li>
+<li><code>torch.zeros(2, 5, 3) @ torch.zeros(3, 4)</code></li>
+<li><code>torch.zeros(5, 3).sum(dim=0)</code></li>
+<li><code>torch.zeros(5, 3).mean(dim=1, keepdim=True)</code></li>
+<li><code>torch.zeros(5, 3) + torch.zeros(5)</code></li>
+</ol></div><details><summary>Show the solution</summary><div><ol>
+<li><code>(5, 3)</code>: the <code>(3,)</code> broadcasts across the 5 rows.</li>
+<li><code>(5, 7)</code>: the inner 3s match and disappear.</li>
+<li><code>(2, 5, 4)</code>: the batch axis 2 is carried along.</li>
+<li><code>(3,)</code>: summing down the 5 rows leaves 3 column totals.</li>
+<li><code>(5, 1)</code>: one mean per row, axis kept.</li>
+<li>Error: right-aligned, 3 and 5 don&rsquo;t match. <code>torch.zeros(5, 1)</code> would have worked.</li>
+</ol></div></details></div>
+<section class="lab" id="lab"><h3>Lab 1: Tensor drills</h3><p>Short drills on everything above, each with an automatic check. You&rsquo;ll finish by writing a function that computes the average of every row &ldquo;so far&rdquo; (rows 0..t for each t), which is the very first step towards attention.</p><p>Opens in Google Colab, free. About 30 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab01-tensors.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab01-tensors.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m01-tensors"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>A batch of token IDs has shape <code>(32, 128)</code>. What do the two numbers mean?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">32 tokens, each described by 128 numbers</button></li><li><button type="button" data-correct="1">32 sequences, each 128 tokens long</button></li><li><button type="button" data-correct="0">32 layers with 128 heads</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>In this course the convention is <code>(B, T)</code>: batch first, then time (position in the sequence).</p></div></div><div class="q"><div class="q-text"><p>What is the shape of <code>torch.zeros(4, 8, 32) @ torch.zeros(32, 16)</code>?</p></div><ul class="q-opts"><li><button type="button" data-correct="0"><code>(4, 8, 32)</code></button></li><li><button type="button" data-correct="1"><code>(4, 8, 16)</code></button></li><li><button type="button" data-correct="0"><code>(32, 16)</code></button></li><li><button type="button" data-correct="0">It&rsquo;s an error</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The leading <code>(4, 8)</code> axes are a batch, carried through. The inner 32s match and disappear, leaving 16.</p></div></div><div class="q"><div class="q-text"><p>Token embeddings have shape <code>(B, T, C)</code> and position embeddings <code>(T, C)</code>. What does <code>tok + pos</code> do?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">Adds the same position vectors to every sequence in the batch</button></li><li><button type="button" data-correct="0">Raises an error because the shapes are different</button></li><li><button type="button" data-correct="0">Adds the position vectors only to the first sequence</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Right-align the shapes: <code>(B, T, C)</code> and <code>(T, C)</code>. The missing batch axis broadcasts, so all B sequences get the same position information.</p></div></div><div class="q"><div class="q-text"><p>Why does <code>nn.Linear(32, 16)</code> store a weight of shape <code>(16, 32)</code>?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It&rsquo;s a bug in PyTorch</button></li><li><button type="button" data-correct="1">PyTorch stores weights as (out, in) and computes x times the transpose of W, plus b</button></li><li><button type="button" data-correct="0">Because the input has 16 features</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The layout is (out_features, in_features). It matters when you reimplement the forward pass by hand in module 10.</p></div></div><div class="q"><div class="q-text"><p>What does <code>x.mean(dim=1, keepdim=True)</code> give for <code>x</code> of shape <code>(5, 3)</code>?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">A single number</button></li><li><button type="button" data-correct="0">Shape <code>(3,)</code></button></li><li><button type="button" data-correct="1">Shape <code>(5, 1)</code></button></li><li><button type="button" data-correct="0">Shape <code>(1, 3)</code></button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>One mean per row (dim 1 is reduced), and keepdim leaves that axis in place with size 1, so it broadcasts back against <code>x</code>.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>A tensor is an n-dimensional block of numbers with a shape, a dtype and a device.</li>
+<li>Our model&rsquo;s key shapes: <code>(B, T)</code> for token IDs, <code>(B, T, C)</code> for token vectors, <code>(B, T, V)</code> for output scores.</li>
+<li>Broadcasting lines shapes up from the right; size-1 axes stretch. It&rsquo;s powerful and easy to get silently wrong.</li>
+<li><code>A @ B</code> multiplies matrices; batched versions carry the leading axes along. <code>nn.Linear</code> is a matrix multiply plus a bias.</li>
+<li>Put every tensor in an operation on the same device; the GPU makes matrix multiplies fast.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m01-tensors">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m00-start.html"><small>Previous</small>0. Start here</a><a class="next" href="m02-tokens.html"><small>Next</small>2. Text to numbers</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+
+</body>
+</html>

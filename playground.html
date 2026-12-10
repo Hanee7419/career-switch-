@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground: Build your own GPT</title>
+<meta name="description" content="Run the course&#x27;s mini-GPT in your browser and see what it attends to.">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="index.html#path">Course</a>
+    <a href="playground.html" aria-current="page">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<main id="main"><div class="pg" data-widget="playground">
+  <h1>Playground</h1>
+  <p class="lead" style="max-width:44rem">The finished course model, running entirely in your browser. Write a prompt and generate, then click any character to see what the model was choosing between and which earlier characters it was looking at.</p>
+  <div class="pg-grid">
+    <div>
+      <div class="panel">
+        <label for="pg-prompt">Prompt</label>
+        <textarea id="pg-prompt" rows="3">ROMEO:
+</textarea>
+        <div class="row" id="pg-ctls"></div>
+        <div class="row">
+          <button class="btn" id="pg-go" type="button">Generate</button>
+          <button class="btn ghost" id="pg-stop" type="button" disabled>Stop</button>
+          <label style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="pg-seed"> Same result every time, seed</label>
+          <input type="number" id="pg-seedval" value="42" aria-label="Seed" style="width:6rem">
+        </div>
+        <p id="pg-status" aria-live="polite" style="margin:.3rem 0 0"></p>
+      </div>
+      <div class="gen-text" id="pg-out" aria-live="off" aria-label="Generated text"></div>
+    </div>
+    <aside>
+      <div class="panel">
+        <h2>Why this character?</h2>
+        <p id="pg-why">Generate some text, then click a character.</p>
+        <div id="pg-probs"></div>
+        <div class="row" id="pg-attn-ctls"></div>
+        <div class="attn-legend">less <i></i> more attention</div>
+      </div>
+      <div class="panel">
+        <h2>About this model</h2>
+        <dl id="pg-card"></dl>
+        <p style="margin-top:.7rem">Trained with the Lab 8 code for 3,750 steps on two CPU cores (about 20 minutes). Validation loss 1.55. It has only ever seen one megabyte of Shakespeare, so it writes Shakespeare-shaped text, invents words, and knows nothing else.</p>
+      </div>
+      <div class="panel">
+        <h2>Run your own model</h2>
+        <p>After Lab 8 you'll have <code>model.json</code> and <code>weights.bin</code>. Load them here to try your model before you deploy it.</p>
+        <p><label>model.json <input type="file" id="pg-json" accept=".json,application/json"></label></p>
+        <p><label>weights.bin <input type="file" id="pg-bin" accept=".bin"></label></p>
+        <div class="row"><button class="btn small" id="pg-load" type="button">Load my model</button><button class="btn small ghost" id="pg-reset" type="button">Back to the course model</button></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+<script src="assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="assets/widgets.js"></script>
+</body>
+</html>

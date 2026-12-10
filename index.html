@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your own GPT: a hands-on course</title>
+<meta name="description" content="A hands-on course for developers: understand every line of a small GPT, train it on Shakespeare, and deploy it on Vercel.">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="index.html#path">Course</a>
+    <a href="playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<main id="main"><section class="hero">
+  <div>
+    <h1>Build your own GPT</h1>
+    <p class="lead">A hands-on course for developers who have never trained a model. You'll understand every line of a small language model, train it on Shakespeare, and put it on the web.</p>
+    <div class="cta">
+      <a class="btn" id="start-btn" href="lessons/m00-start.html">Start module 0</a>
+      <a class="btn ghost" href="playground.html">Open the playground</a>
+    </div>
+    <p class="resume" id="resume"></p>
+  </div>
+  <div class="live" data-widget="live">
+    <div class="live-top"><p class="live-status">Loading the model…</p><button class="btn small ghost live-toggle" type="button">Pause</button></div>
+    <div class="live-text" aria-live="off" aria-label="Text the model is writing"></div>
+    <div class="live-next">
+      <p>The 5 characters it was choosing between just now. Yellow marks the one it picked.</p>
+      <div class="live-next-bars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="path">
+  <h2>The path</h2>
+  <p class="lead">Twelve modules, about 11 hours in total. Each one adds a working piece; by module 10 the finished model is live on your own Vercel site.</p>
+  <ol class="path"><li data-mod="m00-start"><a href="lessons/m00-start.html"><span class="n">00</span><span class="t">Start here</span><span class="b">A Colab notebook running on a free GPU</span><span class="m">25 min</span><span class="s" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="lessons/m01-tensors.html"><span class="n">01</span><span class="t">Tensors</span><span class="b">Fluency with shapes, indexing, broadcasting and matrix multiply</span><span class="m">45 min</span><span class="s" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="lessons/m02-tokens.html"><span class="n">02</span><span class="t">Text to numbers</span><span class="b">A character tokenizer and a batch loader for Shakespeare</span><span class="m">50 min</span><span class="s" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="lessons/m03-counting.html"><span class="n">03</span><span class="t">A model made of counting</span><span class="b">A bigram model and its loss</span><span class="m">45 min</span><span class="s" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">04</span><span class="t">How models learn</span><span class="b">A tiny autograd engine that trains a neuron (coming soon)</span><span class="m">75 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">05</span><span class="t">Your first neural language model</span><span class="b">A neural bigram model trained with PyTorch (coming soon)</span><span class="m">50 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">06</span><span class="t">Attention</span><span class="b">One head of causal self-attention (coming soon)</span><span class="m">75 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">07</span><span class="t">The Transformer block</span><span class="b">A complete Transformer block (coming soon)</span><span class="m">60 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">08</span><span class="t">Assemble and train your GPT</span><span class="b">A trained 0.8M-parameter GPT that writes Shakespeare-ish text (coming soon)</span><span class="m">75 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">09</span><span class="t">Make it talk</span><span class="b">Your own sampling controls (coming soon)</span><span class="m">40 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">10</span><span class="t">Ship it on Vercel</span><span class="b">Your GPT live on the web (coming soon)</span><span class="m">90 min</span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="n">11</span><span class="t">From mini-GPT to ChatGPT</span><span class="b">A map from your model to the frontier (coming soon)</span><span class="m">40 min</span><span></span></a></li></ol>
+</section>
+
+<section class="section">
+  <h2>How every module works</h2>
+  <ul class="loop">
+    <li><h3>Read</h3><p>Plain-language explanations. The maths stays small and every symbol is explained the first time it appears.</p></li>
+    <li><h3>Play</h3><p>Interactive demos, most of them running the real trained model right in your browser.</p></li>
+    <li><h3>Build</h3><p>A Colab lab with fill-in-the-blank code and checks that tell you the moment it's right.</p></li>
+    <li><h3>Check</h3><p>A short quiz, then mark the module done. Your progress stays in this browser.</p></li>
+  </ul>
+</section>
+
+<section class="section">
+  <div class="endgame">
+    <div>
+      <h2>Where you'll end up</h2>
+      <p>The model writing on the right of this page is exactly what you'll build: about 825,000 numbers, learned from one megabyte of Shakespeare. It's tiny next to ChatGPT, but the machinery is the same. Tokens, embeddings, attention, residual connections, cross-entropy, backpropagation and sampling are all here, and you'll write each one yourself.</p>
+      <p><b>You need:</b> comfort with any programming language (Python is taught as we go), school algebra, and a Google account for Colab's free GPU.</p>
+    </div>
+    <div>
+      <ul>
+        <li>A GPT you wrote line by line, trained on a free GPU, generating text.</li>
+        <li>Its forward pass rewritten by you in JavaScript, live on your own Vercel URL.</li>
+        <li>A tiny autograd engine, so backpropagation is never magic again.</li>
+        <li>The words to explain attention, embeddings, loss and sampling in an interview.</li>
+        <li>A clear map from this model to frontier LLMs, and what to learn next.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <p>The model and lessons follow the approach of Andrej Karpathy's <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a> and his "Let's build GPT" lecture. Training text: Tiny Shakespeare.</p>
+  <p>Progress is saved in this browser only.</p>
+</footer>
+</main>
+<script src="assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="assets/widgets.js"></script>
+</body>
+</html>

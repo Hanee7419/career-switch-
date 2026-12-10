@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0. Start here: Build your own GPT</title>
+<meta name="description" content="What an LLM really is, the plan, and your setup">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html" aria-current="page"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">04</span><span>How models learn <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">05</span><span>Your first neural language model <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">06</span><span>Attention <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">07</span><span>The Transformer block <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">08</span><span>Assemble and train your GPT <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 0 of 11</span><span>About 25 minutes</span></div><h1>Start here</h1><p class="lead">Before any code: what a language model actually does, the pieces you&rsquo;re about to build, and the free GPU you&rsquo;ll train on.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Say in one sentence what an LLM does, and why that one trick is enough to write text</li>
+<li>Name the five pieces you&rsquo;ll build: tokenizer, model, training loop, sampler, web app</li>
+<li>Open a Colab notebook and switch on a GPU</li>
+<li>Read Python comfortably, using a cheat sheet mapped from Java</li>
+</ul></div>
+<h2 id="the-one-idea-behind-every-llm">The one idea behind every LLM</h2>
+<p>Here is the whole secret, and the rest of the course is about making it work:</p>
+<div class="callout key"><span class="callout-title">A language model is a function</span><p>You give it some text. It gives back a <strong>probability for every possible next token</strong> (a token is a character or a piece of a word). That&rsquo;s all it does.</p></div>
+<p>To write a paragraph, you call that function in a loop: predict the next token, pick one, glue it onto the text, and predict again. ChatGPT, Claude, Gemini and Llama all generate text this way, one token at a time.</p>
+<p>Try it with the model you&rsquo;ll build. It works on single characters and has learned from Shakespeare&rsquo;s plays. Type the start of a word and look at its guesses:</p>
+<div class="widget" data-widget="sampler" data-opts='{&quot;simple&quot;: true, &quot;prompt&quot;: &quot;ROMEO:\nWhat lig&quot;, &quot;title&quot;: &quot;Ask the finished model what comes next&quot;, &quot;sub&quot;: &quot;Each bar is the model&#x27;s probability for one next character. Press “Sample one character” to let it pick, then watch the bars change.&quot;}'><p class="loading">Loading the interactive demo…</p></div>
+<p>After <code>What lig</code> it is almost certain the next letter is <code>h</code>. Nobody wrote that rule down. The model learned it by reading, and it learned thousands of rules like it: names in capitals are followed by a colon and a new line, <code>q</code> is followed by <code>u</code>, a line of verse rarely ends in the middle of a word.</p>
+<aside class="note side analogy"><span class="note-title">For backend developers</span><p>Think of the model as a pure function <code>predict(String context) → Map&lt;Token, Double&gt;</code> where the doubles add up to 1. Generation is a plain <code>while</code> loop around it. Everything clever is inside <code>predict</code>.</p></aside>
+<h2 id="why-predicting-the-next-character-is-enough">Why predicting the next character is enough</h2>
+<p>It sounds too simple. But think about what it takes to predict the next character <em>well</em>: you need spelling, grammar, the shape of a play script, which character is speaking, and the style of the writing. The pressure to predict better forces the model to learn all of it.</p>
+<p>And the training data labels itself. Any piece of text is its own answer key: for every position, the &ldquo;right answer&rdquo; is simply the character that actually came next. Nobody has to tag anything. This is called <strong>self-supervised learning</strong>, and it is why LLMs can learn from enormous amounts of text.</p>
+<aside class="note side"><span class="note-title">Same idea, bigger</span><p>ChatGPT does exactly this with word-piece tokens, a model about a million times bigger, and far more text. Then it gets extra training to follow instructions. Module 11 walks through each of those differences.</p></aside>
+<h2 id="what-youll-build">What you&rsquo;ll build</h2>
+<p>Here&rsquo;s the path a piece of text takes through your finished system. Every box is a module of this course.</p>
+<div class="callout">
+<p style="margin:0 0 .4rem"><b>1. Tokenizer</b> turns text into numbers (module 2)</p>
+<div class="tokens"><span class="tok"><b>R</b><i>30</i></span><span class="tok"><b>O</b><i>27</i></span><span class="tok"><b>M</b><i>25</i></span><span class="tok"><b>E</b><i>17</i></span><span class="tok"><b>O</b><i>27</i></span><span class="tok"><b>:</b><i>10</i></span><span class="tok"><b>↵</b><i>0</i></span></div>
+<p style="margin:.6rem 0 .4rem"><b>2. Model</b> turns those numbers into 65 probabilities, one per possible next character (modules 3 to 8)</p>
+<p style="margin:.6rem 0 .4rem"><b>3. Training loop</b> nudges the model's numbers so its predictions get better (modules 4, 5 and 8)</p>
+<p style="margin:.6rem 0 .4rem"><b>4. Sampler</b> picks the next character from those probabilities, appends it, and repeats (module 9)</p>
+<p style="margin:.6rem 0 0"><b>5. Web app</b> runs the trained model in a browser, deployed on Vercel (module 10)</p>
+</div>
+
+<p>By the end, the model will have about 825,000 learned numbers (called <strong>parameters</strong> or <strong>weights</strong>). GPT-2, the model that made OpenAI famous in 2019, had 124 million in its smallest version. Yours uses the same architecture, just smaller, and you can read every line of it.</p>
+<h2 id="how-the-course-works">How the course works</h2>
+<p>Each module has four parts:</p>
+<ul>
+<li><strong>Read.</strong> Short sections with the maths kept small. Notes in the margin give analogies from backend development and warn you about common traps.</li>
+<li><strong>Play.</strong> Interactive demos. Many of them run the real trained model inside your browser.</li>
+<li><strong>Build.</strong> A lab in Google Colab: a notebook with gaps for you to fill in, plus check cells that tell you immediately whether your code is right. Solutions are hidden in the notebook; open them only after a real attempt.</li>
+<li><strong>Check.</strong> A quiz at the end. Wrong answers explain themselves, so they&rsquo;re worth clicking too.</li>
+</ul>
+<p>The whole course is about 11 hours. A good rhythm is one module per sitting: read on a break, do the lab when you have 45 quiet minutes. Modules 4, 6 and 8 are the big ones; give them a fresh mind.</p>
+<aside class="note side tip"><span class="note-title">Type, don&rsquo;t paste</span><p>You&rsquo;ll learn far more by typing the code than by pasting it. When a check fails, read the error message before opening the solution. Debugging a shape error is half of what ML engineers do all day.</p></aside>
+<h2 id="set-up-colab-10-minutes">Set up Colab (10 minutes)</h2>
+<p>Colab is Google&rsquo;s free notebook service. It runs Python in your browser, comes with PyTorch installed, and lends you a GPU.</p>
+<ol>
+<li>Go to <a href="https://colab.research.google.com">colab.research.google.com</a> and sign in with a Google account.</li>
+<li>From the next module on, each lab has an <strong>Open in Colab</strong> button. It opens the notebook straight from GitHub.</li>
+<li>Immediately use <strong>File → Save a copy in Drive</strong>. Otherwise your changes vanish when you close the tab.</li>
+<li>Run a cell with <strong>Shift + Enter</strong>. Cells share memory, and order matters: if things get weird, use <strong>Runtime → Restart session</strong> and run the cells from the top.</li>
+<li>For module 8 only, switch on the GPU: <strong>Runtime → Change runtime type → T4 GPU</strong>. Everything before that runs fine on the CPU.</li>
+</ol>
+<p>To check everything works, open a new notebook and run:</p>
+<pre><code class="language-python">import torch
+print(torch.__version__)
+print(&quot;GPU available:&quot;, torch.cuda.is_available())
+</code></pre>
+<p>You should see a version number like <code>2.x</code> and either <code>True</code> (GPU on) or <code>False</code> (CPU only, which is fine for now).</p>
+<aside class="note side warn"><span class="note-title">Free tier limits</span><p>Free Colab sessions disconnect after sitting idle for a while and have a maximum length, and GPU access depends on demand. Nothing is lost if you saved a copy in Drive: just reconnect and run the cells again.</p></aside>
+<h2 id="python-for-java-developers">Python for Java developers</h2>
+<p>You&rsquo;ll pick up Python as you go, but this table covers about 90% of what the course uses.</p>
+<table>
+<thead>
+<tr>
+<th>Java</th>
+<th>Python</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int x = 5;</code></td>
+<td><code>x = 5</code></td>
+<td>No type declarations, no semicolons</td>
+</tr>
+<tr>
+<td><code>{ ... }</code> blocks</td>
+<td>indentation</td>
+<td>Indent with 4 spaces; it&rsquo;s part of the syntax</td>
+</tr>
+<tr>
+<td><code>for (int i = 0; i &lt; n; i++)</code></td>
+<td><code>for i in range(n):</code></td>
+<td><code>range(n)</code> counts 0 to n−1</td>
+</tr>
+<tr>
+<td><code>for (String s : list)</code></td>
+<td><code>for s in my_list:</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>new ArrayList&lt;&gt;()</code>, <code>add(x)</code></td>
+<td><code>xs = []</code>, <code>xs.append(x)</code></td>
+<td><code>len(xs)</code> for the size</td>
+</tr>
+<tr>
+<td><code>new HashMap&lt;&gt;()</code>, <code>put(k, v)</code></td>
+<td><code>d = {}</code>, <code>d[k] = v</code></td>
+<td><code>d.get(k, default)</code></td>
+</tr>
+<tr>
+<td><code>list.stream().map(x -&gt; x * 2)</code></td>
+<td><code>[x * 2 for x in xs]</code></td>
+<td>A &ldquo;list comprehension&rdquo;</td>
+</tr>
+<tr>
+<td><code>x -&gt; x * 2</code></td>
+<td><code>lambda x: x * 2</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>null</code>, <code>true</code>, <code>&amp;&amp;</code>, <code>!</code></td>
+<td><code>None</code>, <code>True</code>, <code>and</code>, <code>not</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>this.size</code></td>
+<td><code>self.size</code></td>
+<td><code>self</code> is passed explicitly to methods</td>
+</tr>
+<tr>
+<td><code>class Head extends Module</code></td>
+<td><code>class Head(nn.Module):</code></td>
+<td>Constructor is <code>def __init__(self, ...)</code></td>
+</tr>
+<tr>
+<td><code>super(...)</code></td>
+<td><code>super().__init__()</code></td>
+<td>Always call it first in PyTorch modules</td>
+</tr>
+<tr>
+<td><code>String.join("", parts)</code></td>
+<td><code>"".join(parts)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>String.format("%.3f", x)</code></td>
+<td><code>f"{x:.3f}"</code></td>
+<td>An &ldquo;f-string&rdquo;</td>
+</tr>
+<tr>
+<td><code>record Config(int nLayer)</code></td>
+<td><code>@dataclass class Config: n_layer: int = 4</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>@Override</code> annotation</td>
+<td><code>@torch.no_grad()</code> decorator</td>
+<td>Decorators wrap the function below them</td>
+</tr>
+</tbody>
+</table>
+<p>Three Python features show up constantly:</p>
+<pre><code class="language-python">xs = [10, 20, 30, 40, 50]
+print(xs[1:3], xs[-1], xs[:2])   # slicing: [20, 30] 50 [10, 20]
+
+a, b = 3, 4                      # unpacking several values at once
+B, T = 32, 8                     # you'll often see: B, T, C = x.shape
+
+def area(w, h=1):                # default arguments
+    return w * h
+print(area(5), area(5, h=2))     # 5 10
+</code></pre>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Warm up: count characters</h3></div><div class="exercise-body"><p>Write a function <code>char_counts(s)</code> that returns a dictionary mapping each character of <code>s</code> to how many times it appears. For example <code>char_counts("hello")</code> should give <code>{'h': 1, 'e': 1, 'l': 2, 'o': 1}</code>. You&rsquo;ll use exactly this idea in module 3.</p></div><details><summary>Show a hint</summary><div><p>Start with an empty dict. For each character, <code>d[ch] = d.get(ch, 0) + 1</code>.</p></div></details><details><summary>Show the solution</summary><div><pre><code class="language-python">def char_counts(s):
+    d = {}
+    for ch in s:
+        d[ch] = d.get(ch, 0) + 1
+    return d
+
+print(char_counts(&quot;hello&quot;))  # {'h': 1, 'e': 1, 'l': 2, 'o': 1}
+</code></pre>
+<p>Python also ships a ready-made version: <code>from collections import Counter; Counter("hello")</code>.</p></div></details></div>
+<h2 id="how-much-maths-you-need">How much maths you need</h2>
+<p>Less than you might fear. You&rsquo;ll use multiplication and sums, exponentials and logarithms (\(e^x\) and \(\ln x\)), derivatives (module 4 rebuilds them from scratch) and matrix multiplication (module 1 rebuilds it). If you did engineering maths, all of this is familiar; if it&rsquo;s rusty, each lesson explains every symbol the first time it appears.</p>
+<section class="quiz" data-quiz="m00-start"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>What does a language model produce each time you call it?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">The whole reply, written in one go</button></li><li><button type="button" data-correct="1">A probability for every token that could come next</button></li><li><button type="button" data-correct="0">The single most likely next word, nothing else</button></li><li><button type="button" data-correct="0">A grammar tree of the sentence</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>It returns a full probability distribution over its vocabulary. Picking one token from that distribution is a separate step (sampling), which you&rsquo;ll build in module 9.</p></div></div><div class="q"><div class="q-text"><p>How does the model write a whole paragraph?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It plans the paragraph first, then fills in the words</button></li><li><button type="button" data-correct="1">It predicts one token, appends it to the text, and repeats</button></li><li><button type="button" data-correct="0">It looks the paragraph up in its training data</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Generation is a loop: predict, pick, append, repeat. Every token is conditioned on everything before it, including tokens the model itself just wrote.</p></div></div><div class="q"><div class="q-text"><p>Where do the &ldquo;right answers&rdquo; for training come from?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">People label millions of sentences by hand</button></li><li><button type="button" data-correct="0">A bigger model produces them</button></li><li><button type="button" data-correct="1">The text itself: at every position, the correct answer is the token that actually came next</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>That&rsquo;s why it&rsquo;s called self-supervised learning. One megabyte of Shakespeare already contains about a million training examples.</p></div></div><div class="q"><div class="q-text"><p>When do you need Colab&rsquo;s GPU in this course?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">From the very first lab</button></li><li><button type="button" data-correct="1">For training the full model in module 8; earlier labs run fine on the CPU</button></li><li><button type="button" data-correct="0">Never, everything runs in the browser</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The early labs are small. The full GPT in module 8 trains far faster on a GPU: minutes instead of the better part of an hour.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>A language model maps text to a probability for each possible next token. Writing is a loop: predict, pick, append.</li>
+<li>Next-token prediction forces a model to learn spelling, grammar and style, and any text supplies its own answers.</li>
+<li>You&rsquo;ll build five pieces: tokenizer, model, training loop, sampler and a web app on Vercel.</li>
+<li>Labs run in Google Colab. Save a copy to Drive, run cells with Shift + Enter, and turn on the GPU for module 8.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m00-start">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="next" href="m01-tensors.html"><small>Next</small>1. Tensors</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="../assets/widgets.js"></script>
+</body>
+</html>

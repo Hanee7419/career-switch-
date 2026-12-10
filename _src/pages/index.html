@@ -1,0 +1,60 @@
+<!--{"title": "Build your own GPT: a hands-on course", "desc": "A hands-on course for developers: understand every line of a small GPT, train it on Shakespeare, and deploy it on Vercel.", "body_class": "home", "scripts": "<script type=\"module\" src=\"assets/widgets.js\"></script>"}-->
+<section class="hero">
+  <div>
+    <h1>Build your own GPT</h1>
+    <p class="lead">A hands-on course for developers who have never trained a model. You'll understand every line of a small language model, train it on Shakespeare, and put it on the web.</p>
+    <div class="cta">
+      <a class="btn" id="start-btn" href="lessons/m00-start.html">Start module 0</a>
+      <a class="btn ghost" href="playground.html">Open the playground</a>
+    </div>
+    <p class="resume" id="resume"></p>
+  </div>
+  <div class="live" data-widget="live">
+    <div class="live-top"><p class="live-status">Loading the model…</p><button class="btn small ghost live-toggle" type="button">Pause</button></div>
+    <div class="live-text" aria-live="off" aria-label="Text the model is writing"></div>
+    <div class="live-next">
+      <p>The 5 characters it was choosing between just now. Yellow marks the one it picked.</p>
+      <div class="live-next-bars"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="path">
+  <h2>The path</h2>
+  <p class="lead">Twelve modules, about {{TOTAL_HOURS}} hours in total. Each one adds a working piece; by module 10 the finished model is live on your own Vercel site.</p>
+  <ol class="path">{{PATH}}</ol>
+</section>
+
+<section class="section">
+  <h2>How every module works</h2>
+  <ul class="loop">
+    <li><h3>Read</h3><p>Plain-language explanations. The maths stays small and every symbol is explained the first time it appears.</p></li>
+    <li><h3>Play</h3><p>Interactive demos, most of them running the real trained model right in your browser.</p></li>
+    <li><h3>Build</h3><p>A Colab lab with fill-in-the-blank code and checks that tell you the moment it's right.</p></li>
+    <li><h3>Check</h3><p>A short quiz, then mark the module done. Your progress stays in this browser.</p></li>
+  </ul>
+</section>
+
+<section class="section">
+  <div class="endgame">
+    <div>
+      <h2>Where you'll end up</h2>
+      <p>The model writing on the right of this page is exactly what you'll build: about 825,000 numbers, learned from one megabyte of Shakespeare. It's tiny next to ChatGPT, but the machinery is the same. Tokens, embeddings, attention, residual connections, cross-entropy, backpropagation and sampling are all here, and you'll write each one yourself.</p>
+      <p><b>You need:</b> comfort with any programming language (Python is taught as we go), school algebra, and a Google account for Colab's free GPU.</p>
+    </div>
+    <div>
+      <ul>
+        <li>A GPT you wrote line by line, trained on a free GPU, generating text.</li>
+        <li>Its forward pass rewritten by you in JavaScript, live on your own Vercel URL.</li>
+        <li>A tiny autograd engine, so backpropagation is never magic again.</li>
+        <li>The words to explain attention, embeddings, loss and sampling in an interview.</li>
+        <li>A clear map from this model to frontier LLMs, and what to learn next.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <p>The model and lessons follow the approach of Andrej Karpathy's <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a> and his "Let's build GPT" lecture. Training text: Tiny Shakespeare.</p>
+  <p>Progress is saved in this browser only.</p>
+</footer>

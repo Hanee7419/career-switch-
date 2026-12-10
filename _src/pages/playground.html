@@ -1,0 +1,44 @@
+<!--{"title": "Playground: Build your own GPT", "desc": "Run the course's mini-GPT in your browser and see what it attends to.", "scripts": "<script type=\"module\" src=\"assets/widgets.js\"></script>"}-->
+<div class="pg" data-widget="playground">
+  <h1>Playground</h1>
+  <p class="lead" style="max-width:44rem">The finished course model, running entirely in your browser. Write a prompt and generate, then click any character to see what the model was choosing between and which earlier characters it was looking at.</p>
+  <div class="pg-grid">
+    <div>
+      <div class="panel">
+        <label for="pg-prompt">Prompt</label>
+        <textarea id="pg-prompt" rows="3">ROMEO:
+</textarea>
+        <div class="row" id="pg-ctls"></div>
+        <div class="row">
+          <button class="btn" id="pg-go" type="button">Generate</button>
+          <button class="btn ghost" id="pg-stop" type="button" disabled>Stop</button>
+          <label style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="pg-seed"> Same result every time, seed</label>
+          <input type="number" id="pg-seedval" value="42" aria-label="Seed" style="width:6rem">
+        </div>
+        <p id="pg-status" aria-live="polite" style="margin:.3rem 0 0"></p>
+      </div>
+      <div class="gen-text" id="pg-out" aria-live="off" aria-label="Generated text"></div>
+    </div>
+    <aside>
+      <div class="panel">
+        <h2>Why this character?</h2>
+        <p id="pg-why">Generate some text, then click a character.</p>
+        <div id="pg-probs"></div>
+        <div class="row" id="pg-attn-ctls"></div>
+        <div class="attn-legend">less <i></i> more attention</div>
+      </div>
+      <div class="panel">
+        <h2>About this model</h2>
+        <dl id="pg-card"></dl>
+        <p style="margin-top:.7rem">Trained with the Lab 8 code for {{TRAIN_STEPS}} steps on two CPU cores (about {{TRAIN_MIN}} minutes). Validation loss {{VAL_LOSS}}. It has only ever seen one megabyte of Shakespeare, so it writes Shakespeare-shaped text, invents words, and knows nothing else.</p>
+      </div>
+      <div class="panel">
+        <h2>Run your own model</h2>
+        <p>After Lab 8 you'll have <code>model.json</code> and <code>weights.bin</code>. Load them here to try your model before you deploy it.</p>
+        <p><label>model.json <input type="file" id="pg-json" accept=".json,application/json"></label></p>
+        <p><label>weights.bin <input type="file" id="pg-bin" accept=".bin"></label></p>
+        <div class="row"><button class="btn small" id="pg-load" type="button">Load my model</button><button class="btn small ghost" id="pg-reset" type="button">Back to the course model</button></div>
+      </div>
+    </aside>
+  </div>
+</div>

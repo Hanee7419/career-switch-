@@ -1,0 +1,149 @@
+{
+ "config": {
+  "vocab_size": 65,
+  "block_size": 128,
+  "n_layer": 4,
+  "n_head": 4,
+  "n_embd": 128,
+  "dropout": 0.0
+ },
+ "hyper": {
+  "batch_size": 32,
+  "block_size": 128,
+  "max_iters": 6000,
+  "learning_rate": 0.001,
+  "eval_interval": 250
+ },
+ "evals": [
+  {
+   "step": 0,
+   "train": 4.178,
+   "val": 4.1738,
+   "elapsed_s": 7.0
+  },
+  {
+   "step": 250,
+   "train": 2.2926,
+   "val": 2.3112,
+   "elapsed_s": 92.0
+  },
+  {
+   "step": 500,
+   "train": 1.975,
+   "val": 2.0525,
+   "elapsed_s": 189.0
+  },
+  {
+   "step": 750,
+   "train": 1.742,
+   "val": 1.8815,
+   "elapsed_s": 267.4
+  },
+  {
+   "step": 1000,
+   "train": 1.6008,
+   "val": 1.7584,
+   "elapsed_s": 343.6
+  },
+  {
+   "step": 1250,
+   "train": 1.5228,
+   "val": 1.6936,
+   "elapsed_s": 430.2
+  },
+  {
+   "step": 1500,
+   "train": 1.4755,
+   "val": 1.6582,
+   "elapsed_s": 521.1
+  },
+  {
+   "step": 1750,
+   "train": 1.4345,
+   "val": 1.6344,
+   "elapsed_s": 611.6
+  },
+  {
+   "step": 2000,
+   "train": 1.3937,
+   "val": 1.5941,
+   "elapsed_s": 693.3
+  },
+  {
+   "step": 2250,
+   "train": 1.3751,
+   "val": 1.5904,
+   "elapsed_s": 765.0
+  },
+  {
+   "step": 2500,
+   "train": 1.3507,
+   "val": 1.5678,
+   "elapsed_s": 836.1
+  },
+  {
+   "step": 2750,
+   "train": 1.3317,
+   "val": 1.5676,
+   "elapsed_s": 914.4
+  },
+  {
+   "step": 3000,
+   "train": 1.305,
+   "val": 1.5572,
+   "elapsed_s": 993.4
+  },
+  {
+   "step": 3250,
+   "train": 1.304,
+   "val": 1.5454,
+   "elapsed_s": 1075.4
+  },
+  {
+   "step": 3500,
+   "train": 1.2876,
+   "val": 1.5546,
+   "elapsed_s": 1153.7
+  },
+  {
+   "step": 3750,
+   "train": 1.279,
+   "val": 1.5485,
+   "elapsed_s": 1225.8
+  }
+ ],
+ "samples": [
+  {
+   "step": 0,
+   "text": "\nv:iDYqLMfJ\nvdfCaN:$wP &IAU:YGdn.,pSzoWDnqCOnmc.p HVyke&zaXMENgd\nlvmhgUX!qP3SRWI$k-\ntC;oDG;$xgnl3AB?i\nuwF!SWTiQ'u\nceWAiA3 \nKmUIQjm:U&vaD'&$RLUzJhDctRvMM?bNygk-rfng n?Wrz\nSFPvn&WfSGfc,ugbQLW.U&hOVz:,nbqcQWeEGcUdHPRT;FHuTXFOoHN;\nNZWSg;mWlK,uFL\n.N\nVMD MnT Yfk.Mm\naag:,FI\nsJ-qvCOjXDQqxcmay3ISGTTOYdeY-s bJ"
+  },
+  {
+   "step": 100,
+   "text": "\nL:\nDYOL feavef,\nN:\nG direr:\nA ne, onoutnd bom fe t y erearareed lamstr cqure crake thallG; tgnl heeitut ingout'u\nLereie t\nKoundem:\nI al nde lzlercthin wboughar ng n?\n\nWhenavngif Gfe, thothenir his, bd sWen chared hinoureaound\nNI'ng;\nWer ut cearen: mnd bes tm aal wends\nThesitobutucmay I t wouteals bJ"
+  },
+  {
+   "step": 250,
+   "text": "\nLARDYOLI savef,\nNout dir char no, onou nd bed fe thoke tar heed lamst\nXoqurd chak atind Goungnl hen,\nTot toour'u\nIer ie t\nHoundem:\nI at nof lalenct, arebl and fow nod prenavn if the,\nTheth nir his, bucchen codit yo hur Edoun;\nThang;\nWen uthar erit my diff thouag wends\nThesit bute may I thourdencs br"
+  },
+  {
+   "step": 500,
+   "text": "\nListlous shadford:\nGod I chard'd, Sto and bemane thoue tare.\n\nKING MAUXERI:\nSorray thall thegnd heer's that indu\ncensie the minem: no hinge nole colie mborgn.\n\nDUUOUS:\n\nSuPAnOWASGUOETEN:\nWhill you, but Wen coure, hing uckoun;\nNoung,\nWeleard\nTaren: my doff thoual wends\nThesirt souck, by thouster-s br"
+  },
+  {
+   "step": 1000,
+   "text": "\n\nKIDY Lord, days not direct Gure, on a noblemant they\nBear here like of qurenchard that Gaungn?\nAs it, that is'u\ncervice fament.\n\nFrom Rome now my like?\n\nI harge must breaten the faust\nThy nights:'s dassencesding him.\n\nFORD:\nAy, not Wellubuck you: my do from and weres\nThese that confry, both an-s br"
+  },
+  {
+   "step": 1500,
+   "text": "\n\nKING LEW:\nThat you more he sin.\n\nSeconnd Lord:\nHow ye noble go lame to quiet,\nYou tinle thegry here. This outcu\nIntest the proced to hingel fleed:\nBut boy here? Wife present thee times then,\nOf a, but went you, yet usuchoan;\nNow, like wult a rent one this moung wents\nThe combs; constable out als br"
+  },
+  {
+   "step": 2000,
+   "text": "\n\nKING LEWIS XI:\nNo, more come no, on Wanting count your are.\n\nKING RICHARD II:\nYou that's prend your\nTwo becomen\nIn sight\nTo commont, hing that not, a moon harf?\nWhat I, was nighty butted;\nUnhapparate some cousin him.\n\nFirst;\nMore like we do. If thou do know and were could.\nHe our ancist women,-some"
+  },
+  {
+   "step": 3000,
+   "text": "\n\nKING LEWIS XI:\nNot morrow: sir.\n\nSICINGIUS:\nAn to your are.\n\nKING RICHARD III:\nWhat's heavegn?\n\nBRUTUS:\nSo is't\nI come to me:\nHe's in the crulinative of you.\n\nPRINCE MISTANENT:\nGoo, though it so: now so?\n\nGLOUCESTER:\nWell, he but not heaven. If thou dost thought,\nIs convert by; consume, when all br"
+  }
+ ]
+}
