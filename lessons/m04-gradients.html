@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. How models learn: Build your own GPT</title>
+<meta name="description" content="Derivatives, the chain rule, and backpropagation from scratch">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html" aria-current="page"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 4 of 11</span><span>About 75 minutes</span><span>Lab included</span></div><h1>How models learn</h1><p class="lead">Counting gave us one table. To learn hundreds of thousands of numbers, a model needs to ask each one: if I nudge you, does the loss go up or down, and by how much? That&rsquo;s a derivative, and backpropagation gets all of them at once. You&rsquo;ll build it from scratch.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Explain a derivative as &ldquo;how much the output moves when you nudge an input&rdquo;</li>
+<li>Use the chain rule to pass derivatives through a chain of operations</li>
+<li>Run backpropagation by hand on a small graph, then in code</li>
+<li>Build a tiny autograd engine and use it to train a model with gradient descent</li>
+<li>Check your engine against PyTorch&rsquo;s autograd</li>
+</ul></div>
+<h2 id="the-problem-a-few-hundred-thousand-knobs">The problem: a few hundred thousand knobs</h2>
+<p>Your finished GPT has about 825,000 parameters, and its loss depends on every one of them. Training means finding values that make the loss small. There&rsquo;s no formula for the best values, so we improve them gradually: for each parameter, work out which direction lowers the loss, and move it a little that way. Then repeat, thousands of times.</p>
+<p>So everything comes down to one question, asked about every parameter: <strong>if I nudge this number up slightly, what happens to the loss?</strong> The answer is the <strong>derivative</strong> of the loss with respect to that parameter. All of them together are called the <strong>gradient</strong>.</p>
+<h2 id="derivatives-nudge-and-watch">Derivatives: nudge and watch</h2>
+<p>Take a simple function and nudge its input:</p>
+<pre><code class="language-python">def f(x):
+    return 3 * x**2 - 4 * x + 5
+
+h = 0.001
+x = 3.0
+print(f(x), (f(x + h) - f(x)) / h)
+</code></pre>
+<div class="code-out"><pre><code>20.0 14.00300000000243
+</code></pre></div>
+<p>At \(x = 3\), nudging \(x\) up by a tiny \(h\) moves \(f\) up by about \(14h\). That ratio is the derivative. Calculus gives the exact answer, \(f'(x) = 6x - 4 = 14\); the small error comes from \(h\) not being infinitely small.</p>
+<p>Two things matter about a derivative:</p>
+<ul>
+<li><strong>The sign</strong> tells you the direction. Positive: increasing \(x\) increases \(f\). To make \(f\) smaller, move \(x\) the other way.</li>
+<li><strong>The size</strong> tells you how sensitive \(f\) is. Big means a small nudge has a big effect.</li>
+</ul>
+<aside class="note side math"><span class="note-title">Notation</span><p>\(\frac{\partial L}{\partial a}\) (&ldquo;partial L by partial a&rdquo;) means: the derivative of L with respect to a, holding every other input fixed. In code we&rsquo;ll just call it <code>a.grad</code>.</p></aside>
+<h3 id="several-inputs">Several inputs</h3>
+<p>With several inputs, ask the question about each one separately, holding the others still. For \(d = a \cdot b + c\) with \(a = 2\), \(b = -3\), \(c = 10\):</p>
+<ul>
+<li>Nudge \(a\): \(d\) moves by \(b\) per unit, so \(\frac{\partial d}{\partial a} = b = -3\).</li>
+<li>Nudge \(b\): \(\frac{\partial d}{\partial b} = a = 2\).</li>
+<li>Nudge \(c\): \(d\) moves one for one, so \(\frac{\partial d}{\partial c} = 1\).</li>
+</ul>
+<p>You can check the first numerically: <code>((2.001 * -3 + 10) - (2 * -3 + 10)) / 0.001</code> gives \(-3\).</p>
+<h2 id="the-chain-rule">The chain rule</h2>
+<p>Now chain two steps: \(L\) depends on \(d\), and \(d\) depends on \(a\). How does \(L\) respond to \(a\)? Multiply the two sensitivities:</p>
+$$
+\frac{\partial L}{\partial a} = \frac{\partial L}{\partial d} \cdot \frac{\partial d}{\partial a}
+$$
+<p>If nudging \(d\) moves \(L\) twice as much, and nudging \(a\) moves \(d\) three times as much, then nudging \(a\) moves \(L\) six times as much. Rates multiply along a chain.</p>
+<aside class="note side analogy"><span class="note-title">For EE graduates</span><p>It&rsquo;s the gain of cascaded amplifier stages: the overall gain is the product of the stage gains. Backpropagation computes the &ldquo;gain&rdquo; from every parameter to the loss, through every stage of the network.</p></aside>
+<h2 id="backpropagation-by-hand">Backpropagation, by hand</h2>
+<p>Any calculation can be drawn as a <strong>computation graph</strong>: inputs at the left, operations in the middle, the final result at the right. Here&rsquo;s a small one: \(L = (a \cdot b + c) \cdot f\), built in three steps:</p>
+$$
+e = a \cdot b, \qquad d = e + c, \qquad L = d \cdot f
+$$
+<p>Going left to right, the <strong>forward pass</strong> computes values. Going right to left, the <strong>backward pass</strong> computes each node&rsquo;s gradient \(\frac{\partial L}{\partial \text{node}}\). You only need two local rules:</p>
+<ul>
+<li><strong>Addition passes the gradient through unchanged.</strong> If \(d = e + c\), then nudging \(e\) or \(c\) moves \(d\) one for one, so both inputs receive exactly \(d\)&rsquo;s gradient.</li>
+<li><strong>Multiplication swaps.</strong> If \(L = d \cdot f\), then \(d\)&rsquo;s gradient is \(f \times\) (gradient of \(L\)), and \(f\)&rsquo;s gradient is \(d \times\) (gradient of \(L\)). Each input gets the <em>other</em> input&rsquo;s value.</li>
+</ul>
+<p>Start from \(\frac{\partial L}{\partial L} = 1\) and walk backwards. Try it in the widget first, then read the worked version below it.</p>
+<div class="widget" data-widget="graph"><p class="loading">Loading the interactive demo…</p></div>
+<p>With \(a = 2\), \(b = -3\), \(c = 10\), \(f = -2\), the forward pass gives \(e = -6\), \(d = 4\), \(L = -8\). Backwards:</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Rule</th>
+<th>Gradient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(L\)</td>
+<td>start</td>
+<td>1</td>
+</tr>
+<tr>
+<td>\(f\)</td>
+<td>multiply swaps: \(d \times 1\)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>\(d\)</td>
+<td>multiply swaps: \(f \times 1\)</td>
+<td>−2</td>
+</tr>
+<tr>
+<td>\(c\)</td>
+<td>addition passes \(d\)&rsquo;s gradient</td>
+<td>−2</td>
+</tr>
+<tr>
+<td>\(e\)</td>
+<td>addition passes \(d\)&rsquo;s gradient</td>
+<td>−2</td>
+</tr>
+<tr>
+<td>\(a\)</td>
+<td>multiply swaps: \(b \times\) (gradient of \(e\)) \(= -3 \times -2\)</td>
+<td>6</td>
+</tr>
+<tr>
+<td>\(b\)</td>
+<td>multiply swaps: \(a \times\) (gradient of \(e\)) \(= 2 \times -2\)</td>
+<td>−4</td>
+</tr>
+</tbody>
+</table>
+<p>So nudging \(a\) up by 0.01 raises \(L\) by about 0.06, and nudging \(b\) up lowers \(L\). That&rsquo;s <strong>backpropagation</strong>: the chain rule, applied node by node from the output back to the inputs. It costs about the same as the forward pass, no matter how many inputs there are. That&rsquo;s why networks with billions of parameters can be trained at all.</p>
+<h2 id="build-an-autograd-engine">Build an autograd engine</h2>
+<p>Now automate it. Each number becomes a <code>Value</code> object that remembers its data, its gradient, which values it was made from, and how to pass gradient back to them. This is a stripped-down version of Andrej Karpathy&rsquo;s micrograd, and it&rsquo;s the same idea PyTorch implements at industrial scale.</p>
+<pre><code class="language-python">import math
+
+class Value:
+    def __init__(self, data, children=(), op=&quot;&quot;):
+        self.data = data            # the number itself
+        self.grad = 0.0             # dLoss/dThis, filled in by backward()
+        self._backward = lambda: None
+        self._prev = set(children)  # the Values this one was computed from
+        self._op = op
+
+    def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data + other.data, (self, other), &quot;+&quot;)
+        def _backward():            # addition passes the gradient through
+            self.grad += out.grad
+            other.grad += out.grad
+        out._backward = _backward
+        return out
+
+    def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data * other.data, (self, other), &quot;*&quot;)
+        def _backward():            # multiplication swaps
+            self.grad += other.data * out.grad
+            other.grad += self.data * out.grad
+        out._backward = _backward
+        return out
+
+    def tanh(self):
+        t = math.tanh(self.data)
+        out = Value(t, (self,), &quot;tanh&quot;)
+        def _backward():            # d/dx tanh(x) = 1 - tanh(x)^2
+            self.grad += (1 - t**2) * out.grad
+        out._backward = _backward
+        return out
+
+    def backward(self):
+        # order every node so it comes after the nodes it was computed from
+        topo, visited = [], set()
+        def build(v):
+            if v not in visited:
+                visited.add(v)
+                for child in v._prev:
+                    build(child)
+                topo.append(v)
+        build(self)
+        self.grad = 1.0             # dL/dL = 1
+        for v in reversed(topo):    # walk from the output back to the inputs
+            v._backward()
+</code></pre>
+<aside class="note side analogy"><span class="note-title">Closures</span><p>Each <code>_backward</code> is a closure, like a Java lambda that captures <code>self</code>, <code>other</code> and <code>out</code>. Every operation leaves a small callback behind that knows its own local rule. <code>backward()</code> just calls them in the right order.</p></aside>
+<p><code>backward()</code> first sorts the graph so every node comes after everything it depends on (a <strong>topological sort</strong>), then runs the callbacks in reverse. When a node&rsquo;s callback runs, its own gradient is already complete, because everything that uses it came later in the forward pass.</p>
+<aside class="note side analogy"><span class="note-title">Backend analogy</span><p>A topological sort is how Maven or Gradle decide build order: dependencies first. Backward is that order, reversed.</p></aside>
+<p>Run the example from above:</p>
+<pre><code class="language-python">a, b, c, f = Value(2.0), Value(-3.0), Value(10.0), Value(-2.0)
+e = a * b
+d = e + c
+L = d * f
+L.backward()
+print(a.grad, b.grad, c.grad, f.grad)
+</code></pre>
+<div class="code-out"><pre><code>6.0 -4.0 -2.0 4.0
+</code></pre></div>
+<p>The same numbers as the table you filled in by hand.</p>
+<h3 id="why-and-not">Why <code>+=</code> and not <code>=</code></h3>
+<p>Look at the callbacks: they <strong>add</strong> to <code>.grad</code>. When a value is used in two places, its gradient is the sum of what flows back from each use. Take <code>y = x + x</code>: nudging <code>x</code> moves <code>y</code> twice as much, so the gradient must be 2. With <code>=</code>, the second use would overwrite the first, and you&rsquo;d get 1. This exact bug has cost people days.</p>
+<p>It also means gradients pile up across calls, so before each new backward pass you reset them to zero. PyTorch is the same; that&rsquo;s what <code>optimizer.zero_grad()</code> is for in module 5.</p>
+<h2 id="learning-gradient-descent">Learning: gradient descent</h2>
+<p>Now you can train something. Here&rsquo;s a tiny dataset of 20 points generated from a hidden rule, \(y = 2x_1 - 3x_2 + 1\). The model is one neuron with no activation, \(\hat{y} = w_1 x_1 + w_2 x_2 + b\), starting from all zeros. The loss is the <strong>mean squared error</strong>: the average of \((\hat{y} - y)^2\).</p>
+<p>Each training step does four things, and every training loop you&rsquo;ll ever see, including module 8&rsquo;s, has the same four:</p>
+<ol>
+<li><strong>Forward</strong>: compute predictions and the loss.</li>
+<li><strong>Zero the gradients</strong> left over from the last step.</li>
+<li><strong>Backward</strong>: compute the gradient of the loss with respect to every parameter.</li>
+<li><strong>Update</strong>: move each parameter a small step <em>against</em> its gradient: <code>p.data -= lr * p.grad</code>.</li>
+</ol>
+<pre><code class="language-python">params = [w1, w2, b]       # Values starting at 0.0
+lr = 0.1                   # learning rate: how big each step is
+for step in range(101):
+    loss = Value(0.0)
+    for (x1, x2), y in data:
+        pred = w1 * x1 + w2 * x2 + b
+        loss = loss + (pred - y) ** 2
+    loss = loss * (1 / len(data))
+    for p in params:
+        p.grad = 0.0
+    loss.backward()
+    for p in params:
+        p.data -= lr * p.grad
+    if step % 20 == 0:
+        print(f&quot;step {step:3d}  loss {loss.data:.4f}  w1 {w1.data:+.3f}  w2 {w2.data:+.3f}  b {b.data:+.3f}&quot;)
+</code></pre>
+<div class="code-out"><pre><code>step   0  loss 6.4566  w1 +0.134  w2 -0.221  b +0.360
+step  20  loss 0.3522  w1 +1.307  w2 -2.099  b +1.315
+step  40  loss 0.0535  w1 +1.718  w2 -2.659  b +1.128
+step  60  loss 0.0082  w1 +1.888  w2 -2.869  b +1.050
+step  80  loss 0.0012  w1 +1.956  w2 -2.949  b +1.019
+step 100  loss 0.0002  w1 +1.983  w2 -2.980  b +1.008
+</code></pre></div>
+<p>Nobody told the model the rule. It found \(w_1 \approx 2\), \(w_2 \approx -3\), \(b \approx 1\) by following gradients downhill. (This uses <code>**</code> and <code>-</code>, which the lab adds to the <code>Value</code> class.)</p>
+<div class="callout key"><span class="callout-title">Why minus?</span><p>The gradient points in the direction that <strong>increases</strong> the loss fastest. We want the loss to go down, so we step the opposite way: subtract.</p></div>
+<h3 id="the-learning-rate">The learning rate</h3>
+<p><code>lr</code> sets the step size. Too small and training crawls. Too large and each step overshoots the bottom of the valley, possibly by more each time, until the numbers blow up. Find both failure modes here:</p>
+<div class="widget" data-widget="descent"><p class="loading">Loading the interactive demo…</p></div>
+<p>For the loss \((w - 3)^2\), any learning rate above 1.0 diverges. Real networks have no such neat threshold, so learning rates are found by experiment. Module 8 uses \(10^{-3}\).</p>
+<h2 id="the-same-thing-in-pytorch">The same thing in PyTorch</h2>
+<p>PyTorch&rsquo;s autograd is your <code>Value</code> class, generalised to whole tensors and a few thousand operation types, running on GPUs:</p>
+<pre><code class="language-python">import torch
+a = torch.tensor(2.0, requires_grad=True)   # &quot;track gradients for this one&quot;
+b = torch.tensor(-3.0, requires_grad=True)
+c = torch.tensor(10.0, requires_grad=True)
+f = torch.tensor(-2.0, requires_grad=True)
+L = (a * b + c) * f
+L.backward()
+print(a.grad, b.grad, c.grad, f.grad)
+</code></pre>
+<div class="code-out"><pre><code>tensor(6.) tensor(-4.) tensor(-2.) tensor(4.)
+</code></pre></div>
+<p>Identical. From module 5 on you&rsquo;ll let PyTorch do this, but you&rsquo;ll know exactly what <code>loss.backward()</code> is doing: building a graph during the forward pass, then walking it backwards with local rules, adding up gradients.</p>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Backprop by hand: a value used twice</h3></div><div class="exercise-body"><p>For \(L = x \cdot y + x\) with \(x = 3\) and \(y = 4\), find \(\frac{\partial L}{\partial x}\) and \(\frac{\partial L}{\partial y}\) by walking the graph backwards. Then check with the <code>Value</code> class.</p></div><details><summary>Show a hint</summary><div><p>Let \(p = x \cdot y\), so \(L = p + x\). The addition passes gradient 1 to both \(p\) and \(x\). Then \(x\) also receives gradient through \(p\). Add them.</p></div></details><details><summary>Show the solution</summary><div><p>\(p = 12\), \(L = 15\). The addition gives \(p\) a gradient of 1 and gives \(x\) a gradient of 1 directly. Through the multiplication, \(x\) gets \(y \times 1 = 4\) and \(y\) gets \(x \times 1 = 3\). So \(\frac{\partial L}{\partial x} = 1 + 4 = 5\) and \(\frac{\partial L}{\partial y} = 3\). Check: <code>x, y = Value(3.0), Value(4.0); L = x * y + x; L.backward()</code> gives <code>x.grad = 5.0</code>, <code>y.grad = 3.0</code>.</p></div></details></div>
+<section class="lab" id="lab"><h3>Lab 4: Backprop from scratch</h3><p>Build the <code>Value</code> class yourself: addition, multiplication, powers and tanh, each with its backward rule, then <code>backward()</code> with a topological sort. Every piece is checked against PyTorch. Then train the neuron above, and as a stretch goal, a two-layer network.</p><p>Opens in Google Colab, free. About 45 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab04-micrograd.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab04-micrograd.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m04-gradients"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>The derivative of the loss with respect to a weight is −0.5. What should gradient descent do to that weight?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Decrease it, because the derivative is negative</button></li><li><button type="button" data-correct="1">Increase it, because increasing it lowers the loss</button></li><li><button type="button" data-correct="0">Leave it alone; only positive derivatives matter</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>A negative derivative means increasing the weight decreases the loss. The update <code>w -= lr * grad</code> subtracts a negative number, which increases <code>w</code>.</p></div></div><div class="q"><div class="q-text"><p>In <code>L = d * f</code>, what is the gradient flowing back to <code>d</code>?</p></div><ul class="q-opts"><li><button type="button" data-correct="0"><code>d</code> times L&rsquo;s gradient</button></li><li><button type="button" data-correct="1"><code>f</code> times L&rsquo;s gradient</button></li><li><button type="button" data-correct="0">L&rsquo;s gradient, unchanged</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Multiplication swaps: each input&rsquo;s local derivative is the other input&rsquo;s value.</p></div></div><div class="q"><div class="q-text"><p>Why does <code>Value.backward</code> add to <code>.grad</code> with <code>+=</code>?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It&rsquo;s faster than assignment</button></li><li><button type="button" data-correct="1">A value used in several places must collect gradient from every use</button></li><li><button type="button" data-correct="0">To keep a running average over training steps</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>By the chain rule, total sensitivity is the sum over all paths. <code>y = x + x</code> must give <code>x.grad == 2</code>.</p></div></div><div class="q"><div class="q-text"><p>Why do we zero the gradients before each backward pass?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">Because backward adds to existing gradients, and last step&rsquo;s would pile up</button></li><li><button type="button" data-correct="0">To save memory</button></li><li><button type="button" data-correct="0">Because PyTorch requires it before the forward pass</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Gradients accumulate by design. Without zeroing, each step would use the sum of all past gradients.</p></div></div><div class="q"><div class="q-text"><p>What happens when the learning rate is far too large?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Training is slow but steady</button></li><li><button type="button" data-correct="1">Each step overshoots the minimum, and the loss can grow until the numbers blow up</button></li><li><button type="button" data-correct="0">The gradient becomes zero</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The step size is learning rate × gradient. Too big, and you jump past the valley floor, possibly further each time.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>A derivative measures how much the output moves when you nudge an input. Its sign gives the direction; its size, the sensitivity.</li>
+<li>The chain rule multiplies sensitivities along a path. Backpropagation applies it node by node from the loss backwards.</li>
+<li>Local rules: addition passes gradients through; multiplication swaps in the other input&rsquo;s value. Gradients from several uses add up.</li>
+<li>Gradient descent repeats forward, zero gradients, backward, update. The update steps against the gradient, scaled by the learning rate.</li>
+<li>PyTorch&rsquo;s autograd does exactly what your <code>Value</code> class does, for tensors, at scale.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m04-gradients">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m03-counting.html"><small>Previous</small>3. A model made of counting</a><a class="next" href="m05-neural-bigram.html"><small>Next</small>5. Your first neural language model</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="../assets/widgets.js"></script>
+</body>
+</html>

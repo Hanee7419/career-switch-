@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. The Transformer block: Build your own GPT</title>
+<meta name="description" content="Multi-head attention, feed-forward, residuals and LayerNorm">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html" aria-current="page"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 7 of 11</span><span>About 60 minutes</span><span>Lab included</span></div><h1>The Transformer block</h1><p class="lead">One head of attention gave a small gain. A Transformer block adds the ideas that make attention work at depth: several heads in parallel, a feed-forward network for every token, residual connections and layer normalisation. Once you have one block, you can stack as many as you like.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Build multi-head attention from several heads and an output projection</li>
+<li>Explain what the feed-forward layer adds: communication, then computation</li>
+<li>Explain residual connections and why deep networks need them</li>
+<li>Use LayerNorm, and say where it goes</li>
+<li>Use dropout against overfitting, and know when it&rsquo;s on</li>
+<li>Assemble a <code>Block</code> and check that its shapes stack</li>
+</ul></div>
+<h2 id="the-shape-of-a-block">The shape of a block</h2>
+<p>A Transformer block takes a <code>(B, T, C)</code> tensor and returns one of the same shape. Inside, it does two things, each wrapped the same way:</p>
+<pre><code class="language-python">x = x + self.sa(self.ln1(x))     # communicate: every token gathers from earlier tokens
+x = x + self.ffwd(self.ln2(x))   # compute: every token processes what it gathered
+</code></pre>
+<p>Attention is where tokens talk to each other. The feed-forward network is where each token, on its own, thinks about what it heard. The <code>x + ...</code> and the <code>ln</code> calls are what make it possible to stack many blocks. Let&rsquo;s take the pieces one at a time.</p>
+<h2 id="multi-head-attention">Multi-head attention</h2>
+<p>One head computes one set of attention weights, so it can only follow one kind of relationship at a time. But a character might want to know several things at once: what came just before it, where the current word started, and who is speaking. So we run several heads in parallel, each with its own query, key and value layers, and concatenate their outputs.</p>
+<p>To keep the cost the same, each head is smaller: with <code>n_embd = 128</code> and 4 heads, each head has <code>head_size = 32</code>. Four outputs of 32 numbers, concatenated, give 128 again. A final linear layer, the <strong>projection</strong>, mixes the heads&rsquo; results together:</p>
+<pre><code class="language-python">class MultiHeadAttention(nn.Module):
+    &quot;&quot;&quot;Several heads in parallel; their outputs are concatenated and projected back.&quot;&quot;&quot;
+
+    def __init__(self, cfg):
+        super().__init__()
+        head_size = cfg.n_embd // cfg.n_head
+        self.heads = nn.ModuleList([Head(cfg, head_size) for _ in range(cfg.n_head)])
+        self.proj = nn.Linear(head_size * cfg.n_head, cfg.n_embd)
+        self.dropout = nn.Dropout(cfg.dropout)
+
+    def forward(self, x):
+        out = torch.cat([h(x) for h in self.heads], dim=-1)   # (B, T, n_embd)
+        return self.dropout(self.proj(out))
+</code></pre>
+<p><code>nn.ModuleList</code> is a list that PyTorch knows holds layers, so their parameters get registered and trained. A plain Python list would hide them from the optimizer.</p>
+<aside class="note side analogy"><span class="note-title">Config objects</span><p>From here on, layers take a <code>cfg</code> with fields like <code>n_embd</code>, <code>n_head</code> and <code>dropout</code>. It&rsquo;s a Python dataclass, the equivalent of a Java record; module 8 shows it in full. Passing one object beats threading six numbers through every constructor.</p></aside>
+<p>In the trained course model you can see the heads specialise: switch heads in the Module 6 attention widget and the patterns differ. Nobody assigns those jobs; they emerge from training.</p>
+<h2 id="feed-forward-computation-per-token">Feed-forward: computation per token</h2>
+<p>After attention, each token holds a mix of information from its past. The feed-forward network processes that mix, <strong>independently at every position</strong>, with the same weights:</p>
+<pre><code class="language-python">class FeedForward(nn.Module):
+    &quot;&quot;&quot;A small MLP applied to every position on its own: expand 4x, GELU, shrink back.&quot;&quot;&quot;
+
+    def __init__(self, cfg):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(cfg.n_embd, 4 * cfg.n_embd),   # 128 -&gt; 512
+            nn.GELU(approximate=&quot;tanh&quot;),
+            nn.Linear(4 * cfg.n_embd, cfg.n_embd),   # 512 -&gt; 128
+            nn.Dropout(cfg.dropout),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+</code></pre>
+<p>Expanding to 4 × the width comes from the original Transformer paper and is still the common choice. The non-linearity in the middle is essential: without it, two linear layers in a row collapse into one linear layer, and the network could only compute linear functions however deep it was.</p>
+<p><strong>GELU</strong> is a smooth version of ReLU (which is just \(\max(0, x)\)): negative inputs are mostly squashed towards zero, positive ones pass nearly unchanged, with a gentle curve instead of a sharp corner. GPT-2 uses the <code>tanh</code> approximation, and so do we, because it&rsquo;s easy to write in JavaScript in module 10:</p>
+$$
+\text{GELU}(x) \approx \tfrac{1}{2}\,x\left(1 + \tanh\!\left(\sqrt{2/\pi}\,\big(x + 0.044715\,x^3\big)\right)\right)
+$$
+<aside class="note side"><span class="note-title">Where the parameters live</span><p>In each of our blocks, attention has 65,664 parameters and the feed-forward network 131,712: two thirds of the block. In big LLMs, the feed-forward layers are often described as where much of the model&rsquo;s stored knowledge lives.</p></aside>
+<h2 id="residual-connections">Residual connections</h2>
+<p>Stack many layers naively, <code>x = layer3(layer2(layer1(x)))</code>, and training gets hard: the gradient has to pass back through every layer, and it can shrink or blow up on the way. Deep networks used to be very hard to train for this reason.</p>
+<p>The fix is almost embarrassingly simple: instead of replacing <code>x</code>, each sub-layer <strong>adds</strong> to it:</p>
+<pre><code class="language-python">x = x + self.sa(self.ln1(x))
+</code></pre>
+<p>Think of <code>x</code> as a stream that flows through the whole network, the <strong>residual stream</strong>. Each sub-layer reads from the stream and writes a correction back into it. Remember the rule from module 4: addition passes gradients through unchanged. So the gradient from the loss flows straight down the stream to the embeddings, and each sub-layer gets its share along the way. People call it a gradient superhighway.</p>
+<aside class="note side analogy"><span class="note-title">Backend analogy</span><p>It&rsquo;s like middleware that adds headers to a request instead of rewriting it: whatever a layer does, the original still gets through. A layer that has learned nothing useful yet just adds roughly zero.</p></aside>
+<p>There&rsquo;s a second benefit. With small initial weights, every block starts out adding almost nothing, so a freshly built 4-block network behaves almost like a simple bigram model and then gradually learns to use its depth.</p>
+<h2 id="layer-normalisation">Layer normalisation</h2>
+<p>As activations pass through many layers, their scale can drift: some tokens&rsquo; vectors get huge, others tiny. <strong>LayerNorm</strong> resets each token&rsquo;s vector to mean 0 and variance 1 across its <code>C</code> numbers, then applies a learned scale \(\gamma\) and shift \(\beta\) (one of each per channel) so the network can still choose the scale it wants:</p>
+$$
+\text{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta
+$$
+<p>\(\mu\) and \(\sigma^2\) are the mean and variance of that one token&rsquo;s vector, and \(\epsilon = 10^{-5}\) avoids dividing by zero. You can check PyTorch&rsquo;s version against the formula:</p>
+<pre><code class="language-python">x = torch.randn(2, 3, 8) * 4 + 3              # badly scaled vectors
+ln = nn.LayerNorm(8)
+mean = x.mean(dim=-1, keepdim=True)
+var = x.var(dim=-1, keepdim=True, unbiased=False)
+manual = (x - mean) / torch.sqrt(var + 1e-5) * ln.weight + ln.bias
+print(torch.allclose(manual, ln(x), atol=1e-5))   # True
+</code></pre>
+<p>That <code>keepdim=True</code> from module 1 is doing exactly what it was introduced for.</p>
+<p>Where does LayerNorm go? The original Transformer normalised <em>after</em> each residual addition. GPT-2 and most models since normalise <em>before</em> each sub-layer, inside the residual branch (<code>self.sa(self.ln1(x))</code>), plus one final LayerNorm after the last block. This &ldquo;pre-norm&rdquo; layout trains more reliably, and it&rsquo;s what we use.</p>
+<h2 id="dropout">Dropout</h2>
+<p><strong>Dropout</strong> fights overfitting. During training, it randomly zeroes a fraction <code>p</code> of the numbers passing through it, and scales the survivors up by \(1/(1-p)\) so the average stays the same. The network can&rsquo;t rely on any single path, so it learns more robust patterns. In evaluation mode, dropout does nothing:</p>
+<pre><code class="language-python">drop = nn.Dropout(0.5)
+a = torch.ones(10)
+print(drop(a))      # training mode: tensor([0., 0., 2., 0., 0., 0., 2., 2., 0., 2.])
+drop.eval()
+print(drop(a))      # eval mode:     tensor([1., 1., 1., 1., 1., 1., 1., 1., 1., 1.])
+</code></pre>
+<p>This is why <code>estimate_loss</code> switches to <code>model.eval()</code>. GPTs apply dropout to the attention weights, after the attention projection, and at the end of the feed-forward network. Our small course model barely overfits, so it uses <code>dropout = 0.0</code>; bigger models in this course use 0.1 to 0.2.</p>
+<h2 id="the-block">The Block</h2>
+<p>Put it together:</p>
+<pre><code class="language-python">class Block(nn.Module):
+    &quot;&quot;&quot;Transformer block: communicate (attention), then compute (feed-forward).&quot;&quot;&quot;
+
+    def __init__(self, cfg):
+        super().__init__()
+        self.ln1 = nn.LayerNorm(cfg.n_embd)
+        self.sa = MultiHeadAttention(cfg)
+        self.ln2 = nn.LayerNorm(cfg.n_embd)
+        self.ffwd = FeedForward(cfg)
+
+    def forward(self, x):
+        x = x + self.sa(self.ln1(x))     # residual connection around attention
+        x = x + self.ffwd(self.ln2(x))   # residual connection around feed-forward
+        return x
+</code></pre>
+<p>Input <code>(B, T, C)</code>, output <code>(B, T, C)</code>. Because the shape doesn&rsquo;t change, blocks stack: <code>nn.Sequential(*[Block(cfg) for _ in range(n_layer)])</code>. Our model stacks 4; GPT-2 small stacks 12; the largest GPT-2 stacks 48.</p>
+<h2 id="an-experiment-do-residuals-and-layernorm-matter">An experiment: do residuals and LayerNorm matter?</h2>
+<p>Here are three versions of the same 6-block model (64 channels, 4 heads, 32-character context), trained for 1,500 steps with identical settings and random seed. The only differences are the residual connections and the LayerNorms:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Val loss, step 0</th>
+<th>step 500</th>
+<th>step 1,000</th>
+<th>step 1,500</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Residuals + LayerNorm (the real block)</td>
+<td>4.36</td>
+<td>2.16</td>
+<td>1.98</td>
+<td><strong>1.92</strong></td>
+</tr>
+<tr>
+<td>No residual connections</td>
+<td>4.43</td>
+<td>3.33</td>
+<td>3.35</td>
+<td><strong>3.34</strong></td>
+</tr>
+<tr>
+<td>No LayerNorm</td>
+<td>4.68</td>
+<td>2.12</td>
+<td>1.96</td>
+<td><strong>1.90</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Without residual connections, the network gets stuck at 3.34, and stays there. That&rsquo;s exactly the loss of a model that ignores context and predicts each character by its overall frequency in the text (3.35). The gradient can&rsquo;t get through six blocks in a row, so the model never learns to use attention at all. With residuals, the identical network reaches 1.92.</p>
+<p>Removing LayerNorm made no real difference here: 1.90 against 1.92 is within the noise. That&rsquo;s an honest result, not a typo. At 6 layers, 64 channels and a modest learning rate, the activations stay well behaved anyway. LayerNorm earns its place in deeper and wider models trained longer with larger learning rates, where unnormalised activations drift and training becomes unstable. That&rsquo;s why every modern LLM keeps some form of it; many use a simplified variant called RMSNorm.</p>
+<h2 id="the-whole-gpt-one-step-away">The whole GPT, one step away</h2>
+<p>You now have every component. Module 8 assembles them:</p>
+<pre><code class="language-python">tok_emb + pos_emb  →  Block × n_layer  →  LayerNorm  →  Linear(n_embd, vocab_size)  →  logits
+</code></pre>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Count one block&rsquo;s parameters</h3></div><div class="exercise-body"><p>For <code>n_embd = C</code> and no biases in the query, key and value layers, count the parameters in one <code>Block</code>. Check your formula with \(C = 128\): you should get 197,888.</p></div><details><summary>Show a hint</summary><div><p>Attention: three \(C \times C\) matrices for query, key and value across all heads, plus the \(C \times C\) projection and its \(C\) biases. Feed-forward: \(C \times 4C\) plus \(4C\) biases, then \(4C \times C\) plus \(C\) biases. Each LayerNorm has \(2C\).</p></div></details><details><summary>Show the solution</summary><div><p>Attention: \(3C^2 + C^2 + C = 4C^2 + C\). Feed-forward: \(4C^2 + 4C + 4C^2 + C = 8C^2 + 5C\). Two LayerNorms: \(4C\). Total: \(12C^2 + 10C\). For \(C = 128\): \(12 \times 16{,}384 + 1{,}280 = 197{,}888\).</p></div></details></div>
+<section class="lab" id="lab"><h3>Lab 7: The Transformer block</h3><p>Implement multi-head attention, the feed-forward network and the block, with checks for shapes, parameter counts and causality. You&rsquo;ll also implement LayerNorm by hand, and repeat the residual experiment yourself on a small model.</p><p>Opens in Google Colab, free. About 40 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab07-block.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab07-block.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m07-transformer-block"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>Why use 4 heads of size 32 rather than 1 head of size 128?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It has more parameters</button></li><li><button type="button" data-correct="1">For about the same cost, the heads can follow different relationships at the same time</button></li><li><button type="button" data-correct="0">Heads of size 128 are not allowed</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Total compute is about the same; the benefit is diversity, with each head learning its own attention pattern.</p></div></div><div class="q"><div class="q-text"><p>What does the feed-forward network do that attention doesn&rsquo;t?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">It processes each token&rsquo;s gathered information on its own, with a non-linearity</button></li><li><button type="button" data-correct="0">It lets tokens see future positions</button></li><li><button type="button" data-correct="0">It converts logits into probabilities</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Attention moves information between positions. The feed-forward network computes on it, position by position.</p></div></div><div class="q"><div class="q-text"><p>Why does <code>x = x + sublayer(x)</code> help train deep networks?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It halves the number of parameters</button></li><li><button type="button" data-correct="1">Addition passes gradients through unchanged, so every layer gets a clean gradient signal from the loss</button></li><li><button type="button" data-correct="0">It prevents the model from overfitting</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The residual stream is a direct path from the loss to every layer. Without it, gradients must squeeze through every sub-layer in sequence.</p></div></div><div class="q"><div class="q-text"><p>What does LayerNorm normalise over?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Over the batch, for each channel</button></li><li><button type="button" data-correct="1">Over the channels of each token&rsquo;s vector, separately for every token</button></li><li><button type="button" data-correct="0">Over the time axis, for each sequence</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Each token&rsquo;s C numbers are shifted to mean 0 and scaled to variance 1, then a learned scale and shift are applied.</p></div></div><div class="q"><div class="q-text"><p>When is dropout active?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Always, in training and in generation</button></li><li><button type="button" data-correct="1">Only in training mode; <code>model.eval()</code> switches it off for measuring and generating</button></li><li><button type="button" data-correct="0">Only during generation, to make the text more varied</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Dropout is a training-time regulariser. In <code>eval()</code> mode it passes everything through unchanged, so measurements and generated text use the full network.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>A block is: <code>x = x + attention(LN(x))</code>, then <code>x = x + feedforward(LN(x))</code>. Shape in equals shape out, so blocks stack.</li>
+<li>Multi-head attention runs smaller heads in parallel, concatenates them and projects back to <code>n_embd</code>.</li>
+<li>The feed-forward network (expand 4×, GELU, shrink) computes on each token independently, and holds two thirds of each block&rsquo;s parameters.</li>
+<li>Residual connections give gradients a direct path: without them, even our 6-block test model learned nothing beyond letter frequencies. LayerNorm keeps every token&rsquo;s vector well scaled; it matters more as models get deeper and training gets more aggressive.</li>
+<li>Dropout randomly zeroes activations during training only; <code>model.eval()</code> turns it off.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m07-transformer-block">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m06-attention.html"><small>Previous</small>6. Attention</a><a class="next" href="m08-train-gpt.html"><small>Next</small>8. Assemble and train your GPT</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+
+</body>
+</html>

@@ -54,8 +54,14 @@ def count_ex(src):
     return sum(1 for it in items(src) if it[0] == "ex")
 
 
+SUBS = {"lab08-train-gpt": [("max_iters = 5000", "max_iters = 300")],
+        "lab09-sampling": [], "lab10-export": []}
+
+
 def run(name, mode, extra_env=None, k=None):
     src = open(os.path.join(HERE, "labs", name + ".py"), encoding="utf-8").read()
+    for a, b in SUBS.get(name, []):
+        src = src.replace(a, b)
     code = script(src, mode, k)
     d = tempfile.mkdtemp()
     shutil.copy(os.path.join(WORK, "input.txt"), d)

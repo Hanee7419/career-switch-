@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Assemble and train your GPT: Build your own GPT</title>
+<meta name="description" content="Stack the blocks, train on a GPU, read the loss curves">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html" aria-current="page"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 8 of 11</span><span>About 75 minutes</span><span>Lab included</span></div><h1>Assemble and train your GPT</h1><p class="lead">Every piece is built. Now assemble the full GPT, count its parameters, and train it on a GPU until it writes Shakespeare-shaped text. Along the way you&rsquo;ll learn to read loss curves the way ML engineers do.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Assemble the complete <code>GPT</code> class from the pieces of modules 5 to 7</li>
+<li>Count its parameters and memory, and compare with GPT-2</li>
+<li>Initialise weights so training starts from an honest &ldquo;I don&rsquo;t know&rdquo;</li>
+<li>Train on Colab&rsquo;s GPU, and save your model</li>
+<li>Read training and validation curves: progress, noise and overfitting</li>
+<li>Change one thing, measure the effect, and keep a record</li>
+</ul></div>
+<h2 id="the-configuration">The configuration</h2>
+<p>All the sizes live in one object:</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass
+class GPTConfig:
+    vocab_size: int = 65     # how many different tokens (characters) exist
+    block_size: int = 128    # the longest context the model can look at
+    n_layer: int = 4         # how many Transformer blocks are stacked
+    n_head: int = 4          # attention heads inside each block
+    n_embd: int = 128        # length of the vector that represents each token
+    dropout: float = 0.0     # fraction of activations randomly zeroed while training
+</code></pre>
+<p>These defaults are the course model in the Playground. They&rsquo;re deliberately small, so the model trains in minutes on a free GPU and runs smoothly in a browser.</p>
+<h2 id="the-gpt-class">The GPT class</h2>
+<p><code>Head</code>, <code>MultiHeadAttention</code>, <code>FeedForward</code> and <code>Block</code> are exactly what you wrote in modules 6 and 7. The GPT wraps them:</p>
+<pre><code class="language-python">class GPT(nn.Module):
+    def __init__(self, cfg: GPTConfig):
+        super().__init__()
+        self.cfg = cfg
+        self.token_embedding_table = nn.Embedding(cfg.vocab_size, cfg.n_embd)
+        self.position_embedding_table = nn.Embedding(cfg.block_size, cfg.n_embd)
+        self.blocks = nn.Sequential(*[Block(cfg) for _ in range(cfg.n_layer)])
+        self.ln_f = nn.LayerNorm(cfg.n_embd)                  # final LayerNorm
+        self.lm_head = nn.Linear(cfg.n_embd, cfg.vocab_size)  # vectors -&gt; logits
+        self.apply(self._init_weights)
+
+    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+
+    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        tok_emb = self.token_embedding_table(idx)                                    # (B, T, C)
+        pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device))  # (T, C)
+        x = tok_emb + pos_emb                                                        # (B, T, C)
+        x = self.blocks(x)                                                           # (B, T, C)
+        x = self.ln_f(x)                                                             # (B, T, C)
+        logits = self.lm_head(x)                                                     # (B, T, V)
+        loss = None
+        if targets is not None:
+            B, T, V = logits.shape
+            loss = F.cross_entropy(logits.view(B * T, V), targets.view(B * T))
+        return logits, loss
+
+    @torch.no_grad()
+    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None):
+        for _ in range(max_new_tokens):
+            idx_cond = idx[:, -self.cfg.block_size:]       # never feed more than block_size tokens
+            logits, _ = self(idx_cond)
+            logits = logits[:, -1, :] / temperature        # only the last position matters
+            if top_k is not None:
+                v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                logits[logits &lt; v[:, [-1]]] = -float(&quot;inf&quot;)
+            probs = F.softmax(logits, dim=-1)
+            idx_next = torch.multinomial(probs, num_samples=1)
+            idx = torch.cat((idx, idx_next), dim=1)
+        return idx
+</code></pre>
+<p>Read <code>forward</code> top to bottom and follow the shapes: token IDs <code>(B, T)</code> become vectors <code>(B, T, 128)</code>, pass through 4 blocks unchanged in shape, get normalised one last time, and become 65 logits per position. Everything you&rsquo;ve learned is in those six lines.</p>
+<p><code>generate</code> gained two things since module 5. It crops the context to the last <code>block_size</code> tokens (the model has no position vectors beyond that), and it has <code>temperature</code> and <code>top_k</code> controls, which module 9 explains.</p>
+<aside class="note side tip"><span class="note-title">device=idx.device</span><p><code>torch.arange(T, device=idx.device)</code> creates the position numbers on the same device as the input. Forget it and you&rsquo;ll get the &ldquo;expected all tensors to be on the same device&rdquo; error the moment you move to the GPU.</p></aside>
+<h2 id="how-big-is-it">How big is it?</h2>
+<pre><code class="language-python">model = GPT(GPTConfig())
+print(sum(p.numel() for p in model.parameters()))   # 824897
+</code></pre>
+<p>824,897 parameters. Use the calculator to see where they live, and how the same formula reaches GPT-2:</p>
+<div class="widget" data-widget="params"><p class="loading">Loading the interactive demo…</p></div>
+<p>At our size the embedding tables are a noticeable slice; in big models the blocks dominate, since they grow with \(n\_embd^2\) while the embeddings grow only linearly. Memory adds up fast: training with AdamW keeps, for every parameter, its value, its gradient and two optimizer statistics. That&rsquo;s 16 bytes per parameter before counting any activations.</p>
+<h2 id="start-from-i-dont-know">Start from &ldquo;I don&rsquo;t know&rdquo;</h2>
+<p><code>_init_weights</code> sets every weight to a small random number (standard deviation 0.02) and every bias to 0. With small weights, the initial logits are all near zero, softmax gives each character about 1/65, and the starting loss is about \(\ln 65 = 4.17\). Our real training run started at:</p>
+<div class="code-out"><pre><code>step 0: train 4.1780, val 4.1738
+</code></pre></div>
+<p>That&rsquo;s exactly the &ldquo;knows nothing, claims nothing&rdquo; starting point module 5 asked for. If your step-0 loss is far above 4.17, something about initialisation is off, and it&rsquo;s worth fixing before you spend GPU time.</p>
+<h2 id="train-it">Train it</h2>
+<p>The training script is the module 5 loop with a bigger model, a GPU, and two upgrades: regular evaluation, and saving the best model.</p>
+<pre><code class="language-python">batch_size = 32
+block_size = 128
+max_iters = 5000
+eval_interval = 250
+eval_iters = 40
+learning_rate = 1e-3
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+
+model = GPT(GPTConfig(vocab_size=vocab_size, block_size=block_size)).to(device)
+optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+
+best_val = float(&quot;inf&quot;)
+for it in range(max_iters + 1):
+    if it % eval_interval == 0:
+        losses = estimate_loss()
+        print(f&quot;step {it}: train {losses['train']:.4f}, val {losses['val']:.4f}&quot;)
+        if losses[&quot;val&quot;] &lt; best_val:                     # keep the best model seen so far
+            best_val = losses[&quot;val&quot;]
+            torch.save(model.state_dict(), &quot;best.pt&quot;)
+    xb, yb = get_batch(&quot;train&quot;)                          # get_batch now returns tensors on `device`
+    _, loss = model(xb, yb)
+    optimizer.zero_grad(set_to_none=True)
+    loss.backward()
+    optimizer.step()
+</code></pre>
+<p>On Colab&rsquo;s free T4 GPU this takes a few minutes. The Playground&rsquo;s model was trained with this exact code on two CPU cores, which took 29 minutes for 5,250 steps. That&rsquo;s the gap a GPU makes even for a tiny model.</p>
+<aside class="note side warn"><span class="note-title">Before you press run</span><p>Switch the runtime to a GPU first (<strong>Runtime → Change runtime type → T4 GPU</strong>). If you switch after running cells, the runtime restarts and you&rsquo;ll need to run them again from the top.</p></aside>
+<h2 id="read-the-curves">Read the curves</h2>
+<p>Here is the real training run behind the Playground model. Hover the chart, and drag the slider to read what the model wrote at each stage:</p>
+<div class="widget" data-widget="timeline"><p class="loading">Loading the interactive demo…</p></div>
+<p>What to notice:</p>
+<ul>
+<li><strong>Steps 0 to 500: the easy wins.</strong> Loss crashes from 4.17 to about 2. The model learns which characters are common, then spaces and line breaks, then that names are in capitals followed by a colon. The step-250 sample already has the layout of a play.</li>
+<li><strong>Steps 500 to 2,000: words.</strong> Common words and their spellings appear, along with punctuation habits and line lengths.</li>
+<li><strong>After about 2,000 steps: the gap opens.</strong> Training loss keeps falling (1.21 by the end) while validation loss levels off around 1.54. The model is starting to memorise its training text rather than learn patterns that generalise. That&rsquo;s <strong>overfitting</strong>, and it&rsquo;s why we save the checkpoint with the best <em>validation</em> loss.</li>
+<li><strong>The wiggles are measurement noise.</strong> Each evaluation averages only 40 batches, so numbers move by ±0.01 between evaluations. Don&rsquo;t read meaning into a single wiggle.</li>
+</ul>
+<div class="callout key"><span class="callout-title">What does a loss of 1.54 mean?</span><p>Perplexity is \(e^{1.54} \approx 4.7\): on average the model is choosing between about five characters. Uniform guessing was 65 and the bigram model 12. Every step down that ladder came from context: attention, depth, and training.</p></div>
+<h3 id="diagnosing-a-run">Diagnosing a run</h3>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it usually means</th>
+<th>What to try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loss doesn&rsquo;t move from about 4.17</td>
+<td>Not learning: bug, or learning rate far too small</td>
+<td>Check that <code>optimizer.step()</code> runs; try a 10× larger learning rate</td>
+</tr>
+<tr>
+<td>Loss goes up, or becomes <code>nan</code></td>
+<td>Learning rate too large</td>
+<td>Divide it by 3 to 10</td>
+</tr>
+<tr>
+<td>Train and val both high and still falling</td>
+<td>Underfitting: more training would help</td>
+<td>Train longer, or make the model bigger</td>
+</tr>
+<tr>
+<td>Train keeps falling, val rises</td>
+<td>Overfitting</td>
+<td>Dropout 0.1 to 0.2, a smaller model, more data, or stop earlier</td>
+</tr>
+</tbody>
+</table>
+<h2 id="save-your-model">Save your model</h2>
+<p>Colab forgets everything when the session ends, so save the weights along with what&rsquo;s needed to rebuild the model:</p>
+<pre><code class="language-python">from dataclasses import asdict
+torch.save({&quot;model&quot;: model.state_dict(), &quot;config&quot;: asdict(model.cfg), &quot;vocab&quot;: chars}, &quot;mygpt.pt&quot;)
+
+from google.colab import files
+files.download(&quot;mygpt.pt&quot;)      # also consider copying it to Google Drive
+</code></pre>
+<p>To load it later: <code>ckpt = torch.load("mygpt.pt")</code>, then <code>model = GPT(GPTConfig(**ckpt["config"]))</code> and <code>model.load_state_dict(ckpt["model"])</code>. Lab 8 also exports <code>model.json</code> and <code>weights.bin</code> for the browser; module 10 explains that format.</p>
+<h2 id="level-up-one-experiment-at-a-time">Level up: one experiment at a time</h2>
+<p>The default model is small on purpose. Once yours trains, try one change at a time, write the result down, and compare:</p>
+<table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Change</th>
+<th>What to watch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bigger model</td>
+<td><code>n_embd=256, n_head=8, n_layer=6, block_size=256</code></td>
+<td>Lower validation loss, a faster-opening gap, longer training</td>
+</tr>
+<tr>
+<td>Regularise</td>
+<td><code>dropout=0.2</code> with the bigger model</td>
+<td>A smaller train/val gap</td>
+</tr>
+<tr>
+<td>Learning-rate schedule</td>
+<td>warm up for 100 steps, then decay along a cosine curve</td>
+<td>A slightly better final loss</td>
+</tr>
+<tr>
+<td>Gradient clipping</td>
+<td><code>torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)</code> before <code>optimizer.step()</code></td>
+<td>Stability with large learning rates</td>
+</tr>
+</tbody>
+</table>
+<p>The schedule is a few lines. Call it every step and set the optimizer&rsquo;s learning rate:</p>
+<pre><code class="language-python">import math
+def get_lr(it, warmup=100, max_lr=1e-3, min_lr=1e-4):
+    if it &lt; warmup:
+        return max_lr * (it + 1) / warmup                         # linear warm-up
+    progress = (it - warmup) / max(1, max_iters - warmup)
+    return min_lr + 0.5 * (max_lr - min_lr) * (1 + math.cos(math.pi * progress))   # cosine decay
+
+for g in optimizer.param_groups:
+    g[&quot;lr&quot;] = get_lr(it)
+</code></pre>
+<aside class="note side tip"><span class="note-title">Keep a lab notebook</span><p>Record every run: config, steps, best validation loss, one sample. It takes a minute, and it&rsquo;s exactly the habit ML interviewers like to hear about: &ldquo;I changed X, expected Y, measured Z.&rdquo;</p></aside>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Predict before you run</h3></div><div class="exercise-body"><p>You double <code>n_embd</code> from 128 to 256 and keep everything else the same. Roughly how many parameters does the model have now? Does the step-0 loss change?</p></div><details><summary>Show the solution</summary><div><p>The blocks grow with \(n\_embd^2\): \(4 \times (12 \times 256^2 + 10 \times 256) = 3{,}155{,}968\), plus embeddings \((65 + 128) \times 256 = 49{,}408\), final LayerNorm 512, and output layer \(256 \times 65 + 65 = 16{,}705\). Total: about 3.22M, almost 4× the original. The step-0 loss stays about 4.17: small initial weights make the first predictions near-uniform whatever the size.</p></div></details></div>
+<section class="lab" id="lab"><h3>Lab 8: Train your GPT</h3><p>Turn on the T4 GPU. Assemble the <code>GPT</code> class from your earlier pieces, check its parameter count and starting loss, train for 5,000 steps, plot the curves, generate text, then save <code>mygpt.pt</code> and export <code>model.json</code> and <code>weights.bin</code> for module 10. Test your exported files straight away in the Playground with <strong>Run your own model</strong>.</p><p>Opens in Google Colab, free. About 50 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab08-train-gpt.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab08-train-gpt.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m08-train-gpt"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>At step 0, a well-initialised character GPT with 65 tokens should have a loss close to what?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">0</button></li><li><button type="button" data-correct="0">1</button></li><li><button type="button" data-correct="1">4.17, which is ln 65</button></li><li><button type="button" data-correct="0">65</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Small random weights make all logits near zero, so every character gets about 1/65 probability. That costs ln 65 per prediction.</p></div></div><div class="q"><div class="q-text"><p>Why does <code>generate</code> crop the context to the last <code>block_size</code> tokens?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">To save memory on the GPU</button></li><li><button type="button" data-correct="1">The model only has position embeddings for positions 0 to block_size − 1</button></li><li><button type="button" data-correct="0">Because attention only works on short inputs</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The position table has block_size rows. Feeding a longer input would index past the end of it.</p></div></div><div class="q"><div class="q-text"><p>Training loss keeps falling but validation loss has stopped improving and starts creeping up. What is happening?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">The learning rate is too small</button></li><li><button type="button" data-correct="1">Overfitting: the model is memorising training text that doesn&rsquo;t carry over to new text</button></li><li><button type="button" data-correct="0">The GPU is running out of memory</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The widening gap is the classic sign. Keep the best validation checkpoint, and try dropout, a smaller model, or more data.</p></div></div><div class="q"><div class="q-text"><p>Your loss becomes <code>nan</code> after a few hundred steps. What&rsquo;s the most likely cause?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">The learning rate is too high and the weights blew up</button></li><li><button type="button" data-correct="0">The model is too small</button></li><li><button type="button" data-correct="0">The validation set is too large</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Exploding updates overflow to infinity and then <code>nan</code>. Lower the learning rate; gradient clipping also helps.</p></div></div><div class="q"><div class="q-text"><p>About how many bytes per parameter does training with AdamW need, before activations?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">4</button></li><li><button type="button" data-correct="0">8</button></li><li><button type="button" data-correct="1">16</button></li><li><button type="button" data-correct="0">64</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Four 4-byte numbers per parameter: the weight, its gradient, and AdamW&rsquo;s two running averages.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>The GPT is: token + position embeddings → <code>n_layer</code> blocks → final LayerNorm → linear layer to logits. Our default has 824,897 parameters.</li>
+<li>Small initial weights (std 0.02) make the starting loss about ln 65 = 4.17, an honest &ldquo;I don&rsquo;t know&rdquo;.</li>
+<li>The training loop is module 5&rsquo;s loop on a GPU, with regular evaluation and a saved best-validation checkpoint.</li>
+<li>Loss falls fast, then slowly. A widening train/val gap means overfitting. Single wiggles are noise.</li>
+<li>Change one thing at a time and write down what happened.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m08-train-gpt">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m07-transformer-block.html"><small>Previous</small>7. The Transformer block</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="../assets/widgets.js"></script>
+</body>
+</html>

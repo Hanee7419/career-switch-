@@ -110,6 +110,42 @@
    "train": 1.279,
    "val": 1.5485,
    "elapsed_s": 1225.8
+  },
+  {
+   "step": 4000,
+   "train": 1.2792,
+   "val": 1.542,
+   "elapsed_s": 1373.2
+  },
+  {
+   "step": 4250,
+   "train": 1.2562,
+   "val": 1.5411,
+   "elapsed_s": 1458.5
+  },
+  {
+   "step": 4500,
+   "train": 1.2478,
+   "val": 1.5536,
+   "elapsed_s": 1528.9
+  },
+  {
+   "step": 4750,
+   "train": 1.238,
+   "val": 1.546,
+   "elapsed_s": 1595.9
+  },
+  {
+   "step": 5000,
+   "train": 1.2287,
+   "val": 1.5587,
+   "elapsed_s": 1669.6
+  },
+  {
+   "step": 5250,
+   "train": 1.2139,
+   "val": 1.5365,
+   "elapsed_s": 1740.3
   }
  ],
  "samples": [
@@ -144,6 +180,20 @@
   {
    "step": 3000,
    "text": "\n\nKING LEWIS XI:\nNot morrow: sir.\n\nSICINGIUS:\nAn to your are.\n\nKING RICHARD III:\nWhat's heavegn?\n\nBRUTUS:\nSo is't\nI come to me:\nHe's in the crulinative of you.\n\nPRINCE MISTANENT:\nGoo, though it so: now so?\n\nGLOUCESTER:\nWell, he but not heaven. If thou dost thought,\nIs convert by; consume, when all br"
+  },
+  {
+   "step": 4000,
+   "text": "\n\nKING LEWIS XI:\nNo, most children on Wantings for Volsces.\n\nNORTHUMBERLAND:\nSo a watchious newlf-more, that is'u\nHere we fellow.\n\nFirst Senator:\nFor howbour you?\n\nHERMIONE:\nEither cousin Warwick, 'now, Wellow,'--Think up out;\nNow, like aut a crown men before a green\nAnd virtues; consul, booth and br"
+  },
+  {
+   "step": 5000,
+   "text": "\n\nKING LEWIS XI:\nWhat did he stay, on Wanting and Edward's present\nAs thou report into our planches?\n\nDUKE OF YORK:\nWell them I cheerly, noble lords,\nWould all for the preyalness of but\nThy name arms do men of it, as I mayoung\nTo belike the cames to neither mourn were could.\n\nDUKE VINCENTIO:\nIt comba"
+  },
+  {
+   "step": 5250,
+   "text": "\nLift thou art as now before thou, Signior, no fellow effect.\nFor all the dreams of that God, not seized the quee\nIntent them I chop the need of York;\nMercy nor no need newhen in God,\nThough it shall do men our fires upon\nWill thun they want a king one that mocker,\nI seequent by; consume, when a-s br"
   }
- ]
+ ],
+ "final_step": 5250,
+ "note": "Run stopped at step 5,250 (machine restart); this is the best validation checkpoint of the run."
 }

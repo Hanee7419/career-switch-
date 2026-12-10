@@ -445,7 +445,7 @@ async function attention(el) {
 // Training timeline: loss curves + samples from the real training run
 // ======================================================================================
 async function timeline(el) {
-  head(el, "Watch the model learn", "Loss curves and text samples from the real training run of the model in the Playground (same code as Lab 8, 0.8M parameters, trained on a laptop-class CPU).");
+  head(el, "Watch the model learn", "Loss curves and text samples from the real training run of the model in the Playground (same code as Lab 8, 0.8M parameters, trained on two CPU cores).");
   let log;
   try { log = await fetch(ROOT + "models/shakespeare/training-log.json").then((r) => r.json()); }
   catch (e) { return modelError(el, e); }

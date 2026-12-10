@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Attention: Build your own GPT</title>
+<meta name="description" content="How each token gathers information from the tokens before it">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html" aria-current="page"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">09</span><span>Make it talk <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">10</span><span>Ship it on Vercel <small>(coming soon)</small></span><span></span></a></li><li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">11</span><span>From mini-GPT to ChatGPT <small>(coming soon)</small></span><span></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 6 of 11</span><span>About 75 minutes</span><span>Lab included</span></div><h1>Attention</h1><p class="lead">So far each position has been blind to everything but itself. Attention lets every token look back at the tokens before it and pull in what&rsquo;s relevant. You&rsquo;ll build it in four small steps, from a plain average to a real self-attention head.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Explain why positions must share information, and why only from the past</li>
+<li>Compute running averages with one masked matrix multiply</li>
+<li>Explain queries, keys and values, and compute attention weights from them</li>
+<li>Explain the causal mask and the scaling by \(1/\sqrt{\text{head size}}\)</li>
+<li>Add position embeddings, and say why attention needs them</li>
+</ul></div>
+<h2 id="the-problem-tokens-cant-see-each-other">The problem: tokens can&rsquo;t see each other</h2>
+<p>In the bigram model, the prediction at position \(t\) depends only on token \(t\). To guess what follows <code>What lig</code>, it would help to know about <code>lig</code>, <code>What</code>, and ideally the whole line. So each position needs to <strong>gather information from the positions before it</strong>.</p>
+<p>Only from before, never after. When the model writes text, the future doesn&rsquo;t exist yet. And during training, the target at position \(t\) <em>is</em> token \(t+1\); if position \(t\) could peek at it, the model would learn to copy instead of predict.</p>
+<div class="callout key"><span class="callout-title">The rule</span><p>Position \(t\) may use information from positions \(0, 1, \ldots, t\), and nothing later.</p></div>
+<p>Here&rsquo;s the plan: four versions of the same idea, each fixing a weakness of the last.</p>
+<h2 id="version-1-average-the-past-with-a-loop">Version 1: average the past, with a loop</h2>
+<p>The simplest way to combine the past is to average it. For every batch and position, average the vectors of all tokens up to and including that one:</p>
+<pre><code class="language-python">torch.manual_seed(1337)
+B, T, C = 4, 8, 2
+x = torch.randn(B, T, C)
+
+xbow = torch.zeros((B, T, C))          # &quot;bag of words&quot;
+for b in range(B):
+    for t in range(T):
+        xbow[b, t] = x[b, :t + 1].mean(dim=0)
+</code></pre>
+<p>Averaging throws away a lot (it ignores order, and treats every past token as equally important), but it&rsquo;s a real way for information to flow forwards. The loops are slow, though.</p>
+<h2 id="version-2-the-same-as-one-matrix-multiply">Version 2: the same, as one matrix multiply</h2>
+<p>You did this in Lab 1: build a lower-triangular matrix whose rows each sum to 1, and multiply.</p>
+<pre><code class="language-python">wei = torch.tril(torch.ones(T, T))
+wei = wei / wei.sum(dim=1, keepdim=True)
+xbow2 = wei @ x            # (T, T) @ (B, T, C) -&gt; (B, T, C)
+print(torch.allclose(xbow, xbow2))   # True
+</code></pre>
+<p>Row \(t\) of <code>wei</code> has equal weights on columns \(0..t\) and zeros after, so row \(t\) of the product is the average of rows \(0..t\) of <code>x</code>. Broadcasting applies the same <code>(T, T)</code> matrix to every sequence in the batch.</p>
+<h2 id="version-3-scores-a-mask-and-softmax">Version 3: scores, a mask, and softmax</h2>
+<p>Now write the same weights a third way. It looks roundabout, but it&rsquo;s the form attention uses:</p>
+<pre><code class="language-python">tril = torch.tril(torch.ones(T, T))
+wei = torch.zeros((T, T))                              # 1. a score for every pair: all 0 for now
+wei = wei.masked_fill(tril == 0, float(&quot;-inf&quot;))        # 2. future positions get minus infinity
+wei = F.softmax(wei, dim=-1)                           # 3. each row becomes weights that sum to 1
+xbow3 = wei @ x                                        # 4. weighted average
+</code></pre>
+<p>Softmax turns \(-\infty\) into exactly 0 (since \(e^{-\infty} = 0\)) and spreads the rest equally, so this is the same averaging matrix. Step through it:</p>
+<div class="widget" data-widget="avg-matrix"><p class="loading">Loading the interactive demo…</p></div>
+<p>Why bother? Because of step 1. The scores were all zero, meaning &ldquo;every past token is equally interesting&rdquo;. What if the scores came from the data, so that each token could decide how interesting each earlier token is? Tick the checkbox in the widget: with uneven scores, the weights become uneven, and each token takes more from some earlier tokens than others. That is attention. The mask and the softmax stay exactly the same.</p>
+<h2 id="version-4-self-attention">Version 4: self-attention</h2>
+<p>Where should the scores come from? Every token emits three vectors, each made by its own learned linear layer:</p>
+<ul>
+<li>a <strong>query</strong>: what am I looking for?</li>
+<li>a <strong>key</strong>: what do I contain?</li>
+<li>a <strong>value</strong>: what will I pass on to whoever attends to me?</li>
+</ul>
+<p>The score between position \(t\) and an earlier position \(s\) is the dot product of \(t\)&rsquo;s query with \(s\)&rsquo;s key. A dot product is large when two vectors point the same way, so a token attends to earlier tokens whose keys match its query. Then it takes a weighted sum of their values.</p>
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}} + \text{mask}\right) V
+$$
+<p>Here \(d\) is the head size, and the mask adds \(-\infty\) above the diagonal. In code:</p>
+<pre><code class="language-python">torch.manual_seed(1337)
+B, T, C = 4, 8, 32           # 4 sequences, 8 tokens, 32 numbers per token
+x = torch.randn(B, T, C)
+
+head_size = 16
+key = nn.Linear(C, head_size, bias=False)
+query = nn.Linear(C, head_size, bias=False)
+value = nn.Linear(C, head_size, bias=False)
+
+k = key(x)                                         # (B, T, 16)
+q = query(x)                                       # (B, T, 16)
+wei = q @ k.transpose(-2, -1) * head_size**-0.5    # (B, T, 16) @ (B, 16, T) -&gt; (B, T, T)
+wei = wei.masked_fill(tril == 0, float(&quot;-inf&quot;))    # no looking ahead
+wei = F.softmax(wei, dim=-1)                       # rows sum to 1
+v = value(x)                                       # (B, T, 16)
+out = wei @ v                                      # (B, T, T) @ (B, T, 16) -&gt; (B, T, 16)
+print(wei[0])
+</code></pre>
+<div class="code-out"><pre><code>tensor([[1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        [0.40, 0.60, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        [0.31, 0.29, 0.40, 0.00, 0.00, 0.00, 0.00, 0.00],
+        [0.32, 0.22, 0.24, 0.21, 0.00, 0.00, 0.00, 0.00],
+        [0.15, 0.20, 0.17, 0.15, 0.34, 0.00, 0.00, 0.00],
+        [0.13, 0.25, 0.13, 0.11, 0.31, 0.07, 0.00, 0.00],
+        [0.16, 0.20, 0.11, 0.11, 0.14, 0.17, 0.11, 0.00],
+        [0.08, 0.12, 0.11, 0.15, 0.11, 0.11, 0.16, 0.16]])
+</code></pre></div>
+<p>The future is still blocked (zeros above the diagonal), but the weights are no longer equal: each row now depends on the actual tokens. These are random, untrained layers; training will make the weights meaningful.</p>
+<aside class="note side analogy"><span class="note-title">Backend analogy: a soft HashMap</span><p><code>map.get(key)</code> returns the value whose key matches exactly. Attention compares the query with <strong>every</strong> key, turns the similarities into weights, and returns a blend of all the values. A fuzzy, differentiable lookup that the model learns to use.</p></aside>
+<h3 id="why-divide-by-head_size">Why divide by √head_size?</h3>
+<p>A dot product of two 16-number vectors adds up 16 products. If the numbers are random with variance 1, the sum has variance about 16. Measured on random inputs:</p>
+<div class="code-out"><pre><code>var(k) = 1.088, var(q) = 1.059, var(q @ k.T) = 18.444, scaled by 16**-0.5: 1.153
+</code></pre></div>
+<p>Large scores are a problem for softmax: it turns them into a near one-hot vector, as if the token had already decided to attend to just one other token. Compare the same five scores, then multiplied by 8:</p>
+<div class="code-out"><pre><code>softmax([0.1, -0.2, 0.3, -0.2, 0.5])     = [0.19, 0.14, 0.24, 0.14, 0.29]
+softmax([0.1, -0.2, 0.3, -0.2, 0.5] * 8) = [0.03, 0.00, 0.16, 0.00, 0.80]
+</code></pre></div>
+<p>Near one-hot weights also pass almost no gradient to the other positions, so learning stalls. Dividing by \(\sqrt{d}\) keeps the scores&rsquo; variance near 1, and that&rsquo;s why the formula is called <strong>scaled</strong> dot-product attention.</p>
+<h2 id="things-to-know-about-attention">Things to know about attention</h2>
+<ul>
+<li><strong>It&rsquo;s communication.</strong> Picture every position as a node in a graph, with arrows from earlier nodes to later ones. Each node collects a weighted mix of messages along its incoming arrows, and the weights depend on the data.</li>
+<li><strong>It has no sense of order.</strong> Attention sees the earlier tokens as an unordered set: shuffle them and each output is unchanged, because each value travels with its key. So we tell the model where each token is (next section).</li>
+<li><strong>Sequences in a batch never talk.</strong> Attention happens inside each sequence; the batch axis just runs them in parallel.</li>
+<li><strong>&ldquo;Self&rdquo; attention</strong> means queries, keys and values all come from the same tokens. Translation models also use <em>cross</em>-attention, with keys and values from a different text.</li>
+<li><strong>GPT is a decoder.</strong> The causal mask makes it a &ldquo;decoder&rdquo; that can generate text. Models like BERT drop the mask so every token sees the whole sentence; they&rsquo;re good at understanding text, but can&rsquo;t generate it this way.</li>
+</ul>
+<h2 id="position-embeddings">Position embeddings</h2>
+<p>Since attention ignores order, add the position to each token&rsquo;s vector. The simplest way is a second embedding table, with one learned vector per position, added to the token embedding:</p>
+<pre><code class="language-python">self.token_embedding_table = nn.Embedding(vocab_size, n_embd)      # what the token is
+self.position_embedding_table = nn.Embedding(block_size, n_embd)   # where it is
+
+tok_emb = self.token_embedding_table(idx)                          # (B, T, C)
+pos_emb = self.position_embedding_table(torch.arange(T))           # (T, C)
+x = tok_emb + pos_emb                                              # (B, T, C): broadcasting from module 1
+</code></pre>
+<p>Now an <code>e</code> at position 3 and an <code>e</code> at position 7 have different vectors, and attention can learn patterns like &ldquo;look at the previous character&rdquo;. It also explains why the model can&rsquo;t see further back than <code>block_size</code>: there are no position vectors beyond it.</p>
+<aside class="note side"><span class="note-title">Modern models</span><p>Learned position tables were GPT-2&rsquo;s approach. Many newer LLMs use rotary position embeddings (RoPE) instead, which rotate the queries and keys by position-dependent angles. Module 11 has more.</p></aside>
+<h2 id="attention-inside-the-trained-model">Attention inside the trained model</h2>
+<p>Here&rsquo;s the real thing: the course model from the Playground, with 4 layers of 4 heads each. Click characters and switch layers and heads. Look for heads that attend mostly to the previous character, heads that look back to the start of a word or line, and how layer 1 differs from layer 4.</p>
+<div class="widget" data-widget="attention"><p class="loading">Loading the interactive demo…</p></div>
+<h2 id="one-head-as-a-module">One head, as a module</h2>
+<p>Wrap version 4 into a class. This is, line for line, the <code>Head</code> in your final GPT (it gains a dropout line in module 7):</p>
+<pre><code class="language-python">class Head(nn.Module):
+    &quot;&quot;&quot;One head of causal self-attention.&quot;&quot;&quot;
+
+    def __init__(self, n_embd, head_size, block_size):
+        super().__init__()
+        self.key = nn.Linear(n_embd, head_size, bias=False)
+        self.query = nn.Linear(n_embd, head_size, bias=False)
+        self.value = nn.Linear(n_embd, head_size, bias=False)
+        # not a parameter: a fixed mask, saved with the model
+        self.register_buffer(&quot;tril&quot;, torch.tril(torch.ones(block_size, block_size)))
+
+    def forward(self, x):
+        B, T, C = x.shape
+        k = self.key(x)                                              # (B, T, hs)
+        q = self.query(x)                                            # (B, T, hs)
+        wei = q @ k.transpose(-2, -1) * k.shape[-1] ** -0.5          # (B, T, T)
+        wei = wei.masked_fill(self.tril[:T, :T] == 0, float(&quot;-inf&quot;))
+        wei = F.softmax(wei, dim=-1)
+        v = self.value(x)                                            # (B, T, hs)
+        return wei @ v                                               # (B, T, hs)
+</code></pre>
+<p><code>self.tril[:T, :T]</code> handles inputs shorter than <code>block_size</code>, which happens when generation starts from a short prompt.</p>
+<p>Put one head between the embeddings and a final linear layer that maps back to 65 logits, and train it exactly like the bigram model. With an 8-character context, 32 numbers per token and 7,553 parameters:</p>
+<div class="code-out"><pre><code>step 0: train loss 4.2000, val loss 4.2047
+step 1000: train loss 2.5206, val loss 2.5348
+step 3000: train loss 2.4134, val loss 2.4290
+step 5000: train loss 2.3964, val loss 2.4046
+</code></pre></div>
+<p><strong>2.40</strong>, down from the bigram&rsquo;s 2.48. A modest gain from one small head and only 8 characters of context, but it&rsquo;s the first time the model has used context at all. The next module adds the rest of the Transformer block, and module 8 scales it up to get to 1.5.</p>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Prove the model can&rsquo;t cheat</h3></div><div class="exercise-body"><p>How would you test that position 4&rsquo;s output doesn&rsquo;t depend on tokens at positions 5 to 7? Describe the experiment, then run it in the lab.</p></div><details><summary>Show the solution</summary><div><p>Feed the model a sequence, then the same sequence with tokens 5 to 7 changed. Compare the outputs: positions 0 to 4 must be identical, and positions 5 to 7 should differ. If a single early position changes, information is leaking from the future, usually because of a missing or wrong mask. On the trained single-head model: positions 0 to 4 unchanged, <code>True</code>; positions 5 to 7 changed, <code>True</code>.</p></div></details></div>
+<section class="lab" id="lab"><h3>Lab 6: A head of self-attention</h3><p>Implement the four versions and check they agree, write the <code>Head</code> class, run the causality test, and train a one-head model on Shakespeare to beat the bigram baseline. The stretch goal visualises what your head attends to.</p><p>Opens in Google Colab, free. About 45 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab06-attention.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab06-attention.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m06-attention"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>Why must position t never use information from positions after t?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It would make the model slower</button></li><li><button type="button" data-correct="1">When generating, the future doesn&rsquo;t exist yet; when training, the next token is the answer, so seeing it would be cheating</button></li><li><button type="button" data-correct="0">Softmax can&rsquo;t handle future positions</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The causal mask makes training match generation: at every position the model predicts from the past only.</p></div></div><div class="q"><div class="q-text"><p>In version 3, what does filling the upper triangle with −∞ do?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">After softmax those weights become exactly 0, so future tokens contribute nothing</button></li><li><button type="button" data-correct="0">It makes future tokens contribute negatively</button></li><li><button type="button" data-correct="0">It prevents the matrix from being inverted</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>\(e^{-\infty} = 0\), so masked positions get zero weight, and the remaining weights still sum to 1.</p></div></div><div class="q"><div class="q-text"><p>A token&rsquo;s query closely matches the key of the token 3 positions back. What happens?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">That token is removed from the context</button></li><li><button type="button" data-correct="1">Their dot product is large, so that token gets a large weight and its value dominates the output</button></li><li><button type="button" data-correct="0">The two tokens swap places</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Score = query · key. A larger score means a larger softmax weight, so more of that token&rsquo;s value is mixed into the output.</p></div></div><div class="q"><div class="q-text"><p>Why scale the scores by 1/√head_size?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">To make the attention weights sum to 1</button></li><li><button type="button" data-correct="1">Dot products grow with head size; without scaling, softmax becomes nearly one-hot and gradients vanish</button></li><li><button type="button" data-correct="0">To reduce the number of parameters</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The variance of a dot product of d random numbers grows with d. Dividing by √d keeps the scores&rsquo; spread near 1, so softmax stays soft at the start of training.</p></div></div><div class="q"><div class="q-text"><p>Why does a GPT need position embeddings?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">To make the vocabulary bigger</button></li><li><button type="button" data-correct="0">Because attention only works on even positions</button></li><li><button type="button" data-correct="1">Attention treats earlier tokens as an unordered set, so order must be added to the token vectors</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Without position information, &ldquo;dog bites man&rdquo; and &ldquo;man bites dog&rdquo; would look the same to attention. Adding a learned vector per position fixes it.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>Each position should gather information from itself and earlier positions only: that&rsquo;s the causal mask.</li>
+<li>A masked softmax over scores, followed by a matrix multiply, computes a weighted average of the past for every position at once.</li>
+<li>Self-attention gets the scores from data: query · key, scaled by \(1/\sqrt{d}\). The outputs are weighted sums of values.</li>
+<li>Attention ignores order, so a GPT adds a learned position embedding to each token embedding.</li>
+<li>One head with 8 characters of context lowers validation loss from 2.48 to 2.40. The rest of the Transformer comes next.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m06-attention">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m05-neural-bigram.html"><small>Previous</small>5. Your first neural language model</a><a class="next" href="m07-transformer-block.html"><small>Next</small>7. The Transformer block</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="../assets/widgets.js"></script>
+</body>
+</html>
