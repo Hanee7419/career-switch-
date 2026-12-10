@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gpt.js checks</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #results { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .5rem; }
+  #results li { padding: .7rem .9rem; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); }
+  #results li b { display: inline-block; min-width: 4.5rem; }
+  #results li.pass b { color: var(--good); }
+  #results li.fail b { color: var(--bad); }
+  #results li p { margin: .35rem 0 0; font-size: .9rem; color: var(--muted); font-family: var(--mono); }
+  #summary { font-weight: 600; }
+  #summary.pass { color: var(--good); }
+  #summary.fail { color: var(--bad); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Checks for gpt.js</h1>
+  <p class="muted">Each check runs one of the six TODOs with known inputs. The last ones load your model and compare its predictions with PyTorch's (from <code>model/test.json</code>). Reload this page after every change.</p>
+  <p id="summary">Running…</p>
+  <ul id="results"></ul>
+  <p><a href="index.html">Back to the app</a></p>
+</main>
+<script type="module" src="test.js"></script>
+</body>
+</html>

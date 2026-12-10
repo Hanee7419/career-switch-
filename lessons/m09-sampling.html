@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Make it talk: Build your own GPT</title>
+<meta name="description" content="Temperature, top-k, top-p and the KV cache">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span><span class="brand-text">Build your own GPT</span></a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m09-sampling"><a href="../lessons/m09-sampling.html" aria-current="page"><span class="num">09</span><span>Make it talk</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m10-ship-it"><a href="../lessons/m10-ship-it.html"><span class="num">10</span><span>Ship it on Vercel</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m11-to-chatgpt"><a href="../lessons/m11-to-chatgpt.html"><span class="num">11</span><span>From mini-GPT to ChatGPT</span><span class="tick" aria-hidden="true"></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a><a href="../kit/index.html">Deploy kit</a><a href="../glossary.html">Glossary</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 9 of 11</span><span>About 40 minutes</span><span>Lab included</span></div><h1>Make it talk</h1><p class="lead">Your model gives a probability for every character. How you pick from those probabilities changes the text as much as training did. Learn greedy decoding, temperature, top-k and top-p, and why generation can be fast with a KV cache.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Walk through the generation loop, and say why its mistakes compound</li>
+<li>Explain why always picking the most likely token makes text loop</li>
+<li>Use temperature, top-k and top-p, and predict what each will do</li>
+<li>Explain the context-window limit</li>
+<li>Explain the KV cache, and why it makes generation many times faster</li>
+</ul></div>
+<h2 id="the-loop-one-more-time">The loop, one more time</h2>
+<p>Every LLM writes the same way: feed the text so far, take the logits at the <strong>last</strong> position, turn them into probabilities, pick a token, append it, repeat. Each new token depends on all the earlier ones, <em>including the ones the model just wrote</em>. That&rsquo;s what <strong>autoregressive</strong> means.</p>
+<p>It has a consequence: mistakes compound. A strange token early on becomes part of the context for everything after it, and the model has to carry on from there. The choice of decoding strategy, meaning how you turn probabilities into a token, matters a lot.</p>
+<h2 id="greedy-decoding-always-take-the-favourite">Greedy decoding: always take the favourite</h2>
+<p>The simplest strategy is to pick the single most likely token every time (<code>argmax</code>). Here&rsquo;s the course model, greedy, from <code>ROMEO:</code>:</p>
+<div class="code-out"><pre><code>ROMEO:
+I will not speak thee to the world the world thee,
+And then the sentence of the present and the world.
+
+DUKE OF YORKENBURY:
+The matter of the world the court.
+
+DUKE OF YORK:
+The matter of the world the court.
+</code></pre></div>
+<p>Safe, grammatical-ish, and stuck in a loop. Greedy decoding always follows the most probable path, and once a phrase makes itself likely (&ldquo;the world&rdquo;), it keeps choosing it. Real text isn&rsquo;t the most probable sequence of tokens; it has surprises in it. So we <strong>sample</strong> instead, and use a few knobs to control how adventurous the sampling is.</p>
+<h2 id="temperature">Temperature</h2>
+<p>Divide the logits by a number \(T\) before the softmax:</p>
+$$
+p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}
+$$
+<ul>
+<li>\(T = 1\): the model&rsquo;s own probabilities.</li>
+<li>\(T &lt; 1\): gaps between logits grow, so likely tokens get likelier. Safer, blander text. As \(T \to 0\) this becomes greedy decoding.</li>
+<li>\(T &gt; 1\): gaps shrink, so unlikely tokens get a real chance. More surprising text, and more nonsense.</li>
+</ul>
+<p>Temperature never changes the <em>order</em> of preferences, only how strongly they&rsquo;re expressed. The same model, same prompt, same random seed:</p>
+<div class="code-out"><pre><code>T = 0.5
+ROMEO:
+The counsell'd of men business of Rome, in mine own
+purpose many in the fielding of the world,
+And the delight of the wars of the triumphs,
+
+T = 1.0
+ROMEO:
+Then peace to woe. O, but that's I have, you means!
+For in your sicker afolding purst, should thereby give;
+My dear I meet her protest incontrary'd breath,
+
+T = 1.5
+ROMEO:
+Think an hels. I
+trustle, Buckruthagm; wins my purgin will live:
+Gherly follow you.
+</code></pre></div>
+<h3 id="does-temperature-make-the-model-better">Does temperature make the model better?</h3>
+<p>No. It changes the style of the output, not the model&rsquo;s knowledge. You can check by scoring the validation text with logits divided by \(T\):</p>
+<table>
+<thead>
+<tr>
+<th>Temperature</th>
+<th>0.5</th>
+<th>0.8</th>
+<th>1.0</th>
+<th>1.2</th>
+<th>1.5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation loss</td>
+<td>2.09</td>
+<td>1.64</td>
+<td>1.55</td>
+<td>1.52</td>
+<td>1.55</td>
+</tr>
+</tbody>
+</table>
+<p>Low temperatures make the model confidently wrong on unseen text, and the loss shoots up. Interestingly, the best score here is at 1.2, not 1.0. Our model overfit a little (module 8), so on new text it&rsquo;s slightly <em>over</em>confident, and softening its probabilities helps. A well-calibrated model would score best at exactly 1.</p>
+<h2 id="top-k-cut-off-the-long-tail">Top-k: cut off the long tail</h2>
+<p>Even a good model gives a tiny probability to dozens of characters that would be nonsense. One draw from that long tail can derail a sentence. <strong>Top-k sampling</strong> keeps only the \(k\) most likely tokens, sets the rest to zero, and renormalises. With \(k = 1\) it&rsquo;s greedy; with \(k\) equal to the vocabulary size it changes nothing.</p>
+<p>In code it&rsquo;s the two lines you saw in <code>generate</code>:</p>
+<pre><code class="language-python">v, _ = torch.topk(logits, k)                   # the k largest logits
+logits[logits &lt; v[:, [-1]]] = -float(&quot;inf&quot;)    # everything below the k-th becomes impossible
+</code></pre>
+<p>Its weakness: \(k\) is fixed. Sometimes the model is sure and even \(k = 5\) lets in junk; sometimes it&rsquo;s genuinely torn between 20 options and \(k = 5\) cuts real possibilities.</p>
+<h2 id="top-p-keep-what-matters">Top-p: keep what matters</h2>
+<p><strong>Top-p</strong> (also called <strong>nucleus sampling</strong>) keeps the smallest set of tokens whose probabilities add up to at least \(p\), for example 0.9. The set adapts to the model&rsquo;s confidence. Two moments from the course model:</p>
+<ul>
+<li>After <code>ROMEO:\nWhat lig</code>, the model gives <code>h</code> 99.8%, so the 0.9 nucleus is just <strong>1</strong> token.</li>
+<li>At the start of a speech, after <code>ROMEO:\n</code>, its top choice <code>I</code> has only 16%, so the nucleus is <strong>14</strong> tokens (<code>I</code>, <code>T</code>, <code>A</code>, <code>O</code>, <code>M</code>, <code>W</code>, …).</li>
+</ul>
+<pre><code class="language-python">probs = F.softmax(logits, dim=-1)
+sorted_p, order = probs.sort(descending=True)
+keep = sorted_p.cumsum(dim=-1) - sorted_p &lt; p     # keep tokens until the total reaches p
+sorted_p[~keep] = 0.0
+probs = torch.zeros_like(probs).scatter(-1, order, sorted_p)
+probs = probs / probs.sum(dim=-1, keepdim=True)
+</code></pre>
+<p>The <code>cumsum - sorted_p &lt; p</code> test keeps a token if the tokens <em>before</em> it don&rsquo;t already reach \(p\), so the token that crosses the line stays in.</p>
+<p>Try all three knobs on the real model. Push the temperature to 2, then switch on top-p 0.9, and see how much of the nonsense it removes:</p>
+<div class="widget" data-widget="sampler"><p class="loading">Loading the interactive demo…</p></div>
+<aside class="note side"><span class="note-title">The same knobs in LLM APIs</span><p>Hosted LLM APIs expose these same settings: almost all have <code>temperature</code> and <code>top_p</code>, and some add <code>top_k</code>. Lower temperatures suit code and factual answers; higher ones suit brainstorming. Usually you adjust one knob, not all of them at once.</p></aside>
+<h2 id="the-context-window">The context window</h2>
+<p><code>generate</code> crops the input to the last <code>block_size</code> tokens. Our model sees 128 characters, about two lines of verse. Anything earlier is gone: a character who spoke 200 characters ago doesn&rsquo;t exist for it. That&rsquo;s why its long passages drift from speaker to speaker.</p>
+<p>Real LLMs have the same limit, measured in tokens, but their windows hold hundreds of thousands of tokens: whole books. Making long contexts affordable is a major engineering topic, because attention compares every position with every other, so its cost grows with the square of the length.</p>
+<h2 id="the-kv-cache-why-generation-is-fast">The KV cache: why generation is fast</h2>
+<p>Look at what <code>generate</code> actually does: to produce token 101, it runs all 100 previous tokens through the model again, even though it processed 99 of them a moment ago. Generating \(n\) tokens recomputes almost everything \(n\) times.</p>
+<p>Most of that work is wasted, and the causal mask is the reason. Token 7&rsquo;s key and value depend only on tokens 0 to 7, so they never change when later tokens arrive. So you can <strong>cache</strong> every layer&rsquo;s keys and values. Each new token then needs only:</p>
+<ol>
+<li>its own embedding,</li>
+<li>its own query, key and value in every layer (append the key and value to the cache),</li>
+<li>attention of its query over the cached keys and values,</li>
+<li>its own feed-forward pass.</li>
+</ol>
+<p>The browser engine you&rsquo;ll use in module 10 does exactly this. Here&rsquo;s the heart of it, from <code>gpt.js</code>:</p>
+<pre><code class="language-javascript">// this token's query, key and value; the key and value go straight into the cache
+linear(q, h, W[hp + &quot;query.weight&quot;], null, C, hs);
+linear(K.subarray(p * hs, (p + 1) * hs), h, W[hp + &quot;key.weight&quot;], null, C, hs);
+linear(Vc.subarray(p * hs, (p + 1) * hs), h, W[hp + &quot;value.weight&quot;], null, C, hs);
+// scores against every cached key so far (positions 0..p)
+for (let t = 0; t &lt;= p; t++) { /* sc[t] = q · K[t] * scale */ }
+</code></pre>
+<p>Measured on the course model in JavaScript, generating 120 characters:</p>
+<div class="code-out"><pre><code>with KV cache:             2.4 ms per character
+re-reading the context:  124.6 ms per character   (51x slower)
+</code></pre></div>
+<p>The cache costs memory: two vectors (key and value) per token, per layer. For our model that&rsquo;s \(2 \times 4 \times 128 \times 128\) numbers, half a megabyte. For big models serving many users it&rsquo;s gigabytes, which is why so much LLM engineering goes into shrinking it.</p>
+<div class="exercise"><div class="exercise-head"><span class="tag">Try it</span><h3>Size a KV cache</h3></div><div class="exercise-body"><p>GPT-2 small has 12 layers, <code>n_embd = 768</code>, and a 1,024-token context. How many numbers does its KV cache hold for one full-length sequence, and how many megabytes is that at 4 bytes per number?</p></div><details><summary>Show the solution</summary><div><p>\(2 \times 12 \times 1{,}024 \times 768 = 18{,}874{,}368\) numbers, times 4 bytes ≈ 75.5 MB per sequence. Serve 100 users at once and the caches alone need about 7.5 GB.</p></div></details></div>
+<section class="lab" id="lab"><h3>Lab 9: Sampling</h3><p>Load your model from Lab 8 (or the course model if you don&rsquo;t have it handy), then implement temperature, top-k and top-p sampling yourself. Catch greedy decoding looping, and measure what temperature does to the loss.</p><p>Opens in Google Colab, free. About 35 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab09-sampling.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab09-sampling.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m09-sampling"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>Why does greedy decoding tend to repeat itself?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">It always follows the single most likely continuation, and once a phrase is likely it keeps making itself likely again</button></li><li><button type="button" data-correct="0">The model runs out of vocabulary</button></li><li><button type="button" data-correct="0">Greedy decoding ignores the context</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Repetition reinforces itself: after &ldquo;the world&rdquo;, &ldquo;the world&rdquo; becomes even more probable. Sampling breaks these loops.</p></div></div><div class="q"><div class="q-text"><p>What does a temperature of 0.5 do?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Makes every token equally likely</button></li><li><button type="button" data-correct="1">Exaggerates the gaps between logits, so likely tokens become even likelier</button></li><li><button type="button" data-correct="0">Removes the 50% least likely tokens</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Dividing logits by 0.5 doubles them, so softmax becomes peakier. The order of preferences stays the same.</p></div></div><div class="q"><div class="q-text"><p>The model is 99.8% sure of the next character. How many tokens does top-p = 0.9 keep?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">1</button></li><li><button type="button" data-correct="0">9</button></li><li><button type="button" data-correct="0">90% of the vocabulary</button></li><li><button type="button" data-correct="0">It depends on k</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The top token alone already passes 0.9, so the nucleus is just that token. When the model is unsure, the same p keeps many more.</p></div></div><div class="q"><div class="q-text"><p>Why can the keys and values of earlier tokens be cached?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">They&rsquo;re too big to recompute</button></li><li><button type="button" data-correct="1">Because of the causal mask, a token&rsquo;s keys and values never depend on later tokens, so they never change</button></li><li><button type="button" data-correct="0">Because the model&rsquo;s weights are frozen during training</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Earlier positions never see later ones, so their keys and values are fixed the moment they&rsquo;re computed. Only the new token needs fresh work.</p></div></div><div class="q"><div class="q-text"><p>Does a lower temperature make a model more accurate?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Yes, it reduces mistakes</button></li><li><button type="button" data-correct="1">No; it changes how the output reads, not what the model knows, and on held-out text the loss gets worse far from T = 1</button></li><li><button type="button" data-correct="0">Only for character-level models</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Temperature is a generation-time preference. Scoring the validation text at T = 0.5 gives loss 2.09 instead of 1.55.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>Generation is autoregressive: predict from the last position, pick, append, repeat. Errors compound.</li>
+<li>Greedy decoding loops; sampling adds the variety real text has.</li>
+<li>Temperature sharpens (below 1) or flattens (above 1) the distribution; top-k keeps a fixed number of options; top-p keeps a set that adapts to the model&rsquo;s confidence.</li>
+<li>The model only sees the last <code>block_size</code> tokens.</li>
+<li>A KV cache stores every layer&rsquo;s keys and values, so each new token costs one position&rsquo;s work: 51× faster in our JavaScript engine.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m09-sampling">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m08-train-gpt.html"><small>Previous</small>8. Assemble and train your GPT</a><a class="next" href="m10-ship-it.html"><small>Next</small>10. Ship it on Vercel</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script type="module" src="../assets/widgets.js"></script>
+</body>
+</html>

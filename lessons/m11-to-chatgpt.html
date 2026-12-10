@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. From mini-GPT to ChatGPT: Build your own GPT</title>
+<meta name="description" content="What changes at scale, and what to learn next">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span><span class="brand-text">Build your own GPT</span></a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m09-sampling"><a href="../lessons/m09-sampling.html"><span class="num">09</span><span>Make it talk</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m10-ship-it"><a href="../lessons/m10-ship-it.html"><span class="num">10</span><span>Ship it on Vercel</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m11-to-chatgpt"><a href="../lessons/m11-to-chatgpt.html" aria-current="page"><span class="num">11</span><span>From mini-GPT to ChatGPT</span><span class="tick" aria-hidden="true"></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a><a href="../kit/index.html">Deploy kit</a><a href="../glossary.html">Glossary</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 11 of 11</span><span>About 40 minutes</span></div><h1>From mini-GPT to ChatGPT</h1><p class="lead">Your model and the chat assistants you use share the same skeleton. What separates them is scale, data, a handful of architectural upgrades, and extra training that turns a text predictor into an assistant. Here&rsquo;s the map, and where to go next.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Compare your model with GPT-2, GPT-3 and Llama 3, number for number</li>
+<li>Explain scaling: why more parameters, data and compute keep lowering the loss</li>
+<li>Name the main architectural upgrades since GPT-2, and what each one fixes</li>
+<li>Describe how a base model becomes a chat assistant: fine-tuning on instructions, then preference training</li>
+<li>Connect what you&rsquo;ve learned to backend work on LLM applications</li>
+</ul></div>
+<h2 id="same-skeleton-different-scale">Same skeleton, different scale</h2>
+<p>Every model below is a decoder-only Transformer: embeddings, a stack of blocks with causal self-attention and a feed-forward network, residual connections, normalisation, and a final layer that produces next-token logits. You&rsquo;ve built every one of those parts.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Your model</th>
+<th>GPT-2 small (2019)</th>
+<th>GPT-3 (2020)</th>
+<th>Llama 3 70B (2024)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters</td>
+<td>0.8 million</td>
+<td>124 million</td>
+<td>175 billion</td>
+<td>70 billion</td>
+</tr>
+<tr>
+<td>Layers</td>
+<td>4</td>
+<td>12</td>
+<td>96</td>
+<td>80</td>
+</tr>
+<tr>
+<td>Vector size (<code>n_embd</code>)</td>
+<td>128</td>
+<td>768</td>
+<td>12,288</td>
+<td>8,192</td>
+</tr>
+<tr>
+<td>Attention heads</td>
+<td>4</td>
+<td>12</td>
+<td>96</td>
+<td>64 (sharing 8 key/value heads)</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>128 characters</td>
+<td>1,024 tokens</td>
+<td>2,048 tokens</td>
+<td>8,192 tokens</td>
+</tr>
+<tr>
+<td>Vocabulary</td>
+<td>65 characters</td>
+<td>50,257 tokens</td>
+<td>50,257 tokens</td>
+<td>about 128,000 tokens</td>
+</tr>
+<tr>
+<td>Training text</td>
+<td>1 MB</td>
+<td>about 40 GB</td>
+<td>about 300 billion tokens</td>
+<td>about 15 trillion tokens</td>
+</tr>
+</tbody>
+</table>
+<p>Meta&rsquo;s paper on the Llama 3 family describes it as a standard dense Transformer that changes little from Llama 2, crediting its gains mainly to better and more diverse data and a larger training scale. That&rsquo;s the theme of this module: the recipe you know, made bigger and refined.</p>
+<h2 id="scaling-more-of-everything">Scaling: more of everything</h2>
+<p>Around 2020, researchers found that a language model&rsquo;s loss falls smoothly and predictably as you increase three things together: parameters, training data, and compute. Plot loss against compute on log-log axes and you get close to a straight line. That predictability is why companies were willing to spend so much on training runs: they could estimate the result in advance.</p>
+<p>A rough rule for training compute is about \(6 \times \text{parameters} \times \text{training tokens}\) floating-point operations. For your model: \(6 \times 0.82\text{M} \times 21.5\text{M tokens} \approx 10^{14}\). For GPT-3: \(6 \times 175\text{B} \times 300\text{B} \approx 3 \times 10^{23}\), about three billion times more.</p>
+<p>How should a fixed budget be split between a bigger model and more data? DeepMind&rsquo;s Chinchilla paper (2022) found the compute-optimal balance is roughly <strong>20 training tokens per parameter</strong>, and that many earlier models were too big for the data they saw. Today many models train on far <em>more</em> than 20 tokens per parameter on purpose: a smaller model trained longer costs more to train, but much less to run for millions of users.</p>
+<h2 id="architecture-upgrades-since-gpt-2">Architecture upgrades since GPT-2</h2>
+<p>The changes since GPT-2 are refinements, each fixing a specific weakness. You&rsquo;ll recognise every one from the parts you built.</p>
+<table>
+<thead>
+<tr>
+<th>Upgrade</th>
+<th>Replaces</th>
+<th>What it fixes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rotary position embeddings (RoPE)</strong></td>
+<td>the learned position table</td>
+<td>Encodes <em>relative</em> position by rotating queries and keys; copes better with longer contexts</td>
+</tr>
+<tr>
+<td><strong>RMSNorm</strong></td>
+<td>LayerNorm</td>
+<td>A simpler normalisation (no mean subtraction) that works as well and costs less</td>
+</tr>
+<tr>
+<td><strong>SwiGLU</strong></td>
+<td>the GELU feed-forward</td>
+<td>A gated feed-forward layer that trains to a better loss for the same compute</td>
+</tr>
+<tr>
+<td><strong>Grouped-query attention</strong></td>
+<td>separate keys and values per head</td>
+<td>Several query heads share one key/value head, shrinking the KV cache (Llama 3 70B: 64 query heads, 8 key/value heads)</td>
+</tr>
+<tr>
+<td><strong>FlashAttention</strong></td>
+<td>the plain attention computation</td>
+<td>Identical maths, reorganised around GPU memory, so it&rsquo;s much faster and handles longer contexts</td>
+</tr>
+<tr>
+<td><strong>Mixture of experts</strong></td>
+<td>one feed-forward network per block</td>
+<td>Many expert networks, with a router choosing a few per token: more parameters without more compute per token</td>
+</tr>
+</tbody>
+</table>
+<p>One more change is invisible in diagrams. Your <code>MultiHeadAttention</code> loops over a list of <code>Head</code> modules, which is the clearest way to learn it. Production code computes all heads at once with a single large matrix multiply for queries, keys and values together, reshaped to <code>(B, n_head, T, head_size)</code>. The maths is identical; the GPU is happier. nanoGPT&rsquo;s <code>CausalSelfAttention</code> is a good next read.</p>
+<h2 id="from-text-predictor-to-assistant">From text predictor to assistant</h2>
+<p>Train a big model on internet text and you get a <strong>base model</strong>: a superb document completer. Ask it &ldquo;What is the capital of France?&rdquo; and it may continue with three more quiz questions, because that&rsquo;s what usually follows a question like that in a document. Assistants come from two further stages of training:</p>
+<ol>
+<li><strong>Supervised fine-tuning (SFT).</strong> Keep training the same model, with the same next-token loss, on curated conversations: an instruction, followed by a good answer. The conversations are formatted with special tokens marking who is speaking, and the model learns to continue in the assistant&rsquo;s voice.</li>
+<li><strong>Preference training.</strong> Humans (or other models) compare two answers and pick the better one. <strong>RLHF</strong> (reinforcement learning from human feedback) trains a reward model on those comparisons and then optimises the LLM against it; OpenAI&rsquo;s InstructGPT work in 2022 popularised it. <strong>DPO</strong> (direct preference optimisation, 2023) learns from the same comparisons with a simpler loss and no separate reward model.</li>
+</ol>
+<p>More recent models add further stages, such as reinforcement learning on tasks whose answers can be checked automatically, like maths problems and code with tests, which strengthens step-by-step reasoning.</p>
+<p>Generation never changes. A chat is still your module 9 loop: the conversation is turned into one long sequence of tokens, the model predicts the assistant&rsquo;s reply one token at a time, and it stops when it produces a special end-of-turn token.</p>
+<h2 id="running-models-at-scale">Running models at scale</h2>
+<p>Serving an LLM to many users is a backend problem. You already know the key object, the KV cache. On top of it:</p>
+<ul>
+<li><strong>Batching:</strong> process many users&rsquo; sequences together, which is how GPUs stay busy.</li>
+<li><strong>Quantisation:</strong> store weights in 8 or 4 bits instead of 16 or 32, for less memory and faster inference with a small loss in quality.</li>
+<li><strong>Speculative decoding:</strong> a small, fast model drafts several tokens, and the big model checks them all in one pass.</li>
+<li><strong>Long contexts:</strong> attention cost grows with the square of the length, so long prompts are expensive, which is one reason APIs charge per token.</li>
+</ul>
+<h2 id="adapting-models-fine-tuning-and-lora">Adapting models: fine-tuning and LoRA</h2>
+<p>You rarely train an LLM from scratch at work. You adapt an existing <strong>open-weight</strong> model. Fine-tuning everything is expensive, so the common approach is <strong>LoRA</strong> (low-rank adaptation): freeze the original weights and train small extra matrices added alongside them, often well under 1% of the parameters. Open models can also run on a laptop with tools like Ollama, and much of what you learned (context length, sampling settings, why a small model hallucinates more) applies directly.</p>
+<h2 id="where-backend-developers-fit">Where backend developers fit</h2>
+<p>LLM products are mostly systems around a model, and backend skills carry straight over:</p>
+<ul>
+<li><strong>Retrieval-augmented generation (RAG):</strong> fetch relevant documents (search, embeddings, a vector database) and put them in the prompt, so answers are grounded in your data.</li>
+<li><strong>Tool calling and agents:</strong> let the model call your APIs. Your service becomes a tool with a schema; the model decides when to call it.</li>
+<li><strong>Serving:</strong> streaming responses, caching, rate limits, timeouts, retries, and cost per token.</li>
+<li><strong>Evaluation and observability:</strong> test suites for prompts, logging, measuring quality over time.</li>
+</ul>
+<p>This course gives you the inside view: why prompts are priced in tokens, why long contexts are slow, why a low temperature is the setting to use when you need consistent answers, and why a model can be confidently wrong.</p>
+<h2 id="what-to-learn-next">What to learn next</h2>
+<ul>
+<li><strong>Andrej Karpathy&rsquo;s <a href="https://karpathy.ai/zero-to-hero.html">Neural Networks: Zero to Hero</a> videos.</strong> This course follows his approach closely; the GPT and GPT-2 reproduction lectures go deeper.</li>
+<li><strong><a href="https://github.com/karpathy/nanoGPT">nanoGPT</a></strong> for efficient training code, then <strong><a href="https://github.com/karpathy/nanochat">nanochat</a></strong>: a full ChatGPT-style pipeline (tokenizer training, pretraining, fine-tuning, evaluation and a web interface) in about 8,000 lines.</li>
+<li><strong>Sebastian Raschka, <a href="https://www.manning.com/books/build-a-large-language-model-from-scratch">Build a Large Language Model (From Scratch)</a></strong>: a book-length version of this course, including fine-tuning.</li>
+<li><strong><a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a></strong> by Jay Alammar, and 3Blue1Brown&rsquo;s <a href="https://www.3blue1brown.com/topics/neural-networks">neural network series</a>, for visual intuition.</li>
+<li><strong>The papers</strong>, now readable for you: <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> (2017), then GPT-2, GPT-3, InstructGPT and Chinchilla.</li>
+<li><strong>The <a href="https://huggingface.co/learn/llm-course/chapter1/1">Hugging Face LLM Course</a></strong>, for working with real pretrained models and fine-tuning them.</li>
+</ul>
+<aside class="note side tip"><span class="note-title">A good next project</span><p>Fine-tune a small open model on a narrow task with LoRA, then serve it from a Spring Boot service with streaming responses and a token budget. It combines this course with the backend skills you already have.</p></aside>
+<section class="quiz" data-quiz="m11-to-chatgpt"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>What mainly separates your model from GPT-3?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">A completely different architecture</button></li><li><button type="button" data-correct="1">Scale (parameters, data, compute) plus refinements; the skeleton is the same decoder-only Transformer</button></li><li><button type="button" data-correct="0">GPT-3 doesn&rsquo;t use attention</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Same blocks: embeddings, causal self-attention, feed-forward, residuals, normalisation, next-token loss. About 200,000 times more parameters, and vastly more data.</p></div></div><div class="q"><div class="q-text"><p>What did the Chinchilla paper conclude?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">For a fixed compute budget, train a smaller model on more data: roughly 20 tokens per parameter</button></li><li><button type="button" data-correct="0">Bigger models are always better, whatever the data</button></li><li><button type="button" data-correct="0">Models should be trained for exactly one epoch</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Many earlier models were undertrained for their size. Today models are often trained on even more tokens than this, because smaller models are cheaper to serve.</p></div></div><div class="q"><div class="q-text"><p>Why does grouped-query attention help at inference time?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It removes the causal mask</button></li><li><button type="button" data-correct="1">Several query heads share one key/value head, so the KV cache is much smaller</button></li><li><button type="button" data-correct="0">It replaces softmax with a cheaper function</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The KV cache holds keys and values for every token, layer and head. Sharing key/value heads across query heads cuts its size, which matters when serving many long conversations.</p></div></div><div class="q"><div class="q-text"><p>A base model answers a question by writing three more questions. What step turns it into an assistant?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">More pretraining on internet text</button></li><li><button type="button" data-correct="1">Supervised fine-tuning on example conversations, then preference training such as RLHF or DPO</button></li><li><button type="button" data-correct="0">A larger context window</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Pretraining teaches the model to continue documents. Fine-tuning on instruction and answer pairs, then learning from preferences, teaches it to answer.</p></div></div><div class="q"><div class="q-text"><p>How does a chat model actually write its reply?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">It retrieves a stored answer</button></li><li><button type="button" data-correct="1">Exactly like your model: the conversation becomes one token sequence, and the reply is generated one token at a time until an end-of-turn token</button></li><li><button type="button" data-correct="0">It generates the whole reply in parallel</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Everything from module 9 applies: autoregressive sampling, temperature, top-p, and a KV cache.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>Frontier LLMs are the same decoder-only Transformer you built, scaled up by many orders of magnitude and refined.</li>
+<li>Loss falls predictably with parameters, data and compute. Compute is about 6 × parameters × tokens; Chinchilla suggests about 20 tokens per parameter for compute-optimal training.</li>
+<li>Modern upgrades (RoPE, RMSNorm, SwiGLU, grouped-query attention, FlashAttention, mixture of experts) each fix a specific weakness of the GPT-2 design.</li>
+<li>Assistants come from pretraining, then supervised fine-tuning on conversations, then preference training (RLHF or DPO).</li>
+<li>Backend skills (serving, caching, retrieval, tool APIs, evaluation) are central to LLM products, and you now understand the model at their centre.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m11-to-chatgpt">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m10-ship-it.html"><small>Previous</small>10. Ship it on Vercel</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+
+</body>
+</html>

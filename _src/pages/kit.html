@@ -1,0 +1,38 @@
+<!--{"title": "Deploy kit: Build your own GPT", "desc": "Starter kit for module 10: run your GPT in the browser and deploy it on Vercel.", "nav": true, "out": "kit/index.html", "root": "../"}-->
+<article class="lesson">
+  <header class="lesson-head">
+    <h1>Deploy kit</h1>
+    <p class="lead">Everything for module 10 in one folder: a web app for your model, a JavaScript engine with six TODOs for you, and checks that compare your code with PyTorch.</p>
+  </header>
+
+  <p><a class="btn" href="starter.zip" download>Download the starter kit (.zip)</a></p>
+  <p>Unzip it to get a folder called <code>my-gpt</code>. It works with the course model out of the box, as soon as the TODOs are done.</p>
+
+  <h2>What's inside</h2>
+  <table>
+    <thead><tr><th>File</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.html</code>, <code>app.js</code>, <code>style.css</code></td><td>The web app: prompt, temperature, streaming text, the model's top choices</td></tr>
+      <tr><td><code>gpt.js</code></td><td>The engine, with six TODOs: <code>linear</code>, <code>layerNorm</code>, <code>gelu</code>, <code>softmax</code>, attention scores, attention output</td></tr>
+      <tr><td><code>test.html</code>, <code>test.js</code></td><td>Checks for each TODO, then the whole model against PyTorch's numbers</td></tr>
+      <tr><td><code>model/</code></td><td>The course model (<code>model.json</code>, <code>weights.bin</code>) and its <code>test.json</code>. Replace them with your three files from Lab 10.</td></tr>
+      <tr><td><code>README.md</code></td><td>The steps below, in the folder</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The steps</h2>
+  <ol>
+    <li><b>Serve the folder:</b> in a terminal inside <code>my-gpt</code>, run <code>python3 -m http.server 8000</code> (or <code>npx serve .</code>), then open <code>http://localhost:8000/test.html</code>.</li>
+    <li><b>Finish <code>gpt.js</code>:</b> work through TODO 1 to TODO 6, reloading the checks after each.</li>
+    <li><b>Use your model:</b> copy <code>model.json</code>, <code>weights.bin</code> and <code>test.json</code> from Lab 10 into <code>model/</code>, and run the checks again.</li>
+    <li><b>Deploy:</b> push the folder to a new GitHub repository and import it at vercel.com (framework preset: Other), or run <code>vercel --prod</code> with the Vercel CLI.</li>
+  </ol>
+  <p>Module 10 explains each step: <a href="../lessons/m10-ship-it.html">Ship it on Vercel</a>.</p>
+
+  <h2>Browse the files</h2>
+  <ul>
+    <li><a href="starter/README.md">README.md</a></li>
+    <li><a href="starter/gpt.js">The starter <code>gpt.js</code></a>, with the TODOs</li>
+    <li><a href="../assets/gpt.js">The finished engine</a> that runs the Playground. Try the TODOs yourself before you peek.</li>
+  </ul>
+</article>

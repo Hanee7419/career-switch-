@@ -1,0 +1,46 @@
+<!--{"title": "Glossary: Build your own GPT", "desc": "Every term in the course, in plain words.", "nav": true}-->
+| Term | Meaning | Taught in |
+|---|---|---|
+| **AdamW** | The standard optimizer for Transformers: gradient descent with momentum, per-parameter step sizes, and weight decay | [Module 5](lessons/m05-neural-bigram.html) |
+| **Attention** | Each position gathers a weighted mix of earlier positions' values; the weights come from query · key scores | [Module 6](lessons/m06-attention.html) |
+| **Autoregressive** | Generating one token at a time, each conditioned on everything before it, including the model's own output | [Module 9](lessons/m09-sampling.html) |
+| **Backpropagation** | Computing every parameter's gradient by applying the chain rule from the loss backwards through the graph | [Module 4](lessons/m04-gradients.html) |
+| **Batch** | Several independent training sequences processed together, shape `(B, T)` | [Module 2](lessons/m02-tokens.html) |
+| **Bigram model** | Predicts the next token from the current one only | [Module 3](lessons/m03-counting.html) |
+| **block_size** | The context length: the most tokens the model can look at | [Module 2](lessons/m02-tokens.html) |
+| **Broadcasting** | PyTorch stretching size-1 or missing axes so differently shaped tensors can combine | [Module 1](lessons/m01-tensors.html) |
+| **BPE (byte-pair encoding)** | Building a subword vocabulary by repeatedly merging the most frequent neighbouring pair | [Module 2](lessons/m02-tokens.html) |
+| **Causal mask** | Blocking attention to future positions by setting their scores to −∞ | [Module 6](lessons/m06-attention.html) |
+| **Chain rule** | Sensitivities multiply along a chain of operations | [Module 4](lessons/m04-gradients.html) |
+| **Context window** | See block_size | [Module 9](lessons/m09-sampling.html) |
+| **Cross-entropy** | The average of minus the log-probability given to the correct next token; the training loss | [Module 5](lessons/m05-neural-bigram.html) |
+| **Dropout** | Randomly zeroing activations during training to reduce overfitting; off in eval mode | [Module 7](lessons/m07-transformer-block.html) |
+| **Embedding** | A learned vector for each token (or position), looked up from a table | [Module 5](lessons/m05-neural-bigram.html) |
+| **Feed-forward network** | The per-token MLP in each block: expand 4×, GELU, shrink | [Module 7](lessons/m07-transformer-block.html) |
+| **GELU** | A smooth version of ReLU, used in the feed-forward network | [Module 7](lessons/m07-transformer-block.html) |
+| **Gradient** | The derivatives of the loss with respect to every parameter | [Module 4](lessons/m04-gradients.html) |
+| **Gradient descent** | Repeatedly nudging parameters against their gradients to lower the loss | [Module 4](lessons/m04-gradients.html) |
+| **Greedy decoding** | Always choosing the most likely next token; tends to loop | [Module 9](lessons/m09-sampling.html) |
+| **Head** | One independent set of query, key and value layers inside multi-head attention | [Module 7](lessons/m07-transformer-block.html) |
+| **KV cache** | Stored keys and values of earlier tokens, so each new token costs one position's work | [Module 9](lessons/m09-sampling.html) |
+| **LayerNorm** | Normalising each token's vector to mean 0 and variance 1, then scaling and shifting | [Module 7](lessons/m07-transformer-block.html) |
+| **Learning rate** | The size of each gradient-descent step | [Module 4](lessons/m04-gradients.html) |
+| **Logits** | Raw, unnormalised scores; softmax turns them into probabilities | [Module 5](lessons/m05-neural-bigram.html) |
+| **Loss** | One number measuring how wrong the model is; training minimises it | [Module 3](lessons/m03-counting.html) |
+| **Multi-head attention** | Several attention heads in parallel, concatenated and projected back | [Module 7](lessons/m07-transformer-block.html) |
+| **Overfitting** | Improving on training data while getting worse on unseen data | [Module 8](lessons/m08-train-gpt.html) |
+| **Parameters (weights)** | The numbers a model learns; ours has 824,897 | [Module 8](lessons/m08-train-gpt.html) |
+| **Perplexity** | e to the power of the loss: roughly how many tokens the model is choosing between | [Module 3](lessons/m03-counting.html) |
+| **Position embedding** | A learned vector per position, added so attention knows the order | [Module 6](lessons/m06-attention.html) |
+| **Query, key, value** | What a token looks for, what it offers, and what it passes on, in attention | [Module 6](lessons/m06-attention.html) |
+| **Residual connection** | `x = x + layer(x)`: a direct path for information and gradients | [Module 7](lessons/m07-transformer-block.html) |
+| **Sampling** | Choosing the next token at random according to the probabilities | [Module 3](lessons/m03-counting.html) |
+| **Softmax** | Exponentiate, then divide by the total: logits to probabilities | [Module 5](lessons/m05-neural-bigram.html) |
+| **Temperature** | Dividing logits before softmax: below 1 sharpens, above 1 flattens | [Module 9](lessons/m09-sampling.html) |
+| **Tensor** | An n-dimensional array of numbers with a shape, a type and a device | [Module 1](lessons/m01-tensors.html) |
+| **Token** | The unit a model reads and writes: here a character, in big LLMs a piece of a word | [Module 2](lessons/m02-tokens.html) |
+| **Tokenizer** | Converts text to token IDs and back | [Module 2](lessons/m02-tokens.html) |
+| **Top-k / top-p** | Sampling only from the k most likely tokens, or from the smallest set whose probabilities reach p | [Module 9](lessons/m09-sampling.html) |
+| **Transformer block** | Attention then feed-forward, each with LayerNorm and a residual connection | [Module 7](lessons/m07-transformer-block.html) |
+| **Validation set** | Held-out text used only to measure the model honestly | [Module 2](lessons/m02-tokens.html) |
+| **Vocabulary** | The set of all tokens; ours has 65 characters | [Module 2](lessons/m02-tokens.html) |

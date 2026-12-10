@@ -284,7 +284,7 @@ def sidenav(root, current=None):
             items.append(f'<li><a aria-disabled="true" style="opacity:.55;pointer-events:none"><span class="num">{m["n"]:02d}</span>'
                          f'<span>{html.escape(m["title"])} <small>(coming soon)</small></span><span></span></a></li>')
     extra = f'<a href="{root}playground.html">Playground</a>'
-    if os.path.exists(os.path.join(SITE, "kit", "index.html")):
+    if os.path.exists(os.path.join(HERE, "pages", "kit.html")):
         extra += f'<a href="{root}kit/index.html">Deploy kit</a>'
     if os.path.exists(os.path.join(HERE, "pages", "glossary.html")):
         extra += f'<a href="{root}glossary.html">Glossary</a>'
@@ -319,7 +319,7 @@ def page(title, body, root, desc, current=None, with_nav=True, extra_head="", bo
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   {menu}
-  <a class="brand" href="{root}index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span>Build your own GPT</a>
+  <a class="brand" href="{root}index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span><span class="brand-text">Build your own GPT</span></a>
   <nav aria-label="Site">
     <a class="hide-s" href="{root}index.html#path">Course</a>
     <a href="{root}playground.html"{cur_pg}>Playground</a>
@@ -376,7 +376,7 @@ def build_lessons():
 
 
 def build_pages():
-    for name in ("index", "playground", "glossary"):
+    for name in ("index", "playground", "glossary", "kit"):
         p = os.path.join(HERE, "pages", name + ".html")
         if not os.path.exists(p):
             continue
@@ -407,9 +407,12 @@ def build_pages():
         if name == "glossary":
             body = md_to_html(body)
             body = f'<article class="lesson"><header class="lesson-head"><h1>Glossary</h1><p class="lead">Every term the course uses, in plain words. Each links to where it is taught.</p></header>{body}</article>'
-        out = page(meta["title"], body, "", meta["desc"], with_nav=meta.get("nav", False),
+        root = meta.get("root", "")
+        out = page(meta["title"], body, root, meta["desc"], with_nav=meta.get("nav", False),
                    body_class=meta.get("body_class", ""), scripts=meta.get("scripts", ""))
-        open(os.path.join(SITE, name + ".html"), "w", encoding="utf-8").write(out)
+        dest = os.path.join(SITE, meta.get("out", name + ".html"))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, "w", encoding="utf-8").write(out)
         print("  built", name)
 
 
@@ -454,6 +457,20 @@ def build_notebooks():
         print("  notebook", fn[:-3])
 
 
+def build_kit_zip():
+    import zipfile
+    src = os.path.join(SITE, "kit", "starter")
+    if not os.path.isdir(src):
+        return
+    dest = os.path.join(SITE, "kit", "starter.zip")
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+        for dirpath, _, files in os.walk(src):
+            for f in sorted(files):
+                full = os.path.join(dirpath, f)
+                z.write(full, os.path.join("my-gpt", os.path.relpath(full, src)))
+    print("  kit zip", os.path.getsize(dest) // 1024, "KB")
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["lessons", "pages", "notebooks"]
     if "lessons" in what:
@@ -462,3 +479,5 @@ if __name__ == "__main__":
         build_pages()
     if "notebooks" in what:
         build_notebooks()
+    if "kit" in what or not sys.argv[1:]:
+        build_kit_zip()

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary: Build your own GPT</title>
+<meta name="description" content="Every term in the course, in plain words.">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span><span class="brand-text">Build your own GPT</span></a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="index.html#path">Course</a>
+    <a href="playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m09-sampling"><a href="lessons/m09-sampling.html"><span class="num">09</span><span>Make it talk</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m10-ship-it"><a href="lessons/m10-ship-it.html"><span class="num">10</span><span>Ship it on Vercel</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m11-to-chatgpt"><a href="lessons/m11-to-chatgpt.html"><span class="num">11</span><span>From mini-GPT to ChatGPT</span><span class="tick" aria-hidden="true"></span></a></li></ol><div class="extra"><a href="playground.html">Playground</a><a href="kit/index.html">Deploy kit</a><a href="glossary.html">Glossary</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><h1>Glossary</h1><p class="lead">Every term the course uses, in plain words. Each links to where it is taught.</p></header><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Taught in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AdamW</strong></td>
+<td>The standard optimizer for Transformers: gradient descent with momentum, per-parameter step sizes, and weight decay</td>
+<td><a href="lessons/m05-neural-bigram.html">Module 5</a></td>
+</tr>
+<tr>
+<td><strong>Attention</strong></td>
+<td>Each position gathers a weighted mix of earlier positions&rsquo; values; the weights come from query · key scores</td>
+<td><a href="lessons/m06-attention.html">Module 6</a></td>
+</tr>
+<tr>
+<td><strong>Autoregressive</strong></td>
+<td>Generating one token at a time, each conditioned on everything before it, including the model&rsquo;s own output</td>
+<td><a href="lessons/m09-sampling.html">Module 9</a></td>
+</tr>
+<tr>
+<td><strong>Backpropagation</strong></td>
+<td>Computing every parameter&rsquo;s gradient by applying the chain rule from the loss backwards through the graph</td>
+<td><a href="lessons/m04-gradients.html">Module 4</a></td>
+</tr>
+<tr>
+<td><strong>Batch</strong></td>
+<td>Several independent training sequences processed together, shape <code>(B, T)</code></td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+<tr>
+<td><strong>Bigram model</strong></td>
+<td>Predicts the next token from the current one only</td>
+<td><a href="lessons/m03-counting.html">Module 3</a></td>
+</tr>
+<tr>
+<td><strong>block_size</strong></td>
+<td>The context length: the most tokens the model can look at</td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+<tr>
+<td><strong>Broadcasting</strong></td>
+<td>PyTorch stretching size-1 or missing axes so differently shaped tensors can combine</td>
+<td><a href="lessons/m01-tensors.html">Module 1</a></td>
+</tr>
+<tr>
+<td><strong>BPE (byte-pair encoding)</strong></td>
+<td>Building a subword vocabulary by repeatedly merging the most frequent neighbouring pair</td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+<tr>
+<td><strong>Causal mask</strong></td>
+<td>Blocking attention to future positions by setting their scores to −∞</td>
+<td><a href="lessons/m06-attention.html">Module 6</a></td>
+</tr>
+<tr>
+<td><strong>Chain rule</strong></td>
+<td>Sensitivities multiply along a chain of operations</td>
+<td><a href="lessons/m04-gradients.html">Module 4</a></td>
+</tr>
+<tr>
+<td><strong>Context window</strong></td>
+<td>See block_size</td>
+<td><a href="lessons/m09-sampling.html">Module 9</a></td>
+</tr>
+<tr>
+<td><strong>Cross-entropy</strong></td>
+<td>The average of minus the log-probability given to the correct next token; the training loss</td>
+<td><a href="lessons/m05-neural-bigram.html">Module 5</a></td>
+</tr>
+<tr>
+<td><strong>Dropout</strong></td>
+<td>Randomly zeroing activations during training to reduce overfitting; off in eval mode</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>Embedding</strong></td>
+<td>A learned vector for each token (or position), looked up from a table</td>
+<td><a href="lessons/m05-neural-bigram.html">Module 5</a></td>
+</tr>
+<tr>
+<td><strong>Feed-forward network</strong></td>
+<td>The per-token MLP in each block: expand 4×, GELU, shrink</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>GELU</strong></td>
+<td>A smooth version of ReLU, used in the feed-forward network</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>Gradient</strong></td>
+<td>The derivatives of the loss with respect to every parameter</td>
+<td><a href="lessons/m04-gradients.html">Module 4</a></td>
+</tr>
+<tr>
+<td><strong>Gradient descent</strong></td>
+<td>Repeatedly nudging parameters against their gradients to lower the loss</td>
+<td><a href="lessons/m04-gradients.html">Module 4</a></td>
+</tr>
+<tr>
+<td><strong>Greedy decoding</strong></td>
+<td>Always choosing the most likely next token; tends to loop</td>
+<td><a href="lessons/m09-sampling.html">Module 9</a></td>
+</tr>
+<tr>
+<td><strong>Head</strong></td>
+<td>One independent set of query, key and value layers inside multi-head attention</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>KV cache</strong></td>
+<td>Stored keys and values of earlier tokens, so each new token costs one position&rsquo;s work</td>
+<td><a href="lessons/m09-sampling.html">Module 9</a></td>
+</tr>
+<tr>
+<td><strong>LayerNorm</strong></td>
+<td>Normalising each token&rsquo;s vector to mean 0 and variance 1, then scaling and shifting</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>Learning rate</strong></td>
+<td>The size of each gradient-descent step</td>
+<td><a href="lessons/m04-gradients.html">Module 4</a></td>
+</tr>
+<tr>
+<td><strong>Logits</strong></td>
+<td>Raw, unnormalised scores; softmax turns them into probabilities</td>
+<td><a href="lessons/m05-neural-bigram.html">Module 5</a></td>
+</tr>
+<tr>
+<td><strong>Loss</strong></td>
+<td>One number measuring how wrong the model is; training minimises it</td>
+<td><a href="lessons/m03-counting.html">Module 3</a></td>
+</tr>
+<tr>
+<td><strong>Multi-head attention</strong></td>
+<td>Several attention heads in parallel, concatenated and projected back</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>Overfitting</strong></td>
+<td>Improving on training data while getting worse on unseen data</td>
+<td><a href="lessons/m08-train-gpt.html">Module 8</a></td>
+</tr>
+<tr>
+<td><strong>Parameters (weights)</strong></td>
+<td>The numbers a model learns; ours has 824,897</td>
+<td><a href="lessons/m08-train-gpt.html">Module 8</a></td>
+</tr>
+<tr>
+<td><strong>Perplexity</strong></td>
+<td>e to the power of the loss: roughly how many tokens the model is choosing between</td>
+<td><a href="lessons/m03-counting.html">Module 3</a></td>
+</tr>
+<tr>
+<td><strong>Position embedding</strong></td>
+<td>A learned vector per position, added so attention knows the order</td>
+<td><a href="lessons/m06-attention.html">Module 6</a></td>
+</tr>
+<tr>
+<td><strong>Query, key, value</strong></td>
+<td>What a token looks for, what it offers, and what it passes on, in attention</td>
+<td><a href="lessons/m06-attention.html">Module 6</a></td>
+</tr>
+<tr>
+<td><strong>Residual connection</strong></td>
+<td><code>x = x + layer(x)</code>: a direct path for information and gradients</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>Sampling</strong></td>
+<td>Choosing the next token at random according to the probabilities</td>
+<td><a href="lessons/m03-counting.html">Module 3</a></td>
+</tr>
+<tr>
+<td><strong>Softmax</strong></td>
+<td>Exponentiate, then divide by the total: logits to probabilities</td>
+<td><a href="lessons/m05-neural-bigram.html">Module 5</a></td>
+</tr>
+<tr>
+<td><strong>Temperature</strong></td>
+<td>Dividing logits before softmax: below 1 sharpens, above 1 flattens</td>
+<td><a href="lessons/m09-sampling.html">Module 9</a></td>
+</tr>
+<tr>
+<td><strong>Tensor</strong></td>
+<td>An n-dimensional array of numbers with a shape, a type and a device</td>
+<td><a href="lessons/m01-tensors.html">Module 1</a></td>
+</tr>
+<tr>
+<td><strong>Token</strong></td>
+<td>The unit a model reads and writes: here a character, in big LLMs a piece of a word</td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+<tr>
+<td><strong>Tokenizer</strong></td>
+<td>Converts text to token IDs and back</td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+<tr>
+<td><strong>Top-k / top-p</strong></td>
+<td>Sampling only from the k most likely tokens, or from the smallest set whose probabilities reach p</td>
+<td><a href="lessons/m09-sampling.html">Module 9</a></td>
+</tr>
+<tr>
+<td><strong>Transformer block</strong></td>
+<td>Attention then feed-forward, each with LayerNorm and a residual connection</td>
+<td><a href="lessons/m07-transformer-block.html">Module 7</a></td>
+</tr>
+<tr>
+<td><strong>Validation set</strong></td>
+<td>Held-out text used only to measure the model honestly</td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+<tr>
+<td><strong>Vocabulary</strong></td>
+<td>The set of all tokens; ours has 65 characters</td>
+<td><a href="lessons/m02-tokens.html">Module 2</a></td>
+</tr>
+</tbody>
+</table></article></main></div>
+<script src="assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+
+</body>
+</html>

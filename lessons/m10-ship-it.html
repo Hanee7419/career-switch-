@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Ship it on Vercel: Build your own GPT</title>
+<meta name="description" content="Export the weights, rewrite the forward pass in JavaScript, deploy">
+<script>try{var s=JSON.parse(localStorage.getItem("build-your-own-gpt:v1")||"{}");if(s.theme)document.documentElement.setAttribute("data-theme",s.theme)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400..800;1,7..72,400..600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2333'/%3E%3Crect x='17' y='8' width='10' height='16' rx='2' fill='%23ffe066'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
+
+<script>window.COURSE={"root": "../", "modules": [{"n": 0, "slug": "m00-start", "title": "Start here"}, {"n": 1, "slug": "m01-tensors", "title": "Tensors"}, {"n": 2, "slug": "m02-tokens", "title": "Text to numbers"}, {"n": 3, "slug": "m03-counting", "title": "A model made of counting"}, {"n": 4, "slug": "m04-gradients", "title": "How models learn"}, {"n": 5, "slug": "m05-neural-bigram", "title": "Your first neural language model"}, {"n": 6, "slug": "m06-attention", "title": "Attention"}, {"n": 7, "slug": "m07-transformer-block", "title": "The Transformer block"}, {"n": 8, "slug": "m08-train-gpt", "title": "Assemble and train your GPT"}, {"n": 9, "slug": "m09-sampling", "title": "Make it talk"}, {"n": 10, "slug": "m10-ship-it", "title": "Ship it on Vercel"}, {"n": 11, "slug": "m11-to-chatgpt", "title": "From mini-GPT to ChatGPT"}]};</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" aria-controls="sidenav" aria-expanded="false">Modules</button>
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span>GP</span><span>T</span></span><span class="brand-text">Build your own GPT</span></a>
+  <nav aria-label="Site">
+    <a class="hide-s" href="../index.html#path">Course</a>
+    <a href="../playground.html">Playground</a>
+    <button class="icon-btn" id="theme-btn" type="button">Dark mode</button>
+  </nav>
+  <span class="progress-line" aria-hidden="true"></span>
+</header>
+<div class="shell"><nav class="sidenav" id="sidenav" aria-label="Modules"><h2 id="done-count">Modules</h2><ol class="modlist"><li data-mod="m00-start"><a href="../lessons/m00-start.html"><span class="num">00</span><span>Start here</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m01-tensors"><a href="../lessons/m01-tensors.html"><span class="num">01</span><span>Tensors</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m02-tokens"><a href="../lessons/m02-tokens.html"><span class="num">02</span><span>Text to numbers</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m03-counting"><a href="../lessons/m03-counting.html"><span class="num">03</span><span>A model made of counting</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m04-gradients"><a href="../lessons/m04-gradients.html"><span class="num">04</span><span>How models learn</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m05-neural-bigram"><a href="../lessons/m05-neural-bigram.html"><span class="num">05</span><span>Your first neural language model</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m06-attention"><a href="../lessons/m06-attention.html"><span class="num">06</span><span>Attention</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m07-transformer-block"><a href="../lessons/m07-transformer-block.html"><span class="num">07</span><span>The Transformer block</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m08-train-gpt"><a href="../lessons/m08-train-gpt.html"><span class="num">08</span><span>Assemble and train your GPT</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m09-sampling"><a href="../lessons/m09-sampling.html"><span class="num">09</span><span>Make it talk</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m10-ship-it"><a href="../lessons/m10-ship-it.html" aria-current="page"><span class="num">10</span><span>Ship it on Vercel</span><span class="tick" aria-hidden="true"></span></a></li><li data-mod="m11-to-chatgpt"><a href="../lessons/m11-to-chatgpt.html"><span class="num">11</span><span>From mini-GPT to ChatGPT</span><span class="tick" aria-hidden="true"></span></a></li></ol><div class="extra"><a href="../playground.html">Playground</a><a href="../kit/index.html">Deploy kit</a><a href="../glossary.html">Glossary</a></div></nav><main id="main"><article class="lesson"><header class="lesson-head"><div class="lesson-meta"><span>Module 10 of 11</span><span>About 90 minutes</span><span>Lab included</span></div><h1>Ship it on Vercel</h1><p class="lead">Your model is three megabytes of numbers and a few hundred lines of arithmetic. That&rsquo;s small enough to run in any browser, with no server and no API bill. Export the weights, rewrite the forward pass in JavaScript, check it against PyTorch, and put it on the web with Vercel.</p></header><div class="goals"><h2 id="goals">By the end of this module you can</h2><ul>
+<li>Export a PyTorch model to a simple binary format, and explain that format</li>
+<li>Map every layer of your GPT to a few lines of plain JavaScript</li>
+<li>Verify a reimplementation against the original, number for number</li>
+<li>Run your model locally, then deploy it on Vercel</li>
+<li>Explain the project clearly in an interview</li>
+</ul></div>
+<h2 id="why-run-it-in-the-browser">Why run it in the browser?</h2>
+<p>You could put the model behind a Python server and call it over HTTP. For a model this size, the browser is better:</p>
+<ul>
+<li><strong>No server to pay for or babysit.</strong> Vercel serves static files from a global CDN, and its free Hobby plan covers personal projects.</li>
+<li><strong>Private and instant.</strong> After a 3.3 MB download, text is generated on the visitor&rsquo;s own device, and nothing they type leaves it.</li>
+<li><strong>It works everywhere</strong>, phones included.</li>
+</ul>
+<p>The limit is size. Plain JavaScript on the CPU handles our 0.8M parameters easily. Running models with billions of parameters in a browser is possible, but it takes WebGPU and specialised libraries.</p>
+<h2 id="the-file-format">The file format</h2>
+<p>Lab 8 already exported two files. <code>model.json</code> describes the model:</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;mini-gpt-v1&quot;,
+  &quot;config&quot;: {&quot;vocab_size&quot;: 65, &quot;block_size&quot;: 128, &quot;n_layer&quot;: 4, &quot;n_head&quot;: 4, &quot;n_embd&quot;: 128, &quot;dropout&quot;: 0.0},
+  &quot;vocab&quot;: [&quot;\n&quot;, &quot; &quot;, &quot;!&quot;, &quot;$&quot;, &quot;&amp;&quot;, &quot;'&quot;, &quot;,&quot;, &quot;-&quot;, &quot;.&quot;, &quot;3&quot;, &quot;:&quot;, &quot;;&quot;, &quot;?&quot;, &quot;A&quot;, &quot;B&quot;, &quot;...&quot;],
+  &quot;tensors&quot;: [
+    {&quot;name&quot;: &quot;token_embedding_table.weight&quot;, &quot;shape&quot;: [65, 128], &quot;offset&quot;: 0},
+    {&quot;name&quot;: &quot;position_embedding_table.weight&quot;, &quot;shape&quot;: [128, 128], &quot;offset&quot;: 8320},
+    {&quot;name&quot;: &quot;blocks.0.ln1.weight&quot;, &quot;shape&quot;: [128], &quot;offset&quot;: 24704},
+    {&quot;name&quot;: &quot;blocks.0.ln1.bias&quot;, &quot;shape&quot;: [128], &quot;offset&quot;: 24832},
+    {&quot;name&quot;: &quot;blocks.0.sa.heads.0.key.weight&quot;, &quot;shape&quot;: [32, 128], &quot;offset&quot;: 24960},
+    &quot;... 94 tensors in all ...&quot;
+  ]
+}
+</code></pre>
+<p><code>weights.bin</code> is nothing but the 824,897 parameters as 32-bit floats, back to back: 3,299,588 bytes, exactly 4 per parameter. Each tensor&rsquo;s <code>offset</code> says where its numbers start, counted in floats. The names are PyTorch&rsquo;s own paths to each parameter, so <code>blocks.0.sa.heads.0.key.weight</code> is &ldquo;block 0, attention, head 0, key layer, weight&rdquo;.</p>
+<p>Why not put the weights in JSON? Text would be several times bigger and slow to parse. Binary needs no parsing at all: JavaScript wraps the downloaded bytes in one <code>Float32Array</code>, and each tensor becomes a <code>subarray</code>, a view into the same memory with nothing copied.</p>
+<pre><code class="language-javascript">const flat = new Float32Array(arrayBuffer);            // all 824,897 numbers
+for (const t of meta.tensors) {
+  const n = t.shape.reduce((a, b) =&gt; a * b, 1);
+  this.W[t.name] = flat.subarray(t.offset, t.offset + n);   // a view, not a copy
+}
+</code></pre>
+<aside class="note side"><span class="note-title">Byte order</span><p><code>"&lt;f4"</code> in the Python exporter means little-endian 32-bit float. Phones and laptops are little-endian too, so the bytes can be used as-is.</p></aside>
+<h2 id="from-pytorch-to-javascript-line-by-line">From PyTorch to JavaScript, line by line</h2>
+<p>Every operation in your model has a small JavaScript twin. This table is the whole of <code>gpt.js</code>:</p>
+<table>
+<thead>
+<tr>
+<th>PyTorch</th>
+<th>JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>token_embedding_table(idx)</code></td>
+<td>row <code>tokenId</code> of the table: <code>te[tokenId * C + i]</code></td>
+</tr>
+<tr>
+<td><code>+ position_embedding_table(...)</code></td>
+<td><code>+ pe[p * C + i]</code> for position <code>p</code></td>
+</tr>
+<tr>
+<td><code>nn.Linear(in, out)</code></td>
+<td><code>linear()</code>: <code>out[o] = b[o] + Σ W[o * in + i] · x[i]</code></td>
+</tr>
+<tr>
+<td><code>nn.LayerNorm</code></td>
+<td><code>layerNorm()</code>: mean, variance, normalise, scale and shift</td>
+</tr>
+<tr>
+<td><code>q @ k.transpose(-2, -1) * hs**-0.5</code></td>
+<td>a loop over the cached keys</td>
+</tr>
+<tr>
+<td><code>masked_fill(tril == 0, -inf)</code></td>
+<td>nothing: future keys aren&rsquo;t in the cache yet</td>
+</tr>
+<tr>
+<td><code>F.softmax</code></td>
+<td><code>softmax()</code></td>
+</tr>
+<tr>
+<td><code>wei @ v</code></td>
+<td>a weighted sum over the cached values</td>
+</tr>
+<tr>
+<td><code>torch.cat([h(x) for h in heads])</code></td>
+<td>each head writes its own slice of one array</td>
+</tr>
+<tr>
+<td><code>x = x + ...</code></td>
+<td><code>x[i] += tmp[i]</code></td>
+</tr>
+<tr>
+<td><code>nn.GELU(approximate="tanh")</code></td>
+<td><code>gelu()</code>, the formula from module 7</td>
+</tr>
+<tr>
+<td><code>lm_head</code></td>
+<td>one more <code>linear()</code>, giving 65 logits</td>
+</tr>
+</tbody>
+</table>
+<p>Here&rsquo;s <code>linear</code>, the function that does most of the work:</p>
+<pre><code class="language-javascript">// nn.Linear: W is stored row-major as (outDim, inDim), exactly as PyTorch keeps it
+static linear(out, x, W, b, inDim, outDim) {
+  for (let o = 0; o &lt; outDim; o++) {
+    let s = b ? b[o] : 0;
+    const row = o * inDim;
+    for (let i = 0; i &lt; inDim; i++) s += W[row + i] * x[i];
+    out[o] = s;
+  }
+}
+</code></pre>
+<p>There&rsquo;s one real difference in strategy. PyTorch processes all <code>T</code> positions at once as matrices, which suits training. The browser engine processes <strong>one token at a time</strong> and keeps every layer&rsquo;s keys and values in a <strong>KV cache</strong> (module 9), which suits generation: each new character costs a single position&rsquo;s work. That&rsquo;s what makes it about 2 to 5 milliseconds per character.</p>
+<h2 id="check-it-like-an-engineer">Check it like an engineer</h2>
+<p>A reimplementation is only trustworthy once you&rsquo;ve compared it with the original. Feed both the same prompt and compare the 65 logits they produce. The course&rsquo;s engine differs from PyTorch by at most 0.0000038, which is ordinary floating-point rounding: summing in a different order changes the last digits.</p>
+<p>The starter kit automates this. <code>test.html</code> checks each function on inputs with known answers, then loads your model and compares its logits with PyTorch&rsquo;s numbers in <code>test.json</code>, which Lab 10 writes.</p>
+<aside class="note side tip"><span class="note-title">When the checks disagree</span><p>If every unit check passes but the whole model doesn&rsquo;t, compare intermediate values. Print the first few numbers after the embeddings, after block 0, and so on, in both Python and JavaScript. The first place they differ is where the bug is.</p></aside>
+<h2 id="the-starter-kit">The starter kit</h2>
+<p>Download the kit from the <a href="../kit/index.html">Deploy kit page</a>. It&rsquo;s a folder you&rsquo;ll turn into your site:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code>, <code>app.js</code>, <code>style.css</code></td>
+<td>the web app: prompt, temperature, streaming text, the model&rsquo;s top choices</td>
+</tr>
+<tr>
+<td><code>gpt.js</code></td>
+<td>the engine, with six TODOs: <code>linear</code>, <code>layerNorm</code>, <code>gelu</code>, <code>softmax</code>, attention scores, attention output</td>
+</tr>
+<tr>
+<td><code>test.html</code>, <code>test.js</code></td>
+<td>the checks</td>
+</tr>
+<tr>
+<td><code>model/</code></td>
+<td>the course model and its <code>test.json</code>. Swap in your own three files from Lab 10.</td>
+</tr>
+</tbody>
+</table>
+<p>Each TODO in <code>gpt.js</code> explains which PyTorch line it mirrors. The steps:</p>
+<ol>
+<li><strong>Serve the folder.</strong> Browsers won&rsquo;t <code>fetch()</code> files opened straight from disk, so run a tiny web server in the folder: <code>python3 -m http.server 8000</code> (or <code>npx serve .</code>), and open <code>http://localhost:8000/test.html</code>.</li>
+<li><strong>Fill in the TODOs</strong>, reloading <code>test.html</code> after each one, until every check passes. The first check that says &ldquo;Not yet&rdquo; is always the next thing to work on.</li>
+<li><strong>Swap in your model.</strong> Copy <code>model.json</code>, <code>weights.bin</code> and <code>test.json</code> from Lab 10 into <code>model/</code>, and run the checks again.</li>
+<li><strong>Open the app</strong> at <code>http://localhost:8000/</code> and generate.</li>
+</ol>
+<h2 id="deploy-on-vercel">Deploy on Vercel</h2>
+<p>The kit is a static site: plain files, no build step. Vercel serves it as-is.</p>
+<p><strong>Option A: GitHub (recommended).</strong> Create a new GitHub repository, for example <code>my-gpt</code>, and push the folder. On <a href="https://vercel.com">vercel.com</a>, choose <strong>Add New → Project</strong>, import the repository, leave the framework preset as <strong>Other</strong>, and deploy. Every later <code>git push</code> redeploys automatically, and your URL will look like <code>my-gpt.vercel.app</code>.</p>
+<p><strong>Option B: the command line.</strong> With Node installed, run <code>npm install -g vercel</code>, then <code>vercel</code> in the folder (it asks you to log in the first time and suggests sensible defaults), then <code>vercel --prod</code> to publish.</p>
+<p>Then open the link on your phone. Your model, the one you wrote and trained, now runs on any device in the world.</p>
+<div class="callout key"><span class="callout-title">Deployed? Check these three things</span><p>The app says &ldquo;Ready&rdquo; and shows your parameter count. <code>/test.html</code> on the live URL passes every check. Generation works on your phone over mobile data.</p></div>
+<h2 id="tell-people-about-it">Tell people about it</h2>
+<p>You built something most people only use. A short project description might read like this:</p>
+<blockquote>
+<p>Built a GPT-style language model from scratch in PyTorch: character tokenizer, token and position embeddings, 4 Transformer blocks with multi-head causal self-attention, pre-LayerNorm and GELU feed-forward layers, 0.8M parameters. Trained it on Tiny Shakespeare on a T4 GPU to a validation loss of about 1.5. Reimplemented inference in dependency-free JavaScript with a KV cache, verified against PyTorch to within 10⁻⁵, and deployed it on Vercel.</p>
+</blockquote>
+<p>Be ready for the follow-up questions. Each one is answered somewhere in this course:</p>
+<ul>
+<li>Why divide attention scores by \(\sqrt{d}\)? (module 6)</li>
+<li>What problem do residual connections solve? (module 7)</li>
+<li>How did you notice overfitting, and what would you do about it? (module 8)</li>
+<li>What does temperature do, and does it change the model? (module 9)</li>
+<li>What does the KV cache store, and why is it valid? (module 9)</li>
+<li>How did you know your JavaScript was correct? (this module)</li>
+</ul>
+<h2 id="stretch-goals">Stretch goals</h2>
+<ul>
+<li><strong>Never block the page:</strong> move the model into a Web Worker so the interface stays smooth even on slow phones.</li>
+<li><strong>Shrink the download:</strong> store the weights as 8-bit integers with one scale per row. That&rsquo;s 4× smaller, with a small loss in accuracy; measure how much with your checks.</li>
+<li><strong>A Java version:</strong> port <code>step()</code> to Java and serve it from a Spring Boot endpoint, then compare its speed with the browser. It&rsquo;s the same arithmetic, in a language you use every day.</li>
+<li><strong>New text:</strong> retrain on any public-domain book (Project Gutenberg has thousands) or your own writing. Only the vocabulary changes; the code doesn&rsquo;t.</li>
+</ul>
+<section class="lab" id="lab"><h3>Lab 10: Export your weights</h3><p>Write the exporter yourself, inspect the binary file, name your model, and generate <code>test.json</code>. Then download the three files and finish the starter kit, outside Colab.</p><p>Opens in Google Colab, free. About 20 minutes.</p><div class="btns"><a class="btn" href="https://colab.research.google.com/github/Hanee7419/career-switch-/blob/llm-from-scratch/notebooks/lab10-export.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn ghost" href="../notebooks/lab10-export.ipynb" download>Download notebook</a></div></section>
+<section class="quiz" data-quiz="m10-ship-it"><h2 id="quiz">Check your understanding</h2><p class="quiz-score"></p><div class="q"><div class="q-text"><p>Why store the weights as binary float32 rather than JSON?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Browsers can&rsquo;t parse large JSON files</button></li><li><button type="button" data-correct="1">Binary is several times smaller and needs no parsing: a Float32Array can view the bytes directly</button></li><li><button type="button" data-correct="0">JSON can&rsquo;t represent negative numbers</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>824,897 numbers as text would be several times bigger and slow to parse. As raw float32 they&rsquo;re exactly 4 bytes each, and <code>subarray</code> gives each tensor a zero-copy view.</p></div></div><div class="q"><div class="q-text"><p>In <code>weights.bin</code>, what does a tensor&rsquo;s <code>offset</code> count?</p></div><ul class="q-opts"><li><button type="button" data-correct="1">Floats from the start of the file</button></li><li><button type="button" data-correct="0">Bytes from the start of the file</button></li><li><button type="button" data-correct="0">Tensors from the start of the file</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>The exporter and <code>gpt.js</code> both count in floats; multiply by 4 to get bytes.</p></div></div><div class="q"><div class="q-text"><p>Why doesn&rsquo;t the JavaScript engine need the causal mask?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">JavaScript can&rsquo;t represent minus infinity</button></li><li><button type="button" data-correct="1">It processes one token at a time, and the cache only holds earlier positions, so there&rsquo;s nothing in the future to mask</button></li><li><button type="button" data-correct="0">The mask is built into the weights</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>With a KV cache, when position p is processed, only keys 0..p exist. The masking happens by construction.</p></div></div><div class="q"><div class="q-text"><p>Every unit check passes, but the whole model&rsquo;s logits differ from PyTorch. What&rsquo;s a good next step?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Retrain the model</button></li><li><button type="button" data-correct="1">Compare intermediate values (after the embeddings, after each block) in both versions to find the first difference</button></li><li><button type="button" data-correct="0">Increase the tolerance until the check passes</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Bisect the computation. The first intermediate value that disagrees points at the bug, often an index into a row-major array.</p></div></div><div class="q"><div class="q-text"><p>Why do you need a local web server to test the kit?</p></div><ul class="q-opts"><li><button type="button" data-correct="0">Vercel requires it</button></li><li><button type="button" data-correct="1">Browsers block <code>fetch()</code> from pages opened directly from disk, and the app fetches <code>model.json</code> and <code>weights.bin</code></button></li><li><button type="button" data-correct="0">JavaScript modules only run on port 8000</button></li></ul><div class="q-why" aria-live="polite"><p class="verdict"></p><p>Pages opened as <code>file://</code> can&rsquo;t fetch other files. Any static server (<code>python3 -m http.server</code>, <code>npx serve</code>) fixes it.</p></div></div></section>
+<section class="recap"><h2 id="recap">Recap</h2><ul>
+<li>The browser format is <code>model.json</code> (config, vocabulary, tensor names, shapes and offsets) plus <code>weights.bin</code> (raw little-endian float32).</li>
+<li>Every PyTorch layer maps to a short JavaScript loop. A KV cache makes generation one position&rsquo;s work per token.</li>
+<li>Trust a reimplementation only after comparing its outputs with the original&rsquo;s. The kit&rsquo;s checks do it for you.</li>
+<li>Serve the folder locally to test it, then deploy the static files on Vercel through GitHub or the CLI.</li>
+<li>You can now explain every line of a GPT, from tokenizer to deployment.</li>
+</ul></section><div class="finish"><p id="done-label">When the lab runs and the quiz makes sense, mark it done.</p><button class="btn" id="done-btn" type="button" data-slug="m10-ship-it">Mark module as done</button></div><nav class="pager" aria-label="Previous and next module"><a class="prev" href="m09-sampling.html"><small>Previous</small>9. Make it talk</a><a class="next" href="m11-to-chatgpt.html"><small>Next</small>11. From mini-GPT to ChatGPT</a></nav></article></main></div>
+<script src="../assets/app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+
+</body>
+</html>
