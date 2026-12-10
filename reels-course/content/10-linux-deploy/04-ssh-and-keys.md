@@ -33,7 +33,7 @@ It asks for a **passphrase**: use one. It encrypts the private key on disk, so a
 cat ~/.ssh/reelsbot.pub     # this is what you give to the server (safe to share)
 ```
 
-When you create the Oracle VM (lesson 10-06), you paste this public key into the creation form, and Oracle puts it in the server's `~/.ssh/authorized_keys` for the default user (`ubuntu` on Ubuntu images, `opc` on Oracle Linux).
+When you create the Oracle VM (lessons 10-06 and 10-07), you paste this public key into the creation form, and Oracle puts it in the server's `~/.ssh/authorized_keys` for the default user (`ubuntu` on Ubuntu images, `opc` on Oracle Linux).
 
 ## Connect
 
@@ -93,7 +93,7 @@ While that session is open, `http://localhost:8081/actuator/health` on **your la
 
 > [!tip] One more command, run on the server
 > You can also run a single command without an interactive session:
-> `ssh bot 'sudo systemctl status reelsbot --no-pager'` — handy in deploy scripts (lesson 10-07).
+> `ssh bot 'sudo systemctl status reelsbot --no-pager'` — handy in deploy scripts (lesson 10-08).
 
 ## Hardening, briefly
 

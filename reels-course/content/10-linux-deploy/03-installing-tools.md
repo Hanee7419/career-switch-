@@ -76,7 +76,7 @@ echo "Done."
 Line by line, the important bits:
 
 - **`set -euo pipefail`** — without it, a failed command is silently ignored and the script carries on, leaving a half-configured server. Put it at the top of every script you write.
-- **`openjdk-21-jre-headless`** — the server only *runs* Java; it doesn't need the compiler (JDK) because you build the jar on your laptop (lesson 10-07).
+- **`openjdk-21-jre-headless`** — the server only *runs* Java; it doesn't need the compiler (JDK) because you build the jar on your laptop (lesson 10-08).
 - **`id reelsbot || useradd …`** — makes the script **idempotent**: re-running it doesn't fail because the user already exists. (The same idea as your jobs table, applied to servers.)
 - **`PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin`** — installs the downloaders in a shared location instead of one user's home, so the `reelsbot` user (and systemd's restricted environment) can run them from `/usr/local/bin`.
 - **`--depth 1`** — download only the latest code, not the whole history.

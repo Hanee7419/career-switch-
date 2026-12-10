@@ -143,7 +143,7 @@ Automatic tests never touch Instagram or real APIs. But you still want to know t
 yt-dlp 2026.xx · gallery-dl 1.x · model: <flash model>
 ```
 
-Run it after each deploy (lesson 10-07) and from the nightly timer after tool upgrades.
+Run it after each deploy (lesson 10-08) and from the nightly timer after tool upgrades.
 
 ## Run tests automatically
 

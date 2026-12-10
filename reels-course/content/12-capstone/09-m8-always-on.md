@@ -28,7 +28,7 @@ Timers -> backups, tool updates, self-test -> Alerts on Telegram
 
 ## Build steps
 
-### 1. The server (lessons 10-03, 10-06)
+### 1. The server (lessons 10-03, 10-06, 10-07)
 
 Create the A1 VM within the Always Free limits, SSH in, run `provision.sh`, verify tools as the `reelsbot` user.
 
@@ -46,7 +46,7 @@ Create a **second bot** with BotFather for production (lesson 04-02's tip): your
 
 **Phase B — DropboxVaultStore (correct by design):** implement `VaultStore` against the Dropbox API with download → edit → upload-with-`update:<rev>`, retrying on conflict. Switch the bean by config (`bot.vault.store: dropbox`), refresh the concept index from `list_folder`, and remove the bisync timer.
 
-### 5. Deploy (lessons 10-05, 10-07)
+### 5. Deploy (lessons 10-05, 10-08)
 
 Install the unit file with sandboxing (`ProtectSystem=strict`, `ReadWritePaths=/var/lib/reelsbot`, `MemoryMax`, `NoNewPrivileges`), then `deploy.sh`. Watch `journalctl -u reelsbot -f` while you share the first post.
 

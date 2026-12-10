@@ -41,6 +41,9 @@ In the OCI Console: **Compute → Instances → Create instance**.
 
 Look for the **"Always Free-eligible"** label next to the shape and image before you click **Create**.
 
+> [!tip] What does every other option mean?
+> This table is the short version. The next lesson (10-07) goes through the whole Create instance form option by option — what each choice means, what suits the bot, and how to check what you actually picked.
+
 ### "Out of host capacity"
 
 A common error when creating A1 instances: the region has no free Arm capacity at that moment. It's not your mistake. Options: try again later (capacity frees up), try a different **availability domain** in the same region if your region has more than one, or start smaller (1 OCPU / 6 GB) and resize later.
@@ -77,7 +80,7 @@ Oracle may **reclaim** (stop) Always Free compute instances that look idle. Its 
 
 A personal bot that waits for messages most of the day can look idle by these measures. Ways to handle it:
 
-- **Know it can happen**, and make the bot easy to bring back: `provision.sh`, backups (lesson 11-05) and a simple deploy (lesson 10-07) turn a reclamation into a 20-minute rebuild instead of a disaster.
+- **Know it can happen**, and make the bot easy to bring back: `provision.sh`, backups (lesson 11-05) and a simple deploy (lesson 10-08) turn a reclamation into a 20-minute rebuild instead of a disaster.
 - Many people **upgrade the account to Pay As You Go**, because reclamation is aimed at free-only accounts (check Oracle's current docs for the exact policy). Always Free resources stay free within their limits on a paid account — but anything **beyond** the limits is then billed. If you do this, set a **budget with alerts** (Billing → Budgets) at a tiny amount so any accidental charge emails you immediately.
 - Don't run fake load just to look busy — it's wasteful and against the spirit of the free tier.
 

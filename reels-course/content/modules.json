@@ -9,7 +9,7 @@
   { "id": "m07", "n": 7, "dir": "07-llms", "stage": "LLM", "title": "LLMs: turning text into knowledge", "blurb": "How language models work, choosing one for free, prompting, structured JSON output, long inputs and linking ideas." },
   { "id": "m08", "n": 8, "dir": "08-obsidian", "stage": "Obsidian", "title": "Obsidian and knowledge design", "blurb": "Markdown, vaults, properties, links and a note system your bot can fill without making a mess." },
   { "id": "m09", "n": 9, "dir": "09-sync", "stage": "Sync", "title": "Getting notes onto your phone", "blurb": "How file sync works, your options on iPhone, Remotely Save with Dropbox, and syncing from a server." },
-  { "id": "m10", "n": 10, "dir": "10-linux-deploy", "stage": "Server", "title": "Linux and running 24/7", "blurb": "The shell, permissions, installing tools, SSH, systemd and Oracle Cloud's Always Free tier." },
+  { "id": "m10", "n": 10, "dir": "10-linux-deploy", "stage": "Server", "title": "Linux and running 24/7", "blurb": "The shell, permissions, installing tools, SSH, systemd, Oracle Cloud's Always Free tier and every choice on its Create instance screen." },
   { "id": "m11", "n": 11, "dir": "11-reliability", "stage": "Harden", "title": "Reliable, safe and testable", "blurb": "Locking the bot to you, a job queue, retries and idempotency, tests, secrets and backups." },
   { "id": "m12", "n": 12, "dir": "12-capstone", "stage": "Build", "title": "Capstone: build it from scratch", "blurb": "Nine milestones from an echo bot to an always-on knowledge pipeline, then how to talk about it in interviews." }
 ]

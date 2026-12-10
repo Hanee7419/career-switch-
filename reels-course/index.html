@@ -262,14 +262,17 @@ const isYmd=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
 const okId=k=>typeof k==='string'&&/^[a-z0-9-]{2,40}$/.test(k);
 
 /* ---------- state ---------- */
-let S={v:1,start:null,goal:2,done:{},review:{},tasks:{},quiz:{},notes:{},last:null,updatedAt:0};
+let S={v:2,start:null,goal:2,done:{},review:{},tasks:{},quiz:{},notes:{},last:null,updatedAt:0};
+/* v2 (Dec 2026): a new lesson 10-07 was added, so the old 10-07 (shipping updates) became 10-08 */
+function renumberV2(o){for(const m of[o.done,o.review,o.tasks,o.quiz,o.notes])if('10-07' in m){m['10-08']=m['10-07'];delete m['10-07']}if(o.last==='10-07')o.last='10-08'}
 function clean(j){
-  const o={v:1,start:isYmd(j.start)?j.start:null,goal:[1,2,3,4].includes(+j.goal)?+j.goal:2,done:{},review:{},tasks:{},quiz:{},notes:{},last:okId(j.last)?j.last:null,updatedAt:+j.updatedAt||0};
+  const o={v:2,start:isYmd(j.start)?j.start:null,goal:[1,2,3,4].includes(+j.goal)?+j.goal:2,done:{},review:{},tasks:{},quiz:{},notes:{},last:okId(j.last)?j.last:null,updatedAt:+j.updatedAt||0};
   if(j.done&&typeof j.done==='object')for(const[k,v]of Object.entries(j.done))if(okId(k)&&+v)o.done[k]=+v;
   if(j.review&&typeof j.review==='object')for(const k of Object.keys(j.review))if(okId(k)&&j.review[k])o.review[k]=1;
   if(j.tasks&&typeof j.tasks==='object')for(const[k,v]of Object.entries(j.tasks))if(okId(k)&&v&&typeof v==='object'){const t={};for(const[i,x]of Object.entries(v))if(/^\d{1,2}$/.test(i)&&x)t[i]=1;if(Object.keys(t).length)o.tasks[k]=t}
   if(j.quiz&&typeof j.quiz==='object')for(const[k,v]of Object.entries(j.quiz))if(okId(k)&&v&&typeof v==='object'){const t={};for(const[i,x]of Object.entries(v))if(/^\d{1,2}$/.test(i)&&(x==='y'||x==='n'))t[i]=x;if(Object.keys(t).length)o.quiz[k]=t}
   if(j.notes&&typeof j.notes==='object')for(const[k,v]of Object.entries(j.notes))if(okId(k)&&typeof v==='string'&&v.trim())o.notes[k]=v.slice(0,20000);
+  if(!(+j.v>=2))renumberV2(o);
   return o;
 }
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&typeof j==='object')S=clean(j)}catch(e){}
@@ -465,7 +468,7 @@ document.addEventListener('click',e=>{
   if(a==='qy'||a==='qn'){const i=b.dataset.i,v=a==='qy'?'y':'n',q=S.quiz[param]||(S.quiz[param]={});if(q[i]===v)delete q[i];else q[i]=v;if(!Object.keys(q).length)delete S.quiz[param];touch();const p=b.parentNode;p.querySelector('[data-act=qy]').setAttribute('aria-pressed',(S.quiz[param]||{})[i]==='y');p.querySelector('[data-act=qn]').setAttribute('aria-pressed',(S.quiz[param]||{})[i]==='n');return}
   if(a==='dlnotes'){downloadNotes();return}
   if(a==='export'){download('reels-course-progress.json',JSON.stringify(S,null,2),'application/json');return}
-  if(a==='reset'){if(confirmReset()){const st=ymd(Date.now());S={v:1,start:st,goal:S.goal,done:{},review:{},tasks:{},quiz:{},notes:{},last:null,updatedAt:0};touch();render(true);toast('Progress reset')}return}
+  if(a==='reset'){if(confirmReset()){const st=ymd(Date.now());S={v:2,start:st,goal:S.goal,done:{},review:{},tasks:{},quiz:{},notes:{},last:null,updatedAt:0};touch();render(true);toast('Progress reset')}return}
   if(a==='connect'){const c=($('#code').value||'').trim();if(c.length<8){toast('Use at least 8 characters for the sync code');return}cloudConnect(c,true).then(()=>render(false));return}
   if(a==='disconnect'){cloudDisconnect();render(false);return}
 });

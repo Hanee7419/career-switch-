@@ -1,5 +1,5 @@
 ---
-id: 10-07
+id: 10-08
 title: Shipping updates safely (build, copy, switch, roll back)
 minutes: 35
 summary: A deploy routine you can run half-asleep — build and test the jar locally, upload it as a new release, back up the database, switch a symlink, restart, verify with logs and health, and roll back in one command — wrapped in a script.

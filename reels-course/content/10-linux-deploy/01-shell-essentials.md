@@ -46,7 +46,7 @@ mv old.txt new.txt                     # move or rename
 rm file.txt                            # delete a file — there is no recycle bin!
 rm -r folder/                          # delete a folder and everything in it — double-check first
 touch notes.md                         # create an empty file (or update its timestamp)
-ln -sfn /opt/reelsbot/releases/reelsbot-0.3.0.jar /opt/reelsbot/current.jar   # symbolic link (lesson 10-07)
+ln -sfn /opt/reelsbot/releases/reelsbot-0.3.0.jar /opt/reelsbot/current.jar   # symbolic link (lesson 10-08)
 ```
 
 > [!warning] `rm` is forever
