@@ -162,5 +162,5 @@ All of that comes from the **download step's metadata** (lesson 05-04). Keep the
 
 ## Go deeper
 
-- [JUnit User Guide: Parameterized tests](https://docs.junit.org/current/user-guide/#writing-tests-parameterized-tests) — `@CsvSource`, `@ValueSource` and more.
+- [JUnit](https://junit.org) — open the User Guide and find "Parameterized Classes and Tests" for `@CsvSource`, `@ValueSource` and more.
 - [regex101](https://regex101.com) — test patterns interactively (choose the Java flavour).

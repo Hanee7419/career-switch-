@@ -46,7 +46,7 @@ Content-Type: application/json
 }
 ```
 
-The answer comes back in `candidates[0].content.parts[0].text`. Pick a current **Flash** or **Flash-Lite** model in Google AI Studio for this — they're fast and included in the free tier — and copy its exact model ID from there, because model names change every few months.
+The answer comes back in `candidates[0].content.parts[0].text`. (Google's docs now also present a newer **Interactions API** and label `generateContent` as the older interface; `generateContent` keeps working, and the OpenAI-compatible endpoint in lesson 07-04 accepts images too. Check the current docs when you build.) Pick a current **Flash** or **Flash-Lite** model in Google AI Studio for this — they're fast and included in the free tier — and copy its exact model ID from there, because model names change every few months.
 
 In Java with `RestClient` (lesson 03-04):
 

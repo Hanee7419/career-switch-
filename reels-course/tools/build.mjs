@@ -45,6 +45,13 @@ marked.use({
       const ext = /^https?:\/\//.test(href);
       return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''}${ext ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
     },
+    html(token) {
+      // Lessons are Markdown: only the callout wrappers produced by callouts() may pass through as HTML.
+      // Anything else that looks like a tag (e.g. "Saved: <title>") is shown as text, so it can't break the page.
+      const t = token.text.trim();
+      if (/^<div class="callout c-[a-z]+"><div class="callout-title">[^<]*<\/div>$/.test(t) || t === '</div>') return token.text;
+      return esc(token.text);
+    },
     table(token) {
       // wrap tables so they scroll sideways on phones
       const header = token.header.map((c, i) => `<th${token.align[i] ? ` style="text-align:${token.align[i]}"` : ''}>${this.parser.parseInline(c.tokens)}</th>`).join('');

@@ -1,6 +1,6 @@
 # Build the Reels → Obsidian bot — a from-scratch course
 
-A detailed course, with a built-in progress tracker, on everything you need to learn to build a Telegram bot that turns Instagram posts and reels into linked Obsidian notes:
+A detailed course of 80 lessons (about 80,000 words), with a built-in progress tracker, on everything you need to learn to build a Telegram bot that turns Instagram posts and reels into linked Obsidian notes:
 
 - **Start here** — the whole pipeline, study method and machine setup
 - **Web basics** — clients and servers, HTTP, JSON, APIs, auth, rate limits, curl

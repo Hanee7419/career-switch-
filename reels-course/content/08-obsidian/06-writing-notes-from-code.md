@@ -186,5 +186,5 @@ The second test is the important one: **running the same post twice adds nothing
 
 ## Go deeper
 
-- [JUnit User Guide](https://docs.junit.org/current/user-guide/) — assertions and test structure for the golden-file tests.
+- [JUnit](https://junit.org) — the User Guide covers assertions and test structure for the golden-file tests.
 - [Martin Fowler: Self-testing code](https://martinfowler.com/bliki/SelfTestingCode.html) — why tests like these pay for themselves.

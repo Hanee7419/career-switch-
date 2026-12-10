@@ -60,7 +60,7 @@ These all accept that same request shape at `{base-url}/chat/completions`:
 | OpenRouter | `https://openrouter.ai/api/v1` | OpenRouter key |
 | Ollama (local) | `http://localhost:11434/v1` | any non-empty string (ignored) |
 
-Provider-specific features (like Gemini's native image handling or special parameters) may need their **native** APIs, but plain chat with text works everywhere through this one shape.
+Provider-specific features may need a provider's **native** API (Google, for instance, now promotes its newer Interactions API alongside the older `generateContent`), but plain chat with text works everywhere through this one shape — which is exactly why the bot uses it.
 
 ## The records
 
