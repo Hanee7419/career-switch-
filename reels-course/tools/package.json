@@ -1,0 +1,10 @@
+{
+  "name": "reels-course-build",
+  "private": true,
+  "type": "module",
+  "description": "Turns content/*.md lessons into data/*.json for the course site. Run: npm install && node build.mjs",
+  "dependencies": {
+    "highlight.js": "^11.11.1",
+    "marked": "^18.0.0"
+  }
+}

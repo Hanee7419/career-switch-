@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build the Reels → Obsidian bot</title>
+<meta name="description" content="A detailed, from-scratch course on everything you need to build a Telegram bot that turns Instagram posts and reels into linked Obsidian notes: web basics, Java, Spring Boot, Telegram, downloading media, OCR, Whisper, LLMs, Obsidian, sync, Linux and deployment. With a progress tracker.">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141417" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* IDEA   a study desk for one project: the bot's pipeline is the map of the course
+   COLOUR paper #f6f5f1, ink #17171a, violet #5b47e0 for progress; night #141417 / #a99bff
+   TYPE   Inter Tight for headings and figures, Inter for reading, JetBrains Mono for code */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f1,#141417);--card:light-dark(#fff,#1c1c21);--ink:light-dark(#17171a,#ecebf2);--mute:light-dark(#5a5a66,#a3a2b1);
+--line:light-dark(#dedcd4,#2f2f38);--soft:light-dark(#efede6,#202027);--acc:light-dark(#5b47e0,#a99bff);--acc-soft:light-dark(#ebe7ff,#2a2547);
+--on-acc:light-dark(#fff,#141417);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a3530b,#f0a35e);--bad:light-dark(#b3261e,#ff8a80);
+--code-bg:light-dark(#f3f1ea,#18181d);--d0:light-dark(#e7e4da,#26262e);--d1:light-dark(#c9c0ff,#3d3570);--d2:light-dark(#8f7ff0,#6c5fd0);--d3:light-dark(#5b47e0,#a99bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,h4,.fig{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.015em;line-height:1.15;margin:0}
+a{color:var(--acc);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.small{font-size:14px;color:var(--mute)}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:5px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;background:var(--card)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.chip[data-s=ok] i{background:var(--ok)}.chip[data-s=busy] i{background:var(--warn)}.chip[data-s=err] i{background:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-block:14px}
+.top h1{font-size:clamp(22px,2.6vw,28px);font-weight:700}
+.top h1 a{color:inherit;text-decoration:none}
+.top .desc{color:var(--mute);font-size:15px;margin-right:auto}
+@media(max-width:640px){.top .desc{display:none}.top h1{margin-right:auto}}
+
+/* hero */
+.band{background:var(--soft);border-block:1px solid var(--line)}
+.hero{display:grid;gap:22px 36px;padding-block:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)}}
+.read .fig{font-size:clamp(56px,7vw,84px);font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:10px}
+.read .fig small{font-size:20px;color:var(--mute);font-weight:600;letter-spacing:0}
+.read .sub{font-weight:600;margin-top:6px}
+.read .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;margin-top:8px}
+.read .meta b{color:var(--ink);font-weight:600}
+.bar{display:block;height:8px;background:var(--d0);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.read .bar{margin-top:14px;max-width:420px}
+.pipe-h{font-size:13px;color:var(--mute);margin:0 0 8px;font-weight:500}
+.pipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.st{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink);position:relative}
+.st:hover{border-color:var(--acc)}
+.st b{font-size:12.5px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;gap:1px;overflow-wrap:anywhere}
+.st b span{color:var(--mute);font-weight:500;font-size:11.5px;font-variant-numeric:tabular-nums}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--d0)}
+.dots i.on{background:var(--acc)}
+.dots i.rv{box-shadow:0 0 0 1.5px var(--warn) inset}
+.st.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tab{min-height:50px;padding:0 14px;display:flex;align-items:center;text-decoration:none;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;flex:none}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+main{padding-block:22px 120px}
+.vh{font-size:clamp(26px,3vw,34px);font-weight:700;margin-bottom:6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+
+/* cards and lists */
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:19px;margin-bottom:10px}
+.next{display:grid;gap:10px}
+.nx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.nx:hover{border-color:var(--acc)}
+.nx .n{font:600 13px/1 "JetBrains Mono",monospace;color:var(--acc);background:var(--acc-soft);padding:7px 8px;border-radius:7px;grid-row:span 2}
+.nx b{font-weight:600;line-height:1.3}
+.nx span{font-size:14px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.stat .fig{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.heat i{border-radius:3px;background:var(--d0)}
+.heat i[data-l="1"]{background:var(--d1)}.heat i[data-l="2"]{background:var(--d2)}.heat i[data-l="3"]{background:var(--d3)}
+.heat i.today{outline:1.5px solid var(--ink);outline-offset:0}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+.mod{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.mod>summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.mod>summary::-webkit-details-marker{display:none}
+.mod .mn{font:600 13px/1 "JetBrains Mono",monospace;color:var(--acc);background:var(--acc-soft);padding:8px 9px;border-radius:8px}
+.mod h3{font-size:18px}
+.mod .mb{grid-column:2/4;font-size:14px;color:var(--mute)}
+.mod .mp{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mod .bar{grid-column:2/4;height:5px;margin-top:4px}
+.ls{list-style:none;margin:0;padding:0 8px 8px}
+.lr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 6px;border-top:1px solid var(--line);padding:4px 6px}
+.lr a{color:var(--ink);text-decoration:none;padding:8px 0;display:block}
+.lr a:hover b{color:var(--acc)}
+.lr b{font-weight:500;line-height:1.35;display:block}
+.lr small{color:var(--mute);font-size:13px}
+.lr .mins{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.ck::before{content:"";width:22px;height:22px;border:2px solid var(--mute);border-radius:7px;box-sizing:border-box}
+.ck[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-size:16px;background-position:center;background-repeat:no-repeat}
+.search{width:100%;max-width:420px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:16px}
+.tagrv{font-size:12px;color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+
+/* lesson */
+.crumbs{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.crumbs a{color:var(--mute)}
+.lh{font-size:clamp(28px,3.6vw,40px);font-weight:700;max-width:24ch}
+.lh:focus{outline:none}
+.lsum{font-size:18px;color:var(--mute);margin:10px 0 0;max-width:62ch}
+.lmeta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.prog{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:40;width:0}
+.doc{max-width:72ch}
+.doc>*:first-child{margin-top:0}
+.doc h2{font-size:26px;margin:40px 0 12px;padding-top:6px}
+.doc h3{font-size:20px;margin:28px 0 8px}
+.doc h4{font-size:17px;margin:22px 0 6px}
+.doc p,.doc ul,.doc ol{margin:0 0 14px}
+.doc ul,.doc ol{padding-left:24px}
+.doc li{margin:4px 0}
+.doc li>p{margin:0 0 6px}
+.doc strong{font-weight:600}
+.doc hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.doc blockquote{margin:0 0 14px;padding:4px 16px;border-left:3px solid var(--line);color:var(--mute)}
+.doc :not(pre)>code{font:0.88em "JetBrains Mono",ui-monospace,monospace;background:var(--code-bg);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.code{position:relative;margin:0 0 16px}
+.code pre{margin:0;padding:14px 16px;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+.code-lang{position:absolute;top:6px;right:10px;font:600 11px/1 "JetBrains Mono",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:12px}
+.doc table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+.doc th,.doc td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.doc th{font-weight:600;background:var(--soft)}
+.doc tr:last-child td{border-bottom:0}
+.callout{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 16px 2px;margin:0 0 16px;background:var(--card)}
+.callout-title{font-weight:600;margin-bottom:6px;font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+.c-tip{border-left-color:var(--ok)}.c-warning,.c-mistake{border-left-color:var(--warn)}.c-danger{border-left-color:var(--bad)}
+.c-analogy{border-left-color:#c2410c}.c-bot{border-left-color:var(--acc);background:var(--acc-soft)}
+.c-example,.c-info,.c-note{border-left-color:var(--mute)}
+.flow{display:grid;gap:8px;margin:0 0 18px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:var(--card)}
+.flow-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flow-step{display:inline-flex;flex-direction:column;padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.25}
+.flow-step small{font-weight:400;color:var(--mute);font-size:12px}
+.flow-arrow{color:var(--acc);font-weight:700}
+.sec{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);max-width:72ch}
+.sec>h2{font-size:24px;margin-bottom:6px}
+.sec>p.small{margin:0 0 12px}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 4px;align-items:start;padding:8px 12px 4px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.task .ck{margin-top:-4px}
+.task .tx>*:last-child{margin-bottom:6px}
+.task.on .tx{color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin-bottom:10px}
+.q .qq>*:last-child{margin-bottom:8px}
+.q .qa{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+.q .qa>*:last-child{margin-bottom:8px}
+.q .qb{display:flex;flex-wrap:wrap;gap:8px}
+.q .qb .btn[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc)}
+.notes{width:100%;min-height:150px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);resize:vertical;line-height:1.55}
+.lfoot{position:sticky;bottom:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);margin-top:30px}
+.lfoot .in{display:flex;gap:8px;align-items:center;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
+.lfoot .grow{flex:1}
+@media(max-width:640px){.lfoot .in{flex-wrap:nowrap;gap:6px}.lfoot .btn{min-height:40px;padding:0 11px;font-size:14px}.lfoot .grow{display:none}.lfoot .btn:last-child{margin-left:auto}}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;max-width:72ch}
+.pn a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pn a:hover{border-color:var(--acc)}
+.pn small{display:block;color:var(--mute);font-size:13px}
+.pn .r{text-align:right}
+.deeper ul{padding-left:20px}
+.loading{color:var(--mute);padding:30px 0}
+
+/* settings + misc */
+.fld{display:grid;gap:6px;margin-bottom:16px;max-width:520px}
+.fld label{font-weight:600}
+.fld input,.fld select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.notecard{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;margin-bottom:10px}
+.notecard h3{font-size:17px;margin-bottom:6px}
+.notecard pre{white-space:pre-wrap;font:15px/1.55 Inter,sans-serif;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:60;box-shadow:0 6px 24px rgb(0 0 0 / .2);max-width:90vw}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+
+/* code colours */
+.hljs-comment,.hljs-quote{color:light-dark(#6f6f7a,#8c8b99);font-style:italic}
+.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-section,.hljs-doctag{color:light-dark(#7a2ad6,#c7a6ff)}
+.hljs-string,.hljs-regexp,.hljs-addition,.hljs-meta .hljs-string{color:light-dark(#1d7a3b,#7fd99b)}
+.hljs-number,.hljs-symbol,.hljs-bullet{color:light-dark(#a1480b,#f5ad6a)}
+.hljs-title,.hljs-title.function_,.hljs-name{color:light-dark(#1c5fbf,#8ab8ff)}
+.hljs-type,.hljs-built_in,.hljs-title.class_{color:light-dark(#9b2c5c,#ff9ec4)}
+.hljs-attr,.hljs-attribute,.hljs-variable,.hljs-template-variable,.hljs-property{color:light-dark(#9a5b00,#f2c46d)}
+.hljs-meta,.hljs-tag{color:light-dark(#5b5b66,#a8a7b6)}
+.hljs-deletion{color:var(--bad)}
+.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}
+</style>
+</head>
+<body>
+<div class="prog" id="prog" hidden></div>
+<header class="wrap top">
+  <h1><a href="#/today">Build the Reels → Obsidian bot</a></h1>
+  <span class="desc">A from-scratch course · Java · Spring Boot · Telegram · LLMs · Obsidian</span>
+  <span class="chip" id="chip" data-s="ok" role="status"><i></i><span id="chipT">Saved on this device</span></span>
+</header>
+
+<section class="band" id="band">
+  <div class="wrap hero">
+    <div class="read">
+      <div class="fig"><span id="rDone">0</span><small id="rOf">of 0 lessons</small></div>
+      <div class="sub" id="rSub">Day 1</div>
+      <div class="meta" id="rMeta"></div>
+      <span class="bar"><i id="rBar" style="width:0"></i></span>
+    </div>
+    <div>
+      <p class="pipe-h">The course follows the bot's pipeline. Each dot is a lesson.</p>
+      <div class="pipe" id="pipe"></div>
+    </div>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap in" id="tabs">
+    <a class="tab" href="#/today" data-v="today">Today</a>
+    <a class="tab" href="#/course" data-v="course">Course</a>
+    <a class="tab" href="#/review" data-v="review">Review</a>
+    <a class="tab" href="#/notes" data-v="notes">My notes</a>
+    <a class="tab" href="#/settings" data-v="settings">Settings</a>
+  </div>
+</nav>
+
+<main class="wrap" id="main" tabindex="-1"><p class="loading">Loading the course…</p></main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='rto.progress.v1',CODE_LS='rto.code',THEME_LS='rto.theme';
+const DAY=864e5;
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const isYmd=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const okId=k=>typeof k==='string'&&/^[a-z0-9-]{2,40}$/.test(k);
+
+/* ---------- state ---------- */
+let S={v:1,start:null,goal:2,done:{},review:{},tasks:{},quiz:{},notes:{},last:null,updatedAt:0};
+function clean(j){
+  const o={v:1,start:isYmd(j.start)?j.start:null,goal:[1,2,3,4].includes(+j.goal)?+j.goal:2,done:{},review:{},tasks:{},quiz:{},notes:{},last:okId(j.last)?j.last:null,updatedAt:+j.updatedAt||0};
+  if(j.done&&typeof j.done==='object')for(const[k,v]of Object.entries(j.done))if(okId(k)&&+v)o.done[k]=+v;
+  if(j.review&&typeof j.review==='object')for(const k of Object.keys(j.review))if(okId(k)&&j.review[k])o.review[k]=1;
+  if(j.tasks&&typeof j.tasks==='object')for(const[k,v]of Object.entries(j.tasks))if(okId(k)&&v&&typeof v==='object'){const t={};for(const[i,x]of Object.entries(v))if(/^\d{1,2}$/.test(i)&&x)t[i]=1;if(Object.keys(t).length)o.tasks[k]=t}
+  if(j.quiz&&typeof j.quiz==='object')for(const[k,v]of Object.entries(j.quiz))if(okId(k)&&v&&typeof v==='object'){const t={};for(const[i,x]of Object.entries(v))if(/^\d{1,2}$/.test(i)&&(x==='y'||x==='n'))t[i]=x;if(Object.keys(t).length)o.quiz[k]=t}
+  if(j.notes&&typeof j.notes==='object')for(const[k,v]of Object.entries(j.notes))if(okId(k)&&typeof v==='string'&&v.trim())o.notes[k]=v.slice(0,20000);
+  return o;
+}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&typeof j==='object')S=clean(j)}catch(e){}
+if(!S.start)S.start=ymd(Date.now());
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+function touch(){S.updatedAt=Date.now();saveLocal();if(cloudKey)schedulePush();paintChip()}
+
+/* ---------- theme ---------- */
+function applyTheme(t){if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+try{applyTheme(localStorage.getItem(THEME_LS)||'auto')}catch(e){}
+
+/* ---------- course data ---------- */
+let IDX=null,FLAT=[],BYID={};
+const lessonCache={};
+async function loadIndex(){
+  const r=await fetch('data/index.json',{cache:'no-cache'});
+  if(!r.ok)throw new Error('index '+r.status);
+  IDX=await r.json();FLAT=[];BYID={};
+  IDX.modules.forEach(m=>m.lessons.forEach((l,i)=>{const x={...l,mod:m,pos:i+1,of:m.lessons.length,n:FLAT.length};FLAT.push(x);BYID[l.id]=x}));
+}
+async function loadLesson(id){
+  if(lessonCache[id])return lessonCache[id];
+  const r=await fetch('data/lessons/'+encodeURIComponent(id)+'.json',{cache:'no-cache'});
+  if(!r.ok)throw new Error('lesson '+r.status);
+  return lessonCache[id]=await r.json();
+}
+
+/* ---------- derived ---------- */
+const isDone=id=>!!S.done[id];
+const doneCount=()=>FLAT.filter(l=>isDone(l.id)).length;
+function byDay(){const m={};for(const t of Object.values(S.done)){const d=ymd(t);m[d]=(m[d]||0)+1}return m}
+function streak(){const m=byDay();let d=new Date();d.setHours(12,0,0,0);if(!m[ymd(d)])d=new Date(d-DAY);let n=0;while(m[ymd(d)]){n++;d=new Date(d-DAY)}return n}
+function dayNum(){const a=new Date(S.start+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.max(1,Math.round((b-a)/DAY)+1)}
+const upNext=n=>FLAT.filter(l=>!isDone(l.id)).slice(0,n);
+const minsLeft=()=>FLAT.filter(l=>!isDone(l.id)).reduce((a,l)=>a+l.minutes,0);
+const hrs=m=>m<60?m+' min':(Math.round(m/6)/10)+' h';
+const modDone=m=>m.lessons.filter(l=>isDone(l.id)).length;
+
+/* ---------- hero ---------- */
+function paintHero(curMod){
+  const d=doneCount(),t=FLAT.length,today=byDay()[ymd(Date.now())]||0;
+  $('#rDone').textContent=d;$('#rOf').textContent='of '+t+' lessons';
+  $('#rSub').textContent='Day '+dayNum()+' · '+(today>=S.goal?'today\'s goal done ✓':today+' of '+S.goal+' lessons today');
+  $('#rMeta').innerHTML='<span><b>'+streak()+'</b> day streak</span><span><b>'+hrs(minsLeft())+'</b> of study left</span><span><b>'+Object.keys(S.review).length+'</b> to review</span>';
+  $('#rBar').style.width=(t?d/t*100:0)+'%';
+  $('#pipe').innerHTML=IDX.modules.map(m=>'<a class="st'+(curMod===m.id?' cur':'')+'" href="#/course/'+m.id+'" title="'+esc(m.title)+'"><b>'+esc(m.stage)+'<span>'+modDone(m)+'/'+m.lessons.length+'</span></b><span class="dots">'+m.lessons.map(l=>'<i class="'+(isDone(l.id)?'on':'')+(S.review[l.id]?' rv':'')+'"></i>').join('')+'</span></a>').join('');
+}
+
+/* ---------- router ---------- */
+let view='today',param='';
+function route(){
+  const h=location.hash.replace(/^#\/?/,'');const [v,p]=h.split('/');
+  view=['today','course','lesson','review','notes','settings'].includes(v)?v:'today';param=p||'';
+  if(v==='l'){view='lesson';param=p||''}
+  document.querySelectorAll('.tab').forEach(a=>{if(a.dataset.v===(view==='lesson'?'course':view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  render(true);
+}
+window.addEventListener('hashchange',route);
+
+function render(nav){
+  const lessonView=view==='lesson'&&BYID[param];
+  $('#band').hidden=!!lessonView;$('#prog').hidden=!lessonView;
+  paintHero(lessonView?BYID[param].mod.id:(view==='course'?param:''));
+  const m=$('#main');
+  if(view==='today')m.innerHTML=vToday();
+  else if(view==='course')m.innerHTML=vCourse();
+  else if(view==='review')m.innerHTML=vReview();
+  else if(view==='notes')m.innerHTML=vNotes();
+  else if(view==='settings')m.innerHTML=vSettings();
+  else if(view==='lesson'){if(!BYID[param]){m.innerHTML='<p class="empty">That lesson doesn\'t exist. <a href="#/course">See all lessons</a>.</p>'}else{vLesson(param,nav);return}}
+  if(nav){window.scrollTo(0,0)}
+  if(view==='course'&&param&&nav){const el=document.getElementById(param);if(el){el.open=true;el.scrollIntoView({block:'start'})}}
+}
+
+/* ---------- views ---------- */
+function nxCard(l){return '<a class="nx" href="#/l/'+l.id+'"><span class="n">'+esc(l.id)+'</span><b>'+esc(l.title)+'</b><span>'+esc(l.mod.title)+' · '+l.minutes+' min</span></a>'}
+function heat(){
+  const m=byDay(),cells=[],today=new Date();today.setHours(12,0,0,0);
+  const end=new Date(today.getTime()+(6-today.getDay())*DAY);
+  for(let i=83;i>=0;i--){const d=new Date(end-i*DAY),k=ymd(d),c=m[k]||0,fut=d>today;cells.push('<i '+(fut?'style="opacity:.25"':'data-l="'+Math.min(3,c)+'"')+(k===ymd(today)?' class="today"':'')+' title="'+k+': '+c+' lesson'+(c===1?'':'s')+'"></i>')}
+  return '<div class="heat" aria-label="Lessons finished per day, last 12 weeks">'+cells.join('')+'</div><div class="legend">Less <i style="background:var(--d0)"></i><i style="background:var(--d1)"></i><i style="background:var(--d2)"></i><i style="background:var(--d3)"></i> More</div>';
+}
+function vToday(){
+  const today=byDay()[ymd(Date.now())]||0,goalMet=today>=S.goal;
+  const nxt=upNext(goalMet?1:Math.max(1,S.goal-today));
+  const last=S.last&&BYID[S.last]&&!isDone(S.last)?BYID[S.last]:null;
+  let h='<h2 class="vh">'+(doneCount()===FLAT.length&&FLAT.length?'You finished the course 🎉':goalMet?'Goal met for today':'Today\'s lessons')+'</h2>';
+  h+='<p class="lede">'+(goalMet?'Nice work. If you have energy left, here is the next one — otherwise rest and come back tomorrow.':'Aim for '+S.goal+' lessons a day. Read, do the "Try it" tasks, answer the check questions, then mark the lesson done.')+'</p>';
+  h+='<div class="grid2"><div class="card"><h3>'+(goalMet?'Optional next':'Up next')+'</h3>';
+  if(last&&!nxt.some(x=>x.id===last.id))h+='<p class="small" style="margin:0 0 8px">Continue where you left off:</p><div class="next" style="margin-bottom:14px">'+nxCard(last)+'</div>';
+  h+=nxt.length?'<div class="next">'+nxt.map(nxCard).join('')+'</div>':'<p class="empty">Every lesson is done. Head to Review to revisit anything you flagged.</p>';
+  h+='</div><div class="card"><h3>Your progress</h3><div class="stats">'+
+    '<div class="stat"><div class="fig">'+doneCount()+'</div><span>lessons done of '+FLAT.length+'</span></div>'+
+    '<div class="stat"><div class="fig">'+streak()+'</div><span>day streak</span></div>'+
+    '<div class="stat"><div class="fig">'+hrs(FLAT.filter(l=>isDone(l.id)).reduce((a,l)=>a+l.minutes,0))+'</div><span>studied</span></div>'+
+    '<div class="stat"><div class="fig">'+Math.ceil(FLAT.filter(l=>!isDone(l.id)).length/S.goal)+'</div><span>days to finish at '+S.goal+'/day</span></div>'+
+    '</div>'+heat()+'</div></div>';
+  h+='<h3 style="font-size:20px;margin:30px 0 10px">Modules</h3><div class="next">'+IDX.modules.map(m=>{const d=modDone(m),t=m.lessons.length;return '<a class="nx" href="#/course/'+m.id+'"><span class="n">'+String(m.n).padStart(2,'0')+'</span><b>'+esc(m.title)+'</b><span>'+d+' of '+t+' done · '+hrs(m.lessons.reduce((a,l)=>a+l.minutes,0))+'</span></a>'}).join('')+'</div>';
+  return h;
+}
+let query='';
+function vCourse(){
+  let h='<h2 class="vh">All lessons</h2><p class="lede">'+FLAT.length+' lessons in '+IDX.modules.length+' modules, about '+hrs(FLAT.reduce((a,l)=>a+l.minutes,0))+' of reading and hands-on work. Tick a box to mark a lesson done.</p>';
+  h+='<input class="search" id="q" type="search" placeholder="Search lessons, e.g. webhook, OCR, systemd" value="'+esc(query)+'" aria-label="Search lessons">';
+  h+='<div id="mods">'+modsHtml()+'</div>';
+  return h;
+}
+function modsHtml(){
+  const q=query.trim().toLowerCase();
+  const out=IDX.modules.map(m=>{
+    const ls=m.lessons.filter(l=>!q||(l.id+' '+l.title+' '+l.summary+' '+l.search).toLowerCase().includes(q));
+    if(q&&!ls.length)return '';
+    const d=modDone(m),t=m.lessons.length;
+    return '<details class="mod" id="'+m.id+'"'+(q||param===m.id?' open':'')+'><summary><span class="mn">'+String(m.n).padStart(2,'0')+'</span><h3>'+esc(m.title)+'</h3><span class="mp">'+d+'/'+t+'</span><span class="mb">'+esc(m.blurb)+'</span><span class="bar"><i style="width:'+(t?d/t*100:0)+'%"></i></span></summary><ul class="ls">'+
+      ls.map(l=>'<li class="lr"><button class="ck" data-act="done" data-id="'+l.id+'" aria-pressed="'+isDone(l.id)+'" aria-label="Mark '+esc(l.title)+' done"></button><a href="#/l/'+l.id+'"><b>'+esc(l.title)+(S.review[l.id]?'<span class="tagrv">review</span>':'')+'</b><small>'+esc(l.summary)+'</small></a><span class="mins">'+l.minutes+' min</span></li>').join('')+'</ul></details>';
+  }).join('');
+  return out||'<p class="empty">No lessons match “'+esc(query)+'”.</p>';
+}
+function vReview(){
+  const flagged=FLAT.filter(l=>S.review[l.id]);
+  const missed=FLAT.filter(l=>S.quiz[l.id]&&Object.values(S.quiz[l.id]).includes('n'));
+  let h='<h2 class="vh">Review</h2><p class="lede">Lessons you flagged, and lessons with check questions you marked “Not yet”. Revisit them a day or two later — spaced review is what makes things stick.</p>';
+  h+='<div class="card" style="margin-bottom:16px"><h3>Flagged for review ('+flagged.length+')</h3>'+(flagged.length?'<div class="next">'+flagged.map(nxCard).join('')+'</div>':'<p class="small" style="margin:0">Nothing flagged. Use “Flag for review” at the bottom of any lesson.</p>')+'</div>';
+  h+='<div class="card"><h3>Questions to retry ('+missed.reduce((a,l)=>a+Object.values(S.quiz[l.id]).filter(x=>x==='n').length,0)+')</h3>'+(missed.length?'<div class="next">'+missed.map(nxCard).join('')+'</div>':'<p class="small" style="margin:0">No missed questions yet.</p>')+'</div>';
+  return h;
+}
+function vNotes(){
+  const ls=FLAT.filter(l=>S.notes[l.id]);
+  let h='<h2 class="vh">My notes</h2><p class="lede">Everything you wrote in the “Your notes” box of each lesson. Download them as a Markdown file and drop it straight into your Obsidian vault.</p>';
+  h+='<div class="row" style="margin-bottom:16px"><button class="btn pri" data-act="dlnotes"'+(ls.length?'':' disabled')+'>Download notes (.md)</button></div>';
+  h+=ls.length?ls.map(l=>'<div class="notecard"><h3><a href="#/l/'+l.id+'">'+esc(l.id+' · '+l.title)+'</a></h3><pre>'+esc(S.notes[l.id])+'</pre></div>').join(''):'<p class="empty">No notes yet. Each lesson has a notes box near the end.</p>';
+  return h;
+}
+function vSettings(){
+  let theme='auto';try{theme=localStorage.getItem(THEME_LS)||'auto'}catch(e){}
+  let code='';try{code=localStorage.getItem(CODE_LS)||''}catch(e){}
+  return '<h2 class="vh">Settings</h2><p class="lede">Your progress saves in this browser automatically.</p>'+
+  '<div class="card" style="margin-bottom:16px"><h3>Study plan</h3>'+
+  '<div class="fld"><label for="goal">Lessons per day</label><select id="goal">'+[1,2,3,4].map(n=>'<option value="'+n+'"'+(S.goal===n?' selected':'')+'>'+n+'</option>').join('')+'</select></div>'+
+  '<div class="fld"><label for="start">Start date (Day 1)</label><input id="start" type="date" value="'+esc(S.start)+'"></div>'+
+  '<div class="fld"><label for="theme">Theme</label><select id="theme"><option value="auto"'+(theme==='auto'?' selected':'')+'>Match my device</option><option value="light"'+(theme==='light'?' selected':'')+'>Light</option><option value="dark"'+(theme==='dark'?' selected':'')+'>Dark</option></select></div></div>'+
+  '<div class="card" style="margin-bottom:16px"><h3>Sync between phone and laptop</h3><p class="small" style="margin:0 0 12px">'+esc(syncText())+'</p>'+
+  '<div class="fld"><label for="code">Private sync code</label><input id="code" type="password" autocomplete="off" placeholder="Something long only you know" value="'+esc(code)+'"></div>'+
+  '<div class="row"><button class="btn pri" data-act="connect">'+(cloudKey?'Reconnect':'Connect')+'</button>'+(cloudKey?'<button class="btn" data-act="disconnect">Stop syncing</button>':'')+'</div>'+
+  '<p class="small" style="margin:12px 0 0">Type the same code on every device. Your progress is stored under a SHA-256 hash of it, never the code itself. Needs the free Upstash Redis store connected to this Vercel project (see README).</p></div>'+
+  '<div class="card"><h3>Backup</h3><div class="row"><button class="btn" data-act="export">Export progress (.json)</button><label class="btn" for="imp">Import progress</label><input id="imp" type="file" accept="application/json,.json" hidden><button class="btn" data-act="reset" style="color:var(--bad)">Reset everything</button></div></div>';
+}
+
+/* ---------- lesson ---------- */
+let noteTimer=0;
+async function vLesson(id,nav){
+  const l=BYID[id],m=$('#main');
+  if(S.last!==id){S.last=id;S.updatedAt=Date.now();saveLocal();if(cloudKey)schedulePush()}
+  if(!lessonCache[id])m.innerHTML='<p class="loading">Loading lesson…</p>';
+  if(nav)window.scrollTo(0,0);
+  let L;
+  try{L=await loadLesson(id)}catch(e){m.innerHTML='<p class="empty">Couldn\'t load this lesson. Check your connection and <a href="#/l/'+id+'">try again</a>.</p>';return}
+  if(view!=='lesson'||param!==id)return;
+  const prev=FLAT[l.n-1],next=FLAT[l.n+1];
+  const tk=S.tasks[id]||{},qz=S.quiz[id]||{};
+  let h='<div class="crumbs"><a href="#/course/'+l.mod.id+'">Module '+l.mod.n+' · '+esc(l.mod.title)+'</a><span>·</span><span>Lesson '+l.pos+' of '+l.of+'</span></div>';
+  h+='<h2 class="lh" id="lt" tabindex="-1">'+esc(l.title)+'</h2><p class="lsum">'+esc(l.summary)+'</p>';
+  h+='<div class="lmeta"><span class="chip">'+l.minutes+' min</span><span class="chip">'+L.tasks.length+' hands-on task'+(L.tasks.length===1?'':'s')+'</span><span class="chip">'+L.quiz.length+' check questions</span>'+(isDone(id)?'<span class="chip" data-s="ok"><i></i>Done</span>':'')+'</div>';
+  h+='<hr style="border:0;border-top:1px solid var(--line);margin:18px 0 26px;max-width:72ch"><article class="doc">'+L.html+'</article>';
+  if(L.tasks.length)h+='<section class="sec"><h2>Try it</h2><p class="small">Do these on your own machine. Tick each one as you finish it.</p><ul class="tasks">'+L.tasks.map((t,i)=>'<li class="task'+(tk[i]?' on':'')+'"><button class="ck" data-act="task" data-i="'+i+'" aria-pressed="'+!!tk[i]+'" aria-label="Task '+(i+1)+' done"></button><div class="tx doc">'+t+'</div></li>').join('')+'</ul></section>';
+  if(L.quiz.length)h+='<section class="sec"><h2>Check yourself</h2><p class="small">Answer in your head (or in your notes) first, then reveal.</p>'+L.quiz.map((q,i)=>'<div class="q"><div class="qq doc">'+q.q+'</div><div class="qa doc" id="qa'+i+'" hidden>'+q.a+'</div><div class="qb"><button class="btn sm" data-act="reveal" data-i="'+i+'" aria-expanded="false" aria-controls="qa'+i+'">Show answer</button><button class="btn sm" data-act="qy" data-i="'+i+'" aria-pressed="'+(qz[i]==='y')+'"'+(qz[i]?'':' hidden')+'>I got it</button><button class="btn sm" data-act="qn" data-i="'+i+'" aria-pressed="'+(qz[i]==='n')+'"'+(qz[i]?'':' hidden')+'>Not yet</button></div></div>').join('')+'</section>';
+  h+='<section class="sec"><h2>Your notes</h2><p class="small">Write what you learned in your own words. Saved automatically; find them all under My notes.</p><textarea class="notes" id="notes" placeholder="In my own words…">'+esc(S.notes[id]||'')+'</textarea></section>';
+  if(L.deeper)h+='<section class="sec deeper"><h2>Go deeper</h2>'+L.deeper+'</section>';
+  h+='<nav class="pn" aria-label="Lesson navigation">'+(prev?'<a href="#/l/'+prev.id+'"><small>← Previous</small>'+esc(prev.title)+'</a>':'<span></span>')+(next?'<a class="r" href="#/l/'+next.id+'"><small>Next →</small>'+esc(next.title)+'</a>':'<span></span>')+'</nav>';
+  h+='<div class="lfoot"><div class="in"><button class="btn '+(isDone(id)?'':'pri')+'" data-act="ldone" aria-pressed="'+isDone(id)+'">'+(isDone(id)?'✓ Done':'Mark done')+'</button><button class="btn" data-act="flag" aria-pressed="'+!!S.review[id]+'">'+(S.review[id]?'⚑ Flagged':'Review later')+'</button><span class="grow"></span>'+(next?'<a class="btn" href="#/l/'+next.id+'">Next →</a>':'')+'</div></div>';
+  m.innerHTML=h;
+  if(nav){window.scrollTo(0,0);const t=$('#lt');if(t)t.focus({preventScroll:true})}
+}
+function progBar(){if(view!=='lesson')return;const d=document.documentElement,max=d.scrollHeight-d.clientHeight;$('#prog').style.width=(max>0?Math.min(100,d.scrollTop/max*100):0)+'%'}
+window.addEventListener('scroll',progBar,{passive:true});
+
+/* ---------- actions ---------- */
+let toastT=0;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+function setDone(id,on){
+  if(on)S.done[id]=Date.now();else delete S.done[id];
+  touch();
+  if(on){const m=BYID[id].mod;if(modDone(m)===m.lessons.length)toast('Module '+m.n+' complete: '+m.title+' 🎉');else{const t=byDay()[ymd(Date.now())]||0;toast(t>=S.goal?'Lesson done · today\'s goal reached ✓':'Lesson done · '+t+' of '+S.goal+' today')}}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='done'){const id=b.dataset.id;setDone(id,!isDone(id));b.setAttribute('aria-pressed',isDone(id));paintHero(view==='course'?param:'');const box=b.closest('.mod');if(box){const m=IDX.modules.find(x=>x.id===box.id);box.querySelector('.mp').textContent=modDone(m)+'/'+m.lessons.length;box.querySelector('.bar>i').style.width=(modDone(m)/m.lessons.length*100)+'%'}return}
+  if(a==='ldone'){setDone(param,!isDone(param));render(false);return}
+  if(a==='flag'){if(S.review[param])delete S.review[param];else S.review[param]=1;touch();toast(S.review[param]?'Flagged — it\'s in Review now':'Removed from Review');render(false);return}
+  if(a==='task'){const i=b.dataset.i,t=S.tasks[param]||(S.tasks[param]={});if(t[i])delete t[i];else t[i]=1;if(!Object.keys(t).length)delete S.tasks[param];touch();b.setAttribute('aria-pressed',!!(S.tasks[param]&&S.tasks[param][i]));b.closest('.task').classList.toggle('on',!!(S.tasks[param]&&S.tasks[param][i]));return}
+  if(a==='reveal'){const i=b.dataset.i,ans=$('#qa'+i),open=ans.hidden;ans.hidden=!open;b.textContent=open?'Hide answer':'Show answer';b.setAttribute('aria-expanded',open);b.parentNode.querySelectorAll('[data-act=qy],[data-act=qn]').forEach(x=>x.hidden=false);return}
+  if(a==='qy'||a==='qn'){const i=b.dataset.i,v=a==='qy'?'y':'n',q=S.quiz[param]||(S.quiz[param]={});if(q[i]===v)delete q[i];else q[i]=v;if(!Object.keys(q).length)delete S.quiz[param];touch();const p=b.parentNode;p.querySelector('[data-act=qy]').setAttribute('aria-pressed',(S.quiz[param]||{})[i]==='y');p.querySelector('[data-act=qn]').setAttribute('aria-pressed',(S.quiz[param]||{})[i]==='n');return}
+  if(a==='dlnotes'){downloadNotes();return}
+  if(a==='export'){download('reels-course-progress.json',JSON.stringify(S,null,2),'application/json');return}
+  if(a==='reset'){if(confirmReset()){const st=ymd(Date.now());S={v:1,start:st,goal:S.goal,done:{},review:{},tasks:{},quiz:{},notes:{},last:null,updatedAt:0};touch();render(true);toast('Progress reset')}return}
+  if(a==='connect'){const c=($('#code').value||'').trim();if(c.length<8){toast('Use at least 8 characters for the sync code');return}cloudConnect(c,true).then(()=>render(false));return}
+  if(a==='disconnect'){cloudDisconnect();render(false);return}
+});
+let resetArmed=0;
+function confirmReset(){const now=Date.now();if(now-resetArmed<4000){resetArmed=0;return true}resetArmed=now;toast('Tap “Reset everything” again within 4 seconds to confirm');return false}
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){query=e.target.value;$('#mods').innerHTML=modsHtml();return}
+  if(e.target.id==='notes'){const id=param,v=e.target.value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(v.trim())S.notes[id]=v.slice(0,20000);else delete S.notes[id];touch()},500);return}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='goal'){S.goal=+e.target.value;touch();paintHero('')}
+  if(e.target.id==='start'&&isYmd(e.target.value)){S.start=e.target.value;touch();paintHero('')}
+  if(e.target.id==='theme'){try{localStorage.setItem(THEME_LS,e.target.value)}catch(x){}applyTheme(e.target.value)}
+  if(e.target.id==='imp'&&e.target.files[0]){const f=e.target.files[0];f.text().then(t=>{try{const j=JSON.parse(t);S=clean(j);if(!S.start)S.start=ymd(Date.now());touch();render(true);toast('Progress imported')}catch(x){toast('That file isn\'t a progress export')}})}
+});
+function download(name,text,type){const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function downloadNotes(){
+  let md='---\ntags:\n  - course-notes\nsource: Build the Reels → Obsidian bot\nexported: '+ymd(Date.now())+'\n---\n\n# Course notes: Build the Reels → Obsidian bot\n';
+  let cur='';
+  for(const l of FLAT){if(!S.notes[l.id])continue;if(l.mod.id!==cur){cur=l.mod.id;md+='\n## Module '+l.mod.n+': '+l.mod.title+'\n'}md+='\n### '+l.id+' '+l.title+'\n\n'+S.notes[l.id].trim()+'\n'}
+  download('Course notes - Reels to Obsidian bot.md',md,'text/markdown');
+}
+
+/* ---------- cloud sync: /api/progress with a private code (newest change wins) ---------- */
+let cloudKey='',cloudState='off',cloudTimer=0,pushing=false,pushAgain=false,pendingPush=false;
+async function hashCode(c){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rto:'+c.trim()));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function syncText(){return{off:'Not syncing. Progress stays in this browser only.',loading:'Connecting…',saving:'Saving…',saved:'Syncing with your code. Changes on other devices appear when you come back to this tab.',not_configured:'The sync store isn\'t set up on the server yet, so progress stays in this browser.',offline:'Can\'t reach the sync server right now. Progress is still saved in this browser.',too_large:'Progress is too large to sync (notes over the limit).'}[cloudState]||''}
+function paintChip(){
+  const map={off:['ok','Saved on this device'],loading:['busy','Connecting…'],saving:['busy','Saving…'],saved:['ok','Synced'],not_configured:['err','Sync not set up'],offline:['err','Offline · saved here'],too_large:['err','Too large to sync']};
+  const [s,t]=map[cloudState]||map.off;$('#chip').dataset.s=s;$('#chipT').textContent=t;
+}
+function schedulePush(){pendingPush=true;clearTimeout(cloudTimer);cloudState='saving';paintChip();cloudTimer=setTimeout(runPush,900)}
+async function runPush(){pendingPush=false;if(pushing){pushAgain=true;return}pushing=true;await cloudPush();pushing=false;if(pushAgain){pushAgain=false;runPush()}}
+async function cloudPush(){
+  if(!cloudKey)return;
+  try{const r=await fetch('api/progress',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:cloudKey,data:S})});
+    cloudState=r.status===503?'not_configured':r.status===413?'too_large':r.ok?'saved':'offline'}catch(e){cloudState='offline'}
+  paintChip();
+}
+async function cloudPull(merge){
+  if(!cloudKey)return;
+  let d=null;
+  try{const r=await fetch('api/progress?key='+cloudKey,{cache:'no-store'});
+    if(r.status===503){cloudState='not_configured';paintChip();return}
+    if(!r.ok){cloudState='offline';paintChip();return}
+    const j=await r.json();d=j&&j.data&&typeof j.data==='object'?clean(j.data):null}catch(e){cloudState='offline';paintChip();return}
+  if(pendingPush||pushing)return;
+  if(d&&merge){
+    for(const[k,v]of Object.entries(d.done))if(!S.done[k])S.done[k]=v;
+    for(const k of Object.keys(d.review))S.review[k]=1;
+    for(const[k,v]of Object.entries(d.tasks))S.tasks[k]={...v,...(S.tasks[k]||{})};
+    for(const[k,v]of Object.entries(d.quiz))S.quiz[k]={...v,...(S.quiz[k]||{})};
+    for(const[k,v]of Object.entries(d.notes))if(!S.notes[k])S.notes[k]=v;
+    if(d.start&&d.start<S.start)S.start=d.start;
+    S.updatedAt=Date.now();saveLocal();await cloudPush();render(false);return;
+  }
+  if(d&&d.updatedAt>S.updatedAt){S=d;if(!S.start)S.start=ymd(Date.now());saveLocal();cloudState='saved';paintChip();if(view!=='lesson')render(false);else paintHero(BYID[param]?BYID[param].mod.id:'');return}
+  if(!d||d.updatedAt<S.updatedAt){await cloudPush();return}
+  cloudState='saved';paintChip();
+}
+async function cloudConnect(code,merge){
+  let k='';try{k=await hashCode(code)}catch(e){cloudState='offline';paintChip();return}
+  try{localStorage.setItem(CODE_LS,code)}catch(e){}
+  cloudKey=k;cloudState='loading';paintChip();await cloudPull(merge);
+}
+function cloudDisconnect(){try{localStorage.removeItem(CODE_LS)}catch(e){}cloudKey='';cloudState='off';paintChip()}
+function onBack(){if(cloudKey&&!pendingPush&&!pushing)cloudPull(false)}
+window.addEventListener('focus',onBack);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onBack()});
+
+/* ---------- boot ---------- */
+(async()=>{
+  try{await loadIndex()}catch(e){$('#main').innerHTML='<p class="empty">Couldn\'t load the course. Check your connection and reload.</p>';return}
+  saveLocal();route();
+  let c='';try{c=localStorage.getItem(CODE_LS)||''}catch(e){}
+  if(c)cloudConnect(c,false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[
+  { "id": "m00", "n": 0, "dir": "00-start-here", "stage": "Start", "title": "Start here", "blurb": "What you are building, how the pieces fit, and how to study with this course." },
+  { "id": "m01", "n": 1, "dir": "01-web-basics", "stage": "Web", "title": "How computers talk over the internet", "blurb": "Clients, servers, HTTP, JSON, API keys and rate limits — the language every piece of the bot speaks." },
+  { "id": "m02", "n": 2, "dir": "02-java", "stage": "Java", "title": "Java you'll actually use", "blurb": "Records, collections, errors, text, files, HTTP, running other programs and doing work in the background." },
+  { "id": "m03", "n": 3, "dir": "03-spring-boot", "stage": "Spring", "title": "Spring Boot for a bot", "blurb": "How Spring Boot starts, wires your classes together, reads config, calls APIs, stores state and runs background jobs." },
+  { "id": "m04", "n": 4, "dir": "04-telegram", "stage": "Telegram", "title": "Telegram bots from zero", "blurb": "Tokens, long polling, the Update object, replies, buttons, webhooks and the limits you will hit." },
+  { "id": "m05", "n": 5, "dir": "05-instagram", "stage": "Instagram", "title": "Getting content out of Instagram", "blurb": "Links and shortcodes, the rules, how pages carry data, downloader tools, media basics and links from DMs." },
+  { "id": "m06", "n": 6, "dir": "06-extract-text", "stage": "Extract", "title": "Turning pixels and speech into text", "blurb": "OCR for slides, vision models, Whisper for spoken reels, and cleaning up what comes out." },
+  { "id": "m07", "n": 7, "dir": "07-llms", "stage": "LLM", "title": "LLMs: turning text into knowledge", "blurb": "How language models work, choosing one for free, prompting, structured JSON output, long inputs and linking ideas." },
+  { "id": "m08", "n": 8, "dir": "08-obsidian", "stage": "Obsidian", "title": "Obsidian and knowledge design", "blurb": "Markdown, vaults, properties, links and a note system your bot can fill without making a mess." },
+  { "id": "m09", "n": 9, "dir": "09-sync", "stage": "Sync", "title": "Getting notes onto your phone", "blurb": "How file sync works, your options on iPhone, Remotely Save with Dropbox, and syncing from a server." },
+  { "id": "m10", "n": 10, "dir": "10-linux-deploy", "stage": "Server", "title": "Linux and running 24/7", "blurb": "The shell, permissions, installing tools, SSH, systemd and Oracle Cloud's Always Free tier." },
+  { "id": "m11", "n": 11, "dir": "11-reliability", "stage": "Harden", "title": "Reliable, safe and testable", "blurb": "Locking the bot to you, a job queue, retries and idempotency, tests, secrets and backups." },
+  { "id": "m12", "n": 12, "dir": "12-capstone", "stage": "Build", "title": "Capstone: build it from scratch", "blurb": "Nine milestones from an echo bot to an always-on knowledge pipeline, then how to talk about it in interviews." }
+]
