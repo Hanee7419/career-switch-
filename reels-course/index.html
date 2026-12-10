@@ -315,7 +315,7 @@ function paintHero(curMod){
   $('#rSub').textContent='Day '+dayNum()+' · '+(today>=S.goal?'today\'s goal done ✓':today+' of '+S.goal+' lessons today');
   $('#rMeta').innerHTML='<span><b>'+streak()+'</b> day streak</span><span><b>'+hrs(minsLeft())+'</b> of study left</span><span><b>'+Object.keys(S.review).length+'</b> to review</span>';
   $('#rBar').style.width=(t?d/t*100:0)+'%';
-  $('#pipe').innerHTML=IDX.modules.map(m=>'<a class="st'+(curMod===m.id?' cur':'')+'" href="#/course/'+m.id+'" title="'+esc(m.title)+'"><b>'+esc(m.stage)+'<span>'+modDone(m)+'/'+m.lessons.length+'</span></b><span class="dots">'+m.lessons.map(l=>'<i class="'+(isDone(l.id)?'on':'')+(S.review[l.id]?' rv':'')+'"></i>').join('')+'</span></a>').join('');
+  $('#pipe').innerHTML=IDX.modules.map(m=>'<a class="st'+(curMod===m.id?' cur':'')+'" href="#/course/'+m.id+'" title="'+esc(m.title)+'"><b>'+esc(m.stage)+'<span>'+(m.lessons.length?modDone(m)+'/'+m.lessons.length:'soon')+'</span></b><span class="dots">'+m.lessons.map(l=>'<i class="'+(isDone(l.id)?'on':'')+(S.review[l.id]?' rv':'')+'"></i>').join('')+'</span></a>').join('');
 }
 
 /* ---------- router ---------- */
@@ -367,7 +367,7 @@ function vToday(){
     '<div class="stat"><div class="fig">'+hrs(FLAT.filter(l=>isDone(l.id)).reduce((a,l)=>a+l.minutes,0))+'</div><span>studied</span></div>'+
     '<div class="stat"><div class="fig">'+Math.ceil(FLAT.filter(l=>!isDone(l.id)).length/S.goal)+'</div><span>days to finish at '+S.goal+'/day</span></div>'+
     '</div>'+heat()+'</div></div>';
-  h+='<h3 style="font-size:20px;margin:30px 0 10px">Modules</h3><div class="next">'+IDX.modules.map(m=>{const d=modDone(m),t=m.lessons.length;return '<a class="nx" href="#/course/'+m.id+'"><span class="n">'+String(m.n).padStart(2,'0')+'</span><b>'+esc(m.title)+'</b><span>'+d+' of '+t+' done · '+hrs(m.lessons.reduce((a,l)=>a+l.minutes,0))+'</span></a>'}).join('')+'</div>';
+  h+='<h3 style="font-size:20px;margin:30px 0 10px">Modules</h3><div class="next">'+IDX.modules.map(m=>{const d=modDone(m),t=m.lessons.length;return '<a class="nx" href="#/course/'+m.id+'"><span class="n">'+String(m.n).padStart(2,'0')+'</span><b>'+esc(m.title)+'</b><span>'+(t?d+' of '+t+' done · '+hrs(m.lessons.reduce((a,l)=>a+l.minutes,0)):'Being written — coming soon')+'</span></a>'}).join('')+'</div>';
   return h;
 }
 let query='';
@@ -383,7 +383,7 @@ function modsHtml(){
     const ls=m.lessons.filter(l=>!q||(l.id+' '+l.title+' '+l.summary+' '+l.search).toLowerCase().includes(q));
     if(q&&!ls.length)return '';
     const d=modDone(m),t=m.lessons.length;
-    return '<details class="mod" id="'+m.id+'"'+(q||param===m.id?' open':'')+'><summary><span class="mn">'+String(m.n).padStart(2,'0')+'</span><h3>'+esc(m.title)+'</h3><span class="mp">'+d+'/'+t+'</span><span class="mb">'+esc(m.blurb)+'</span><span class="bar"><i style="width:'+(t?d/t*100:0)+'%"></i></span></summary><ul class="ls">'+
+    return '<details class="mod" id="'+m.id+'"'+(q||param===m.id?' open':'')+'><summary><span class="mn">'+String(m.n).padStart(2,'0')+'</span><h3>'+esc(m.title)+'</h3><span class="mp">'+d+'/'+t+'</span><span class="mb">'+esc(m.blurb)+'</span><span class="bar"><i style="width:'+(t?d/t*100:0)+'%"></i></span></summary><ul class="ls">'+(t?'':'<li class="lr"><span></span><span class="small" style="padding:10px 0">Lessons for this module are being written — coming soon.</span><span></span></li>')+
       ls.map(l=>'<li class="lr"><button class="ck" data-act="done" data-id="'+l.id+'" aria-pressed="'+isDone(l.id)+'" aria-label="Mark '+esc(l.title)+' done"></button><a href="#/l/'+l.id+'"><b>'+esc(l.title)+(S.review[l.id]?'<span class="tagrv">review</span>':'')+'</b><small>'+esc(l.summary)+'</small></a><span class="mins">'+l.minutes+' min</span></li>').join('')+'</ul></details>';
   }).join('');
   return out||'<p class="empty">No lessons match “'+esc(query)+'”.</p>';
